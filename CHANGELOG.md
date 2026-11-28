@@ -4,6 +4,17 @@ Jede Version, die getestet wird, bekommt eine eigene Nummer (0.0.1, 0.0.2 …),
 ein Tutorial (Testsuite, `tools/testsuite`) und einen festen Stand im Git
 (Tag `v0.0.1` …). Eine neue Version entsteht mit `tools/testsuite/release.sh`.
 
+## 0.0.18 (2026-11-28)
+
+Kapitel 13 bis 17 neu (Frame im Alltag, Frame-Admin, Fotos weitergeben, Frame-Abo und Gutscheine, Hilfe/Über Smile/Sprache/Töne); alle Kapitel an die verständlicheren Texte angepasst
+
+Behoben:
+
+- 49: Wiedergabe: Wahl sprang zurück
+- 50: Großansicht: Tipps zu Titel und Herz kamen nie
+- 51: Heute vor einem Jahr: Hinweis veraltet
+- 52: Frame: „neue Fotos“ gleich nach dem Verbinden
+
 ## 0.0.17 (2026-10-27)
 
 Kapitel 12: Aufräumen
