@@ -120,7 +120,7 @@ void main() {
       await c.check('Album zugewiesen', () => eventually(() async =>
           (await TestBackend.select('frame_channels', 'select=channel_id&frame_id=eq.${frame['id']}')).isNotEmpty, seconds: 600));
       await c.check('Fotos da', () => c.gone('Noch keine Fotos', seconds: 60));
-      await c.check('Kein Hinweis auf neue Fotos', () => c.never('antippen', seconds: 10));
+      await c.check('Kein Hinweis auf neue Fotos', () => c.never('~neue Fotos', seconds: 10));
       await c.letLoad(seconds: 2);
       await c.snap();
 

@@ -110,11 +110,13 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       if (_device['os'] != null) _device['os']!,
       if (_device['language'] != null) _device['language']!.toUpperCase(),
     ];
-    var line = parts.join(' · ');
-    if (_frames.isNotEmpty) line += ' · ${t.feedbackFrameAlong}';
-    if (widget.screen != null) line += ' · ${t.feedbackScreenAlong}';
-    if (_hasErrors) line += ' · ${t.feedbackErrorsAlong}';
-    return line;
+    // Joined in one go: while the device info still loads, no stray " · " in front (testsuite ch17, 2026-11-29).
+    return [
+      ...parts,
+      if (_frames.isNotEmpty) t.feedbackFrameAlong,
+      if (widget.screen != null) t.feedbackScreenAlong,
+      if (_hasErrors) t.feedbackErrorsAlong,
+    ].join(' · ');
   }
 
   @override

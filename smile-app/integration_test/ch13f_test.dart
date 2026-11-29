@@ -104,7 +104,7 @@ void main() {
           'Die Diashow läuft mit Geburtstage; kein Hinweis auf neue Fotos, obwohl gerade alle Fotos geladen wurden.',
           'Beim ersten Laden kommen hunderte Fotos auf einmal. Dafür gibt es keinen Hinweis und keinen Ton, nur für Fotos, die danach dazukommen.',
           () async {
-        await c.check('Kein Hinweis auf Neues', () => never('antippen', seconds: 10));
+        await c.check('Kein Hinweis auf Neues', () => never('~neue Fotos', seconds: 10));
       });
       await TestBackend.signal('f0');
 
@@ -154,7 +154,7 @@ void main() {
       await after(4, 'Am Tablet: still dazu', 'Am Tablet hinschauen, nachdem Lena noch ein Foto geschickt hat.',
           'Kein Hinweis; das Fahrrad kommt einfach mit in die Diashow.', 'Hinweis auf Neues ist aus.', kind: 'Abzweigung',
           checks: () async {
-        await c.check('Kein Hinweis', () => never('antippen', seconds: 20));
+        await c.check('Kein Hinweis', () => never('~neue Fotos', seconds: 20));
       });
 
       // ================================================================ Heute vor einem Jahr

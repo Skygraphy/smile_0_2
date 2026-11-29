@@ -340,16 +340,6 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
     var arrived = known == null || result.firstFill || _justFilled
         ? const <CachedMediaEntry>[]
         : all.where((e) => !known.contains(e.mediaItemId)).toList();
-    final knownChannels = _knownChannels;
-    if (knownChannels != null) {
-      arrived = arrived.where((e) => e.channelId == null || knownChannels.contains(e.channelId)).toList();
-    }
-    _knownChannels = {
-      ...?knownChannels,
-      for (final c in result.assignedChannels) c.channelId,
-      for (final e in all)
-        if (e.channelId != null) e.channelId!,
-    };
     if (result.firstFill) {
       _justFilled = true;
     } else if (!early) {
@@ -362,6 +352,21 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
       final present = {for (final e in all) e.mediaItemId};
       arrived = [..._heldArrived.where((e) => present.contains(e.mediaItemId)), ...arrived];
       _heldArrived.clear();
+    }
+    // Only the albums known after the last complete sync count: an album
+    // downloads in several early results, and its later photos must not
+    // count as new just because its first ones already arrived.
+    if (!early) {
+      final knownChannels = _knownChannels;
+      if (knownChannels != null) {
+        arrived = arrived.where((e) => e.channelId == null || knownChannels.contains(e.channelId)).toList();
+      }
+      _knownChannels = {
+        ...?knownChannels,
+        for (final c in result.assignedChannels) c.channelId,
+        for (final e in all)
+          if (e.channelId != null) e.channelId!,
+      };
     }
     // Another album (from the app or the Frame): it shows from its first
     // photo, and a running "Neueste" round ends (2026-10-14: the round kept
