@@ -414,5 +414,12 @@
     "detail": "Direkt nach dem Verbinden stand am Frame „N neue Fotos … antippen“, obwohl beim ersten Laden kein Hinweis kommen soll. Das erste Laden kannte manchmal nur das gerade laufende Album; beim nächsten Abgleich zählten die Fotos der anderen Alben als neu. Jetzt zählt auch dieser Abgleich noch zum ersten Laden.",
     "status": "behoben",
     "version": "0.0.18"
+  },
+  {
+    "no": 53,
+    "chapter": "ch17",
+    "title": "Lizenztext mit kleinen Kästchen",
+    "detail": "Im Lizenztext von Phosphor Icons standen mitten im Text kleine Kästchen. Die Lizenzdatei hat Windows-Zeilenenden; das zweite Zeichen davon zeigte die App als Kästchen. Jetzt werden die Zeilenenden beim Laden vereinheitlicht.",
+    "status": "behoben"
   }
 ]

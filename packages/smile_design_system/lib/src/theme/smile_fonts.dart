@@ -19,12 +19,16 @@ class SmileFonts {
     LicenseRegistry.addLicense(() async* {
       yield LicenseEntryWithLineBreaks(
         const ['Inter'],
-        await rootBundle.loadString('packages/smile_design_system/google_fonts/OFL.txt'),
+        _plain(await rootBundle.loadString('packages/smile_design_system/google_fonts/OFL.txt')),
       );
       yield LicenseEntryWithLineBreaks(
         const ['Phosphor Icons'],
-        await rootBundle.loadString('packages/smile_design_system/fonts/PHOSPHOR_LICENSE'),
+        _plain(await rootBundle.loadString('packages/smile_design_system/fonts/PHOSPHOR_LICENSE')),
       );
     });
   }
+
+  /// Windows line ends (CRLF) in a license file showed as little boxes
+  /// in the text (Fund 53, 2026-11-29).
+  static String _plain(String text) => text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 }

@@ -787,7 +787,7 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Album-Wechsel erlauben', 'Album-Wechsel erlauben aus- und wieder einschalten.', 'Am Ende an wie vorher.',
+      c.step('Album-Wechsel erlauben', 'Album-Wechsel erlauben umschalten und wieder zurück.', 'Am Ende wie vorher (hier aus: bei Nur zuschauen darf am Frame niemand das Album wechseln).',
           explain: 'Ob man am Frame selbst das Album wechseln darf (dasselbe wie der Schalter Album wechseln bei den Bedienstufen).');
       final albumSwitch = (await frameRow())['channel_switch_enabled'] as bool;
       await flip('Album-Wechsel erlauben');

@@ -242,7 +242,7 @@ void main() {
     await c.snap();
 
     c.step('Internetadresse: Datei vom Gerät', 'Die Eingabe durch file:///sdcard/bild.jpg ersetzen und Laden antippen.',
-        'Unter dem Feld steht: Das ist keine gültige Internetadresse. Dateien vom Gerät gehen hier nicht.',
+        'Unter dem Feld steht: Das ist keine gültige Internetadresse. Eine Datei vom Gerät (file://) zählt nicht als Internetadresse.',
         kind: 'Abzweigung', explain: 'file:// zeigt auf eine Datei im Handy, nicht ins Internet. Dafür gibt es Vorhandenes Bild wählen; hier wird es abgelehnt.');
     await c.typeInto('https://', 'file:///sdcard/bild.jpg');
     await c.tap('Laden', last: true);
