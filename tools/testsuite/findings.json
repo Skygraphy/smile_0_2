@@ -454,5 +454,13 @@
     "detail": "Mit mehreren Spaces und noch keinem gewählt standen drei Punkte statt eines Namens. Jetzt steht dort „Für den Space: bitte wählen“ in Koralle.",
     "status": "behoben",
     "version": "0.0.19"
+  },
+  {
+    "no": 58,
+    "chapter": "ch17",
+    "title": "Hilfe & Feedback: Punkt vorn im Kasten",
+    "detail": "Kurz nach dem Öffnen (Geräte-Infos noch nicht geladen) stand „Wird mitgeschickt: · wo du gerade warst“ mit einem überzähligen Punkt vorn. Jetzt wird alles in einem Zug zusammengesetzt.",
+    "status": "behoben",
+    "version": "0.0.19"
   }
 ]

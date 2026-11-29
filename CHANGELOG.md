@@ -15,6 +15,7 @@ Behoben:
 - 55: Vollbild: „Am Frame …“ abgeschnitten
 - 56: Full HD: Text der Stufe blieb hell
 - 57: Gutschein per Link: „Für den Space …“
+- 58: Hilfe & Feedback: Punkt vorn im Kasten
 
 ## 0.0.18 (2026-11-28)
 
