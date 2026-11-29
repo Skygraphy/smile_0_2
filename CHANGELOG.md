@@ -4,6 +4,18 @@ Jede Version, die getestet wird, bekommt eine eigene Nummer (0.0.1, 0.0.2 …),
 ein Tutorial (Testsuite, `tools/testsuite`) und einen festen Stand im Git
 (Tag `v0.0.1` …). Eine neue Version entsteht mit `tools/testsuite/release.sh`.
 
+## 0.0.19 (2026-11-29)
+
+Vier Funde aus der Vorprüfung von 0.0.18 (54-57) und Fund 53 (Lizenztexte)
+
+Behoben:
+
+- 53: Lizenztext mit kleinen Kästchen
+- 54: Frame: „neue Fotos“ bei neu hinzugefügtem Album
+- 55: Vollbild: „Am Frame …“ abgeschnitten
+- 56: Full HD: Text der Stufe blieb hell
+- 57: Gutschein per Link: „Für den Space …“
+
 ## 0.0.18 (2026-11-28)
 
 Kapitel 13 bis 17 neu (Frame im Alltag, Frame-Admin, Fotos weitergeben, Frame-Abo und Gutscheine, Hilfe/Über Smile/Sprache/Töne); alle Kapitel an die verständlicheren Texte angepasst

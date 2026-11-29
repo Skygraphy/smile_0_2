@@ -420,6 +420,39 @@
     "chapter": "ch17",
     "title": "Lizenztext mit kleinen Kästchen",
     "detail": "Im Lizenztext von Phosphor Icons standen mitten im Text kleine Kästchen. Die Lizenzdatei hat Windows-Zeilenenden; das zweite Zeichen davon zeigte die App als Kästchen. Jetzt werden die Zeilenenden beim Laden vereinheitlicht.",
-    "status": "behoben"
+    "status": "behoben",
+    "version": "0.0.19"
+  },
+  {
+    "no": 54,
+    "chapter": "ch06",
+    "title": "Frame: „neue Fotos“ bei neu hinzugefügtem Album",
+    "detail": "Kam ein Album neu auf den Frame, zeigte er „5 neue Fotos … antippen“ mit Ton – es waren aber keine neuen Fotos. Ein neu hinzugefügtes Album kommt jetzt still dazu; nur danach gesendete Fotos werden angekündigt.",
+    "status": "behoben",
+    "version": "0.0.19"
+  },
+  {
+    "no": 55,
+    "chapter": "ch07",
+    "title": "Vollbild: „Am Frame …“ abgeschnitten",
+    "detail": "Mit Frame hat das Vollbild fünf Knöpfe; „Am Frame zeigen“ wurde abgeschnitten. Die Beschriftungen dürfen jetzt zwei Zeilen haben.",
+    "status": "behoben",
+    "version": "0.0.19"
+  },
+  {
+    "no": 56,
+    "chapter": "ch15",
+    "title": "Full HD: Text der Stufe blieb hell",
+    "detail": "Bei Full HD waren Hoch, Mittel und Niedrig ausgegraut, der Text darunter („Wie bei WhatsApp …“) aber nicht. Jetzt ist er mit ausgegraut.",
+    "status": "behoben",
+    "version": "0.0.19"
+  },
+  {
+    "no": 57,
+    "chapter": "ch16",
+    "title": "Gutschein per Link: „Für den Space …“",
+    "detail": "Mit mehreren Spaces und noch keinem gewählt standen drei Punkte statt eines Namens. Jetzt steht dort „Für den Space: bitte wählen“ in Koralle.",
+    "status": "behoben",
+    "version": "0.0.19"
   }
 ]
