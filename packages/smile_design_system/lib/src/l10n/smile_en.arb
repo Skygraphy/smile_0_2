@@ -1063,6 +1063,7 @@
   "planBuySoon": "Buying right here is coming soon. Until then, with a voucher.",
   "voucherForSpace": "For the Space",
   "voucherChangeSpace": "change",
+  "voucherSpaceUnchosen": "please choose",
   "voucherEnterCode": "Enter the code from your card",
   "voucherCodeHint": "SMILE-XXXX-XXXX",
   "voucherRedeem": "Redeem",

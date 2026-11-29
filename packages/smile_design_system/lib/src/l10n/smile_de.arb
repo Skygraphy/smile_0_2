@@ -1731,6 +1731,7 @@
   "planBuySoon": "Kaufen geht bald direkt hier. Bis dahin mit einem Gutschein.",
   "voucherForSpace": "Für den Space",
   "voucherChangeSpace": "ändern",
+  "voucherSpaceUnchosen": "bitte wählen",
   "voucherEnterCode": "Gib den Code von deiner Karte ein",
   "voucherCodeHint": "SMILE-XXXX-XXXX",
   "voucherRedeem": "Einlösen",

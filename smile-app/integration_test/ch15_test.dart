@@ -477,7 +477,7 @@ void main() {
       await c.snap();
 
       c.step('Full HD einschalten', 'Den Schalter bei Full HD antippen.',
-          'Full HD ist an; Hoch, Mittel und Niedrig sind ausgegraut, denn sie gelten jetzt nicht.',
+          'Full HD ist an; Hoch, Mittel und Niedrig sind ausgegraut, auch der Text darunter, denn sie gelten jetzt nicht.',
           explain: 'Beste Qualität, braucht aber mehr Daten und länger zum Senden. Gilt nur für dieses Handy.');
       await tester.tap(find.widgetWithText(SwitchListTile, 'Full HD'));
       c.logTap('Full HD');

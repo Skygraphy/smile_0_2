@@ -430,11 +430,16 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // Full HD on: the three steps and their text do not apply -- both grey
+                            // (Ernst 2026-11-29: the text stayed bright).
                             ValueListenableBuilder<bool>(
                               valueListenable: VideoQuality.fullHd,
                               builder: (context, fullHd, child) =>
                                   Opacity(opacity: fullHd ? 0.38 : 1, child: IgnorePointer(ignoring: fullHd, child: child)),
-                              child: SegmentedButton<VideoQuality>(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                              SegmentedButton<VideoQuality>(
                               showSelectedIcon: false,
                               segments: [
                                 ButtonSegment(value: VideoQuality.high, label: Text(t.qualityHigh)),
@@ -444,7 +449,6 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                               selected: {quality},
                               onSelectionChanged: (chosen) => VideoQuality.choose(chosen.first),
                             ),
-                            ),
                             const SizedBox(height: SmileSpacing.s),
                             Text(
                               switch (quality) {
@@ -453,6 +457,9 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                                 VideoQuality.low => t.qualityLowHint,
                               },
                               style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                            ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

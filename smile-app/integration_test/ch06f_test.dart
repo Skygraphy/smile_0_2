@@ -115,11 +115,12 @@ void main() {
 
       c.clearMessages();
       c.step('Am Tablet: die Fotos kommen', 'Warten, bis Anna am Handy ein Album hinzufügt.',
-          'Der Frame zeigt die Fotos und Videos aus Geburtstage, bildschirmfüllend und ohne Knöpfe.',
-          explain: 'Was Anna am Handy einstellt, kommt von selbst auf den Frame.');
+          'Der Frame zeigt die Fotos und Videos aus Geburtstage, bildschirmfüllend und ohne Knöpfe. Kein Hinweis auf neue Fotos.',
+          explain: 'Was Anna am Handy einstellt, kommt von selbst auf den Frame. Ein neu hinzugefügtes Album kommt still dazu: seine Fotos sind nicht neu, nur neu auf diesem Frame.');
       await c.check('Album zugewiesen', () => eventually(() async =>
           (await TestBackend.select('frame_channels', 'select=channel_id&frame_id=eq.${frame['id']}')).isNotEmpty, seconds: 600));
       await c.check('Fotos da', () => c.gone('Noch keine Fotos', seconds: 60));
+      await c.check('Kein Hinweis auf neue Fotos', () => c.never('antippen', seconds: 10));
       await c.letLoad(seconds: 2);
       await c.snap();
 

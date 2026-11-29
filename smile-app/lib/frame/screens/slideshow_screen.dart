@@ -163,6 +163,11 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
   Timer? _hideNewFrom;
   Set<String>? _knownIds;
 
+  /// Albums this Frame already had. An album newly put on the Frame comes
+  /// in silently, like the first fill -- its photos are not "neu", only new
+  /// here (Ernst 2026-11-29, testsuite ch06).
+  Set<String>? _knownChannels;
+
   /// The last full sync was still the first fill (see _apply).
   bool _justFilled = false;
 
@@ -335,6 +340,16 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
     var arrived = known == null || result.firstFill || _justFilled
         ? const <CachedMediaEntry>[]
         : all.where((e) => !known.contains(e.mediaItemId)).toList();
+    final knownChannels = _knownChannels;
+    if (knownChannels != null) {
+      arrived = arrived.where((e) => e.channelId == null || knownChannels.contains(e.channelId)).toList();
+    }
+    _knownChannels = {
+      ...?knownChannels,
+      for (final c in result.assignedChannels) c.channelId,
+      for (final e in all)
+        if (e.channelId != null) e.channelId!,
+    };
     if (result.firstFill) {
       _justFilled = true;
     } else if (!early) {

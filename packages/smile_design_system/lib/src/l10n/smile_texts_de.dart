@@ -3953,6 +3953,9 @@ class SmileTextsDe extends SmileTexts {
   String get voucherChangeSpace => 'ändern';
 
   @override
+  String get voucherSpaceUnchosen => 'bitte wählen';
+
+  @override
   String get voucherEnterCode => 'Gib den Code von deiner Karte ein';
 
   @override

@@ -141,9 +141,11 @@ class _MediaPagerScreenState extends State<MediaPagerScreen> {
                     const SizedBox(height: 4),
                     Text(
                       label,
-                      maxLines: 1,
+                      // Two lines (Ernst 2026-11-29): "Am Frame zeigen" was cut to "Am Frame …".
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.2),
                     ),
                   ],
                 ),

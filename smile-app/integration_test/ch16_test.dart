@@ -285,7 +285,7 @@ void main() {
 
       // ================================================================ Karte per Link
       c.step('Karte per Link', 'Zurück zur Startseite. Den Link auf der zweiten Karte öffnen (smileapp.app/g/…).',
-          'Gutschein einlösen mit dem Code schon im Feld. Oben Für den Space … und ändern, denn Anna hat zwei Spaces.',
+          'Gutschein einlösen mit dem Code schon im Feld. Oben Für den Space: bitte wählen (in Koralle) und ändern, denn Anna hat zwei Spaces.',
           explain: 'Auf jeder Karte ist ein QR-Code mit Link; Smile öffnet ihn direkt. Der Space ist noch nicht gewählt.');
       await home();
       InviteLinks.pending.value = InviteLinks.parse('https://smileapp.app/g/${codes[1]}');
@@ -293,6 +293,7 @@ void main() {
       c.screen('Gutschein einlösen');
       await c.check('Code im Feld', () => c.waitFor(codes[1], seconds: 5));
       await c.check('ändern', () => c.waitFor('ändern', seconds: 5));
+      await c.check('bitte wählen', () => c.waitFor('bitte wählen', seconds: 5));
       await c.snap();
 
       c.step('Für welchen Space?', 'Einlösen antippen.', 'Unten die Frage Für welchen Space? mit Familie Berger und Ferienhaus.',

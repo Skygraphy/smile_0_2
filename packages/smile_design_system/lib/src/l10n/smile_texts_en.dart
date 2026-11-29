@@ -3921,6 +3921,9 @@ class SmileTextsEn extends SmileTexts {
   String get voucherChangeSpace => 'change';
 
   @override
+  String get voucherSpaceUnchosen => 'please choose';
+
+  @override
   String get voucherEnterCode => 'Enter the code from your card';
 
   @override

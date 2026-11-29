@@ -6476,6 +6476,12 @@ abstract class SmileTexts {
   /// **'ändern'**
   String get voucherChangeSpace;
 
+  /// No description provided for @voucherSpaceUnchosen.
+  ///
+  /// In de, this message translates to:
+  /// **'bitte wählen'**
+  String get voucherSpaceUnchosen;
+
   /// No description provided for @voucherEnterCode.
   ///
   /// In de, this message translates to:

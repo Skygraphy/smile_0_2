@@ -163,6 +163,7 @@ class _RedeemVoucherScreenState extends State<RedeemVoucherScreen> {
         child: SmileSectionHint(icon: SmileIcons.space, text: t.voucherNoSpace),
       );
     }
+    final pickFirst = _spaceName == null && (spaces?.length ?? 0) > 1;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
@@ -182,8 +183,12 @@ class _RedeemVoucherScreenState extends State<RedeemVoucherScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(t.voucherForSpace, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
-                        Text(_spaceName ?? '…', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(pickFirst ? '${t.voucherForSpace}:' : t.voucherForSpace, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+                        // Several Spaces, none chosen yet (card by link): ask, not "…" (Ernst 2026-11-29).
+                        if (pickFirst)
+                          Text(t.voucherSpaceUnchosen, style: const TextStyle(fontWeight: FontWeight.w600, color: SmileTheme.primary))
+                        else
+                          Text(_spaceName ?? '…', style: const TextStyle(fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
