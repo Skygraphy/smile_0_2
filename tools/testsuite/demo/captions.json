@@ -1,0 +1,56 @@
+{
+ "phone": [
+  {
+   "file": "01.png",
+   "de": "Alle Familienfotos\nan einem Ort",
+   "en": "All your family photos\nin one place"
+  },
+  {
+   "file": "02.png",
+   "de": "Teilen\nwie im Chat",
+   "en": "Share\nlike in a chat"
+  },
+  {
+   "file": "03.png",
+   "de": "Ein Titel,\nund ab damit",
+   "en": "Add a title\nand send"
+  },
+  {
+   "file": "07.png",
+   "de": "Den Bilderrahmen\naus der Ferne steuern",
+   "en": "Control the photo frame\nfrom anywhere"
+  },
+  {
+   "file": "08.png",
+   "de": "Live sehen,\nwas der Frame zeigt",
+   "en": "See live\nwhat the Frame shows"
+  },
+  {
+   "file": "10.png",
+   "de": "Einladen mit Link\noder QR-Code",
+   "en": "Invite with a link\nor QR code"
+  }
+ ],
+ "tablet": [
+  {
+   "file": "04.png",
+   "de": "Jedes Tablet wird zum Bilderrahmen",
+   "en": "Any tablet becomes a photo frame"
+  },
+  {
+   "file": "05.png",
+   "de": "Neue Fotos kommen von selbst",
+   "en": "New photos arrive on their own"
+  },
+  {
+   "file": "06.png",
+   "de": "Mit großer Uhr und Datum",
+   "en": "With a big clock and date"
+  },
+  {
+   "file": "09.png",
+   "de": "So einfach oder so viel, wie man mag",
+   "en": "As simple or as rich as you like"
+  }
+ ]
+}

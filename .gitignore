@@ -14,3 +14,7 @@ tools/testsuite/fixtures/media/
 tools/testsuite/node_modules/
 tools/testsuite/.run_*
 play-upload/
+tools/testsuite/fixtures/demo/
+tools/testsuite/demo/cand/
+tools/testsuite/demo/*.png
+tools/testsuite/demo/store/

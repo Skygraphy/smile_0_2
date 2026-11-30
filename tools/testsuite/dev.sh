@@ -77,10 +77,10 @@ login() {
 push_fixtures() {
   local tmp=/data/local/tmp/smile_fixtures
   a shell mkdir -p $tmp
-  for d in media profiles; do
+  for d in media profiles demo; do
     [ -d "$TESTSUITE_DIR/fixtures/$d" ] && a push --sync "$(cygpath -w "$TESTSUITE_DIR/fixtures/$d")" $tmp/ >/dev/null
   done
-  a shell "chmod -R a+rX $tmp; run-as $TEST_PKG sh -c 'mkdir -p files/fixtures && cp -r $tmp/media $tmp/profiles files/fixtures/'"
+  a shell "chmod -R a+rX $tmp; run-as $TEST_PKG sh -c 'mkdir -p files/fixtures && cp -r $tmp/. files/fixtures/'"
 }
 # Input fields by their label (what the field shows as its name, e.g.
 # "Name", "E-Mail-Adresse", "https://"); "" = the only or topmost-in-a-dialog
