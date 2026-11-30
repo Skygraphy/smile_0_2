@@ -214,7 +214,7 @@ class _PlanScreenState extends State<PlanScreen> {
       child: Scaffold(
         appBar: AppBar(title: SmileFitText(t.planSectionTitle)),
         body: ListView(
-          padding: const EdgeInsets.only(bottom: 24),
+          padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
