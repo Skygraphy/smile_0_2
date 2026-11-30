@@ -2088,6 +2088,9 @@ class SmileTextsDe extends SmileTexts {
   }
 
   @override
+  String get remoteNewestStop => 'Neueste beenden';
+
+  @override
   String get showOnFrameNow => 'Jetzt am Frame zeigen';
 
   @override

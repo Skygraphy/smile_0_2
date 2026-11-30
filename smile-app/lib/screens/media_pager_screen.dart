@@ -135,7 +135,6 @@ class _MediaPagerScreenState extends State<MediaPagerScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: SmileSpacing.s),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(icon, color: color ?? Colors.white),
                     const SizedBox(height: 4),
@@ -201,11 +200,10 @@ class _MediaPagerScreenState extends State<MediaPagerScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: SmileSpacing.s),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(SmileIcons.more, color: Colors.white),
                   const SizedBox(height: 4),
-                  Text(t.viewerMore, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                  Text(t.viewerMore, style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.2)),
                 ],
               ),
             ),
@@ -215,7 +213,8 @@ class _MediaPagerScreenState extends State<MediaPagerScreen> {
     if (children.isEmpty) return const SizedBox.shrink();
     return Material(
       color: Colors.black,
-      child: SafeArea(top: false, child: Row(children: children)),
+      // Icons on one line even when a label takes two lines (Ernst 2026-11-30).
+      child: SafeArea(top: false, child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))),
     );
   }
 

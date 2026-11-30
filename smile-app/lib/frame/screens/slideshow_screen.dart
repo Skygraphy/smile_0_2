@@ -860,6 +860,9 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
         _advance(-1);
       case 'newest':
         _playNewest();
+      // "Neueste beenden" in the app's remote (Ernst 2026-11-30).
+      case 'round_end':
+        if (_newestRound || _favoritesRound) _endRound();
       case 'show':
         final id = data['media_item_id'];
         if (id is String) _showMedia(id, retry: true);

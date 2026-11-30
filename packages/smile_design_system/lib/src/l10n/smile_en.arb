@@ -567,6 +567,7 @@
   "remoteTitle": "Remote",
   "remoteHint": "Control the Frame from your phone, no matter what is allowed on the Frame itself.",
   "remoteNewest": "Play the newest {n} photos",
+  "remoteNewestStop": "Stop newest photos",
   "showOnFrameNow": "Show on Frame now",
   "nowRunning": "playing now",
   "addShort": "Add",

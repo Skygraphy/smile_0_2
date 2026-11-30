@@ -2081,6 +2081,9 @@ class SmileTextsEn extends SmileTexts {
   }
 
   @override
+  String get remoteNewestStop => 'Stop newest photos';
+
+  @override
   String get showOnFrameNow => 'Show on Frame now';
 
   @override

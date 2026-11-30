@@ -1118,6 +1118,7 @@
   "remoteHint": "Damit steuerst du den Frame vom Handy aus, egal was am Frame selbst erlaubt ist.",
   "remoteNewest": "Neueste {n} Fotos abspielen",
   "@remoteNewest": {"placeholders": {"n": {"type": "int"}}},
+  "remoteNewestStop": "Neueste beenden",
   "showOnFrameNow": "Jetzt am Frame zeigen",
   "nowRunning": "läuft gerade",
   "addShort": "Hinzufügen",

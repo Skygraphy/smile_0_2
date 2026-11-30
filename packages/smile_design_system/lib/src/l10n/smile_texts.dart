@@ -3500,6 +3500,12 @@ abstract class SmileTexts {
   /// **'Neueste {n} Fotos abspielen'**
   String remoteNewest(int n);
 
+  /// No description provided for @remoteNewestStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Neueste beenden'**
+  String get remoteNewestStop;
+
   /// No description provided for @showOnFrameNow.
   ///
   /// In de, this message translates to:

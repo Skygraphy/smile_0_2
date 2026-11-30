@@ -21,7 +21,7 @@ interface RequestBody {
   media_item_id?: string;
 }
 
-const COMMANDS = ["pause", "play", "next", "back", "newest", "show"];
+const COMMANDS = ["pause", "play", "next", "back", "newest", "round_end", "show"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

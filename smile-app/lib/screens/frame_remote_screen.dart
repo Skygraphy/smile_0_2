@@ -294,6 +294,21 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
     } catch (_) {}
   }
 
+  /// "Neueste" as tapped here, until the Frame has reported it (its
+  /// playing_round comes back with its next sync, usually within seconds).
+  ({bool on, DateTime at})? _newestTapped;
+
+  bool _newestPlaying(SmileFrame frame) {
+    final tapped = _newestTapped;
+    if (tapped != null && DateTime.now().difference(tapped.at) < const Duration(seconds: 20)) return tapped.on;
+    return frame.playingRound == 'newest';
+  }
+
+  void _newest(bool on) {
+    setState(() => _newestTapped = (on: on, at: DateTime.now()));
+    unawaited(_command(on ? 'newest' : 'round_end'));
+  }
+
   Future<void> _openPage(Widget Function(SmileFrame frame, String? spaceId) page) async {
     final frame = _frame;
     if (frame == null) return;
@@ -791,11 +806,19 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                       const SizedBox(height: SmileSpacing.m),
                       SizedBox(
                         width: double.infinity,
-                        child: FilledButton.tonalIcon(
-                          icon: const Icon(SmileIcons.newest),
-                          label: Text(t.remoteNewest(20)),
-                          onPressed: () => _command('newest'),
-                        ),
+                        // While the Frame plays the newest round the same
+                        // button ends it (Ernst 2026-11-30).
+                        child: _newestPlaying(frame)
+                            ? FilledButton.tonalIcon(
+                                icon: const Icon(SmileIcons.close),
+                                label: Text(t.remoteNewestStop),
+                                onPressed: () => _newest(false),
+                              )
+                            : FilledButton.tonalIcon(
+                                icon: const Icon(SmileIcons.newest),
+                                label: Text(t.remoteNewest(20)),
+                                onPressed: () => _newest(true),
+                              ),
                       ),
                       // What the Frame shows right now (2026-11-18): only the
                       // Space's Admin and Co-Admins.
@@ -1025,7 +1048,31 @@ class _CodeDialogState extends State<_CodeDialog> {
   @override
   Widget build(BuildContext context) {
     final t = SmileTexts.of(context);
-    final ready = _controller.text.length == 4;
+    final scheme = Theme.of(context).colorScheme;
+    final typed = _controller.text.length;
+    final ready = typed == 4;
+    // One box per digit (Ernst 2026-11-30). A single invisible field lies
+    // over the boxes and takes the typing, so the keyboard, backspace and
+    // the testsuite work as before; the boxes only show it.
+    Widget box(int i) {
+      final active = i == typed;
+      return Container(
+        width: 52,
+        height: 60,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(SmileRadius.m),
+          border: Border.all(color: active ? scheme.primary : scheme.outlineVariant, width: 2),
+        ),
+        child: i < typed
+            ? Container(width: 12, height: 12, decoration: BoxDecoration(color: scheme.onSurface, shape: BoxShape.circle))
+            : active
+                ? Container(width: 2, height: 26, color: scheme.primary)
+                : null,
+      );
+    }
+
     return AlertDialog(
       title: Text(widget.title),
       content: Column(
@@ -1033,19 +1080,38 @@ class _CodeDialogState extends State<_CodeDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.hint),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            maxLength: 4,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 28, letterSpacing: 12),
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (value) {
-              if (value.length == 4) Navigator.of(context).pop(value);
-            },
+          const SizedBox(height: SmileSpacing.l),
+          Stack(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 4; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    box(i),
+                  ],
+                ],
+              ),
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 0,
+                  child: TextField(
+                    controller: _controller,
+                    autofocus: true,
+                    showCursor: false,
+                    enableInteractiveSelection: false,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    decoration: const InputDecoration(border: InputBorder.none, counterText: ''),
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (value) {
+                      if (value.length == 4) Navigator.of(context).pop(value);
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
