@@ -11,6 +11,9 @@ import 'package:smile_app/main.dart' as app;
 import 'support/backend.dart';
 import 'support/chapter.dart';
 
+const en = bool.fromEnvironment('SMILE_DEMO_EN');
+String l(String de, String english) => en ? english : de;
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -37,7 +40,7 @@ void main() {
       }
       String? code;
       await eventually(() async {
-        final rows = await TestBackend.select('frames', 'select=pairing_code&name=eq.Oma Hilde');
+        final rows = await TestBackend.select('frames', 'select=pairing_code&name=eq.${l('Oma Hilde', 'Grandma Hilde')}');
         code = rows.isEmpty ? null : (rows.first as Map)['pairing_code'] as String?;
         return code != null;
       }, seconds: 900);
@@ -45,7 +48,7 @@ void main() {
       await c.waitFor('Dieses Gerät als Frame verwenden', seconds: 30);
       await frame.becomeFrame(code!);
       c.screen('Frame: Diashow');
-      if (!await eventually(() => c.find_('~Sommerurlaub 2026').evaluate().isNotEmpty, seconds: 120)) {
+      if (!await eventually(() => c.find_(l('~Sommerurlaub 2026', '~Summer holiday 2026')).evaluate().isNotEmpty, seconds: 120)) {
         throw TestFailure('Der Frame zeigt keine Fotos');
       }
       await c.letLoad(seconds: 3);
@@ -68,7 +71,7 @@ void main() {
 
       await shot(1, 'Diashow mit Absender und Titel');
       await shot(2, 'Neue Fotos', before: () async {
-        if (!await eventually(() => c.find_('~neue Fotos').evaluate().isNotEmpty, seconds: 60)) {
+        if (!await eventually(() => c.find_(l('~neue Fotos', '~new photos')).evaluate().isNotEmpty, seconds: 60)) {
           throw TestFailure('Kein Hinweis auf neue Fotos');
         }
         await c.letLoad(seconds: 2);
@@ -78,7 +81,7 @@ void main() {
       });
       await shot(3, 'Große Uhr');
       await shot(4, 'Bedienstufe Komfort', before: () async {
-        for (var i = 0; i < 20 && c.find_('Übersicht').hitTestable().evaluate().isEmpty; i++) {
+        for (var i = 0; i < 20 && c.find_(l('Übersicht', 'Overview')).hitTestable().evaluate().isEmpty; i++) {
           await tester.longPressAt(center);
           await c.letLoad(seconds: 1.5);
         }

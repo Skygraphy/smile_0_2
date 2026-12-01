@@ -26,10 +26,15 @@ import 'package:smile_app/services/object_picture_service.dart';
 import 'package:smile_app/services/space_service.dart';
 import 'package:smile_app/services/upload_queue.dart';
 import 'package:smile_app/screens/album_info_screen.dart';
+import 'package:smile_app/services/app_language.dart';
 
 import 'support/backend.dart';
 import 'support/chapter.dart';
 import 'support/seed.dart';
+
+// English store pictures: --dart-define=SMILE_DEMO_EN=true (run.sh with DEMO_EN=1).
+const en = bool.fromEnvironment('SMILE_DEMO_EN');
+String l(String de, String english) => en ? english : de;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +48,7 @@ void main() {
     try {
       await signIn(c, anna);
       if (!await c.waitFor('Willkommen bei Smile', seconds: 20)) throw TestFailure('Startseite erscheint nicht');
+      if (en) await AppLanguage.choose('en');
       final support = (await getApplicationSupportDirectory()).path;
       final demo = '$support/fixtures/demo';
       Future<Uint8List> bytes(String name) => File('$demo/$name.jpg').readAsBytes();
@@ -70,15 +76,15 @@ void main() {
       final annaId = await TestBackend.userId(anna);
 
       // ---------------------------------------------------------------- Space und Alben
-      final spaceId = await SpaceService().createSpace('Familie Berger');
+      final spaceId = await SpaceService().createSpace(l('Familie Berger', 'The Bergers'));
       final pictures = ObjectPictureService();
       final spacePic = (bytes: await File('$demo/urlaub_hand_in_hand.jpg').readAsBytes(), mimeType: 'image/jpeg');
       await pictures.save(ObjectKind.space, spaceId, await pictures.uploadPicked(ObjectKind.space, spaceId, spacePic));
       final channels = ChannelService();
-      final garden = await channels.createChannel(spaceId: spaceId, name: 'Garten');
-      final christmas = await channels.createChannel(spaceId: spaceId, name: 'Weihnachten');
-      final birthdays = await channels.createChannel(spaceId: spaceId, name: 'Geburtstage');
-      final summer = await channels.createChannel(spaceId: spaceId, name: 'Sommerurlaub 2026');
+      final garden = await channels.createChannel(spaceId: spaceId, name: l('Garten', 'Garden'));
+      final christmas = await channels.createChannel(spaceId: spaceId, name: l('Weihnachten', 'Christmas'));
+      final birthdays = await channels.createChannel(spaceId: spaceId, name: l('Geburtstage', 'Birthdays'));
+      final summer = await channels.createChannel(spaceId: spaceId, name: l('Sommerurlaub 2026', 'Summer holiday 2026'));
       final members = MembershipService();
       Future<void> join(TestUser who, String album) async {
         await members.inviteMember(channelId: album, userId: who.id);
@@ -94,8 +100,8 @@ void main() {
       await join(lena, christmas);
 
       // Lena's own Space with Wanderungen, Anna in it.
-      final huber = (await lena.insert('spaces', {'name': 'Familie Huber'})).first['id'];
-      final hiking = (await lena.insert('channels', {'space_id': huber, 'name': 'Wanderungen'})).first['id'] as String;
+      final huber = (await lena.insert('spaces', {'name': l('Familie Huber', 'The Hubers')})).first['id'];
+      final hiking = (await lena.insert('channels', {'space_id': huber, 'name': l('Wanderungen', 'Hiking')})).first['id'] as String;
       await lena.edge('invite-channel-member', {'channel_id': hiking, 'user_id': annaId});
       final annaInvite = (await TestBackend.select(
               'channel_membership_requests', 'select=id&status=eq.pending&channel_id=eq.$hiking&user_id=eq.$annaId'))
@@ -121,21 +127,21 @@ void main() {
       }
 
       const me = 'anna';
-      await send(paul, garden, 'garten_welpe', 'Darf ich vorstellen: Bruno');
-      await send(me, garden, 'garten_ernte', 'Die erste Ernte');
+      await send(paul, garden, 'garten_welpe', l('Darf ich vorstellen: Bruno', 'Meet Bruno'));
+      await send(me, garden, 'garten_ernte', l('Die erste Ernte', 'Our first harvest'));
       await send(tom, garden, 'garten_korb');
-      await send(me, christmas, 'weihnachten_plaetzchen', 'Plätzchen backen mit Oma');
+      await send(me, christmas, 'weihnachten_plaetzchen', l('Plätzchen backen mit Oma', 'Baking cookies with Grandma'));
       await send(lena, christmas, 'weihnachten_lebkuchen');
       await send(me, christmas, 'weihnachten_sterne');
       await send(lena, hiking, 'wandern_gletscher');
-      await send(lena, hiking, 'wandern_gipfel', 'Geschafft!');
-      await send(lena, birthdays, 'geburtstag_torte_kerzen', 'Omas 80. Geburtstag');
+      await send(lena, hiking, 'wandern_gipfel', l('Geschafft!', 'Made it!'));
+      await send(lena, birthdays, 'geburtstag_torte_kerzen', l('Omas 80. Geburtstag', 'Grandma\'s 80th birthday'));
       await send(paul, birthdays, 'geburtstag_happy_birthday');
-      await send(me, birthdays, 'geburtstag_torte_halten', 'Alles Gute, Oma!');
-      await send(paul, summer, 'urlaub_sonnenuntergang', 'Erster Abend am Meer');
-      await send(me, summer, 'urlaub_familie_am_meer', 'Endlich Meer!');
-      await send(tom, summer, 'urlaub_eis', 'Bestes Eis der Stadt');
-      await send(paul, summer, 'urlaub_sandburg', 'Unsere Sandburg');
+      await send(me, birthdays, 'geburtstag_torte_halten', l('Alles Gute, Oma!', 'Happy birthday, Grandma!'));
+      await send(paul, summer, 'urlaub_sonnenuntergang', l('Erster Abend am Meer', 'First evening by the sea'));
+      await send(me, summer, 'urlaub_familie_am_meer', l('Endlich Meer!', 'The sea at last!'));
+      await send(tom, summer, 'urlaub_eis', l('Bestes Eis der Stadt', 'Best ice cream in town'));
+      await send(paul, summer, 'urlaub_sandburg', l('Unsere Sandburg', 'Our sandcastle'));
       await send(me, summer, 'urlaub_hand_in_hand');
       await send(tom, summer, 'urlaub_fuesse_im_sand');
       await eventually(
@@ -149,7 +155,7 @@ void main() {
 
       // ---------------------------------------------------------------- Frame bei Oma Hilde
       final frames = FrameService();
-      final frame = await frames.createFrame(spaceId: spaceId, name: 'Oma Hilde');
+      final frame = await frames.createFrame(spaceId: spaceId, name: l('Oma Hilde', 'Grandma Hilde'));
       final framePic = (bytes: await File('$demo/weihnachten_winterbaum.jpg').readAsBytes(), mimeType: 'image/jpeg');
       await pictures.save(ObjectKind.frame, frame.id, await pictures.uploadPicked(ObjectKind.frame, frame.id, framePic));
       await frames.updateSettings(frameId: frame.id, changes: {
@@ -158,6 +164,7 @@ void main() {
         'show_captions': true,
         'slideshow_interval_seconds': 600,
         'slow_zoom': false,
+        if (en) 'language': 'en',
       });
       for (final album in [summer, birthdays, garden]) {
         await frames.assignChannel(frameId: frame.id, channelId: album);
@@ -190,13 +197,13 @@ void main() {
         for (var i = 0; i < 6 && find.text('Spaces').hitTestable().evaluate().isEmpty; i++) {
           await c.back();
         }
-        if (find.text('Sommerurlaub 2026').hitTestable().evaluate().isEmpty) await tapExact('Alben');
-        await c.waitFor('Sommerurlaub 2026', seconds: 10);
+        if (find.text(l('Sommerurlaub 2026', 'Summer holiday 2026')).hitTestable().evaluate().isEmpty) await tapExact(l('Alben', 'Albums'));
+        await c.waitFor(l('Sommerurlaub 2026', 'Summer holiday 2026'), seconds: 10);
       }
 
       // The tablet becomes the Frame by itself (demof) and says when it shows the photos.
       await c.awaitSignal('f0', seconds: 400);
-      await c.waitFor('Sommerurlaub 2026', seconds: 30);
+      await c.waitFor(l('Sommerurlaub 2026', 'Summer holiday 2026'), seconds: 30);
       await c.hideKeyboard();
       await c.letLoad(seconds: 4);
       await c.start();
@@ -208,9 +215,9 @@ void main() {
 
       // ================================================================ 2 Im Album
       c.step('Im Album', '', '');
-      await c.tap('Sommerurlaub 2026');
+      await c.tap(l('Sommerurlaub 2026', 'Summer holiday 2026'));
       c.screen('Album');
-      await c.waitFor('Endlich Meer!', seconds: 10);
+      await c.waitFor(l('Endlich Meer!', 'The sea at last!'), seconds: 10);
       await c.letLoad(seconds: 4);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 520));
       await c.letLoad(seconds: 3);
@@ -222,10 +229,10 @@ void main() {
       unawaited(nav.push(MaterialPageRoute(
           builder: (_) => SendPreviewScreen(
               files: [for (final f in ['urlaub_sandburg_gross', 'urlaub_eis_am_strand', 'urlaub_sonnenuntergang']) XFile('$demo/$f.jpg')],
-              albumName: 'Sommerurlaub 2026'))));
+              albumName: l('Sommerurlaub 2026', 'Summer holiday 2026')))));
       c.screen('Vorschau');
       await c.letLoad(seconds: 2);
-      await tester.enterText(find.byType(TextField).last, 'Letzter Tag am Strand');
+      await tester.enterText(find.byType(TextField).last, l('Letzter Tag am Strand', 'Last day at the beach'));
       await c.hideKeyboard();
       await c.letLoad(seconds: 2);
       await c.snap();
@@ -237,7 +244,7 @@ void main() {
       await frames.sendCommand(frameId: frame.id, command: 'show', mediaItemId: ids['urlaub_familie_am_meer']!);
       await frameShows(1); // Diashow mit Absender und Titel
       final more = await paul.sendPhotos(summer, [await bytes('urlaub_sandburg_gross'), await bytes('urlaub_eis_am_strand')]);
-      await TestBackend.patch('media_items', 'id=eq.${more.first}', {'caption': 'Noch eine Sandburg'});
+      await TestBackend.patch('media_items', 'id=eq.${more.first}', {'caption': l('Noch eine Sandburg', 'Another sandcastle')});
       await frameShows(2); // 2 neue Fotos von Paul Berger
       await frames.updateSettings(frameId: frame.id, changes: {'show_clock': true});
       await frames.sendCommand(frameId: frame.id, command: 'show', mediaItemId: ids['urlaub_sonnenuntergang']!);
@@ -250,18 +257,18 @@ void main() {
       c.step('Fernbedienung', '', '');
       await until(FramesScreen, () => tapExact('Frames'));
       c.screen('Frames');
-      await until(FrameRemoteScreen, () => tapExact('Oma Hilde'));
+      await until(FrameRemoteScreen, () => tapExact(l('Oma Hilde', 'Grandma Hilde')));
       c.screen('Fernbedienung');
-      await c.waitFor('Neueste 20 Fotos abspielen', seconds: 8);
+      await c.waitFor(l('Neueste 20 Fotos abspielen', 'Play the newest 20 photos'), seconds: 8);
       await c.letLoad(seconds: 3);
       await c.snap();
 
       // ================================================================ 5 Live
       c.step('Live', '', '');
-      await tester.scrollUntilVisible(find.text('Live ansehen'), -300, scrollable: find.byType(Scrollable).first);
-      await until(FrameLiveScreen, () => tapExact('Live ansehen'));
+      await tester.scrollUntilVisible(find.text(l('Live ansehen', 'Watch live')), -300, scrollable: find.byType(Scrollable).first);
+      await until(FrameLiveScreen, () => tapExact(l('Live ansehen', 'Watch live')));
       c.screen('Live');
-      await c.waitFor('~Live · vor', seconds: 30);
+      await c.waitFor(l('~Live · vor', '~Live ·'), seconds: 30);
       await c.letLoad(seconds: 4);
       await c.snap();
       await c.back();
@@ -274,22 +281,22 @@ void main() {
 
       // ================================================================ 6 Einladen
       c.step('Einladen', '', '');
-      await c.tap('Geburtstage');
+      await c.tap(l('Geburtstage', 'Birthdays'));
       c.screen('Album');
       final info = find.byType(AlbumInfoScreen, skipOffstage: false);
       for (var i = 0; i < 3 && info.evaluate().isEmpty; i++) {
         await c.settle(max: const Duration(seconds: 2));
-        await c.tap('Geburtstage', last: true);
+        await c.tap(l('Geburtstage', 'Birthdays'), last: true);
         for (var t = 0; t < 60 && info.evaluate().isEmpty; t++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
       c.screen('Album-Infos');
-      await c.tap('Person einladen');
+      await c.tap(l('Person einladen', 'Invite a person'));
       c.screen('Einladen');
-      await c.tap('QR-Code zeigen');
+      await c.tap(l('QR-Code zeigen', 'Show QR code'));
       c.screen('QR-Code');
-      await c.waitFor('Gilt 24 Stunden', seconds: 10);
+      await c.waitFor(l('Gilt 24 Stunden', 'Valid for 24 hours'), seconds: 10);
       await c.letLoad(seconds: 2);
       await c.snap();
 

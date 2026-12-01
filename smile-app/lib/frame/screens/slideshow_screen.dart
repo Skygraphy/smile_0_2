@@ -128,6 +128,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
   // Decrypted photos (CacheCipher) -- a few kept in memory so paging back
   // and forth and the grid don't decrypt the same file over and over.
   final Map<String, Future<Uint8List?>> _decrypted = {};
+  Timer? _missRetry;
   bool _showGrid = false;
   Timer? _gridTimeout;
 
@@ -227,6 +228,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
 
   @override
   void dispose() {
+    _missRetry?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     PushSyncSignal.onSyncRequested = null;
     PushSyncSignal.onCommand = null;
@@ -2293,6 +2295,18 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
     final existing = _decrypted.remove(fileName);
     final future = existing ?? widget.cacheStore.readMedia(fileName);
     _decrypted[fileName] = future; // re-insert = most recently used
+    // Not there yet (still downloading, 2026-12-01: a photo shown right after
+    // pairing stayed black): never keep the miss, look again shortly.
+    if (existing == null) {
+      unawaited(future.then((bytes) {
+        if (bytes != null || !identical(_decrypted[fileName], future)) return;
+        _decrypted.remove(fileName);
+        _missRetry ??= Timer(const Duration(seconds: 2), () {
+          _missRetry = null;
+          if (mounted) setState(() {});
+        });
+      }));
+    }
     while (_decrypted.length > 40) {
       _decrypted.remove(_decrypted.keys.first);
     }

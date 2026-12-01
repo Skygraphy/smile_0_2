@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs a chapter inside the test app (integration_test, no flutter drive):
 #   DEV_S26=192.168.0.107:40549 ./run.sh ch01
+# Store pictures in English: DEMO_EN=1 ... ./run.sh demo
 # 1. builds the test app with the chapter, only when code changed,
 # 2. installs it, only when the build changed,
 # 3. fresh app data, test pictures in place, starts the app: the chapter
@@ -28,12 +29,12 @@ KEY=""
 # Builds integration_test/<target>_test.dart into build/testsuite/<target>.apk
 # when anything it depends on is newer than that apk.
 build_target() {
-  local target="$1" out="$HERE/out/$1" apk="build/testsuite/$1.apk"
+  local target="$1" out="$HERE/out/$1" apk="build/testsuite/$1${DEMO_EN:+_en}.apk"
   rm -rf "$out"; mkdir -p "$out"
   if [ ! -f "$apk" ] || [ -n "$(find lib integration_test ../packages/smile_design_system/lib pubspec.yaml -newer "$apk" -type f | head -1)" ]; then
     [ -n "$KEY" ] || KEY="$(npx supabase projects api-keys --project-ref "$SMILE_TEST_PROJECT_REF" -o json 2>/dev/null | node -e "const k=JSON.parse(require('fs').readFileSync(0));console.log(k.find(x=>x.type==='publishable').api_key)")"
     flutter build apk --debug --target-platform android-arm64 -t "integration_test/${target}_test.dart" \
-      --dart-define=SMILE_TEST=true --dart-define=SMILE_APP_VERSION="$VER" \
+      --dart-define=SMILE_TEST=true --dart-define=SMILE_APP_VERSION="$VER" ${DEMO_EN:+--dart-define=SMILE_DEMO_EN=true} \
       --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_PUBLISHABLE_KEY="$KEY" \
       --dart-define=SMILE_TEST_SERVICE_KEY="$SUPABASE_SERVICE_ROLE_KEY" > "$out/build.log" 2>&1 || { tail -20 "$out/build.log"; exit 1; }
     cp build/app/outputs/flutter-apk/app-debug.apk "$apk"
@@ -46,7 +47,7 @@ t1=$(date +%s)
 # Installs (if changed) and prepares a device, then starts the app on it.
 prepare() {
   local target="$1"; DEV="$2"
-  local apk="build/testsuite/$target.apk" sum mark
+  local apk="build/testsuite/$target${DEMO_EN:+_en}.apk" sum mark
   sum="$(md5sum "$apk" | cut -c1-32)"; mark="build/.installed_${DEV//[:.]/_}"
   if [ "$(cat "$mark" 2>/dev/null)" != "$sum" ]; then
     a install -r "$(cygpath -w "$apk")" >/dev/null && echo "$sum" > "$mark"
