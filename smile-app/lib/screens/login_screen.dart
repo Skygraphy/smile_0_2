@@ -48,6 +48,11 @@ class _LoginScreenState extends State<LoginScreen> {
   /// minute ago (Supabase's rate limit, 2026-11-11): that code still works.
   String? _codeNote;
 
+  /// Google Play's reviewers can't read mail (2026-12-01): for this one
+  /// address no code goes out, the "code" is the account's fixed password.
+  static const _reviewEmail = 'review@smileapp.app';
+  bool get _isReview => _email.toLowerCase() == _reviewEmail;
+
   Future<void> _requestCode() async {
     final t = SmileTexts.of(context);
     if (_email.isEmpty || !_emailPattern.hasMatch(_email)) {
@@ -61,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       // The test app sends no mail: the test tools make the code with the
       // testsuite project's admin access (2026-10-19).
-      if (!smileTestMode) await supabase.auth.signInWithOtp(email: _email);
+      if (!smileTestMode && !_isReview) await supabase.auth.signInWithOtp(email: _email);
       if (!mounted) return;
       setState(() {
         _codeNote = null;
@@ -100,11 +105,15 @@ class _LoginScreenState extends State<LoginScreen> {
       _errorMessage = null;
     });
     try {
-      await supabase.auth.verifyOTP(
-        type: OtpType.email,
-        email: _email,
-        token: code,
-      );
+      if (_isReview) {
+        await supabase.auth.signInWithPassword(email: _reviewEmail, password: code);
+      } else {
+        await supabase.auth.verifyOTP(
+          type: OtpType.email,
+          email: _email,
+          token: code,
+        );
+      }
       // AuthGate's onAuthStateChange listener handles navigation from here.
     } catch (e) {
       debugPrint('SmileLogin: $e');
