@@ -3914,6 +3914,9 @@ class SmileTextsEn extends SmileTexts {
   String get planYours => 'yours';
 
   @override
+  String get planCancelled => 'cancelled';
+
+  @override
   String get planBuySoon =>
       'Buying right here is coming soon. Until then, with a voucher.';
 
@@ -4143,7 +4146,7 @@ class SmileTextsEn extends SmileTexts {
 
   @override
   String planYouPayEnds(String date) {
-    return 'Cancelled · runs until $date';
+    return 'Ends on $date. Until then the Frames keep getting new photos.';
   }
 
   @override

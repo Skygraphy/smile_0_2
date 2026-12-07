@@ -6464,6 +6464,12 @@ abstract class SmileTexts {
   /// **'deins'**
   String get planYours;
 
+  /// No description provided for @planCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'gekündigt'**
+  String get planCancelled;
+
   /// No description provided for @planBuySoon.
   ///
   /// In de, this message translates to:
@@ -6808,7 +6814,7 @@ abstract class SmileTexts {
   /// No description provided for @planYouPayEnds.
   ///
   /// In de, this message translates to:
-  /// **'Gekündigt · läuft bis {date}'**
+  /// **'Endet am {date}. Bis dahin bekommen die Frames weiter neue Fotos.'**
   String planYouPayEnds(String date);
 
   /// No description provided for @planBillingIssue.

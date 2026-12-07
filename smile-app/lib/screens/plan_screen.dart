@@ -118,6 +118,9 @@ class _PlanScreenState extends State<PlanScreen> {
       final product = _products[id];
       final price = product?.priceString ?? money.format(_yearly ? x.yearly : x.monthly);
       final mine = current == x.frames;
+      // Cancelled in Google Play (2026-12-07, Ernst): no longer "deins" and
+      // no coral, just when it ends.
+      final cancelled = mine && iPay && plan?.playRenews == false;
       final isMyProduct = iPay && plan?.playProduct == id;
       final busy = _busy == id;
 
@@ -149,8 +152,8 @@ class _PlanScreenState extends State<PlanScreen> {
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: mine ? SmileTheme.primary.withValues(alpha: 0.12) : null,
-          border: Border.all(color: mine ? SmileTheme.primary : scheme.outlineVariant),
+          color: cancelled ? scheme.surfaceContainerHigh : mine ? SmileTheme.primary.withValues(alpha: 0.12) : null,
+          border: Border.all(color: cancelled ? scheme.outline : mine ? SmileTheme.primary : scheme.outlineVariant),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -168,10 +171,13 @@ class _PlanScreenState extends State<PlanScreen> {
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(color: SmileTheme.primary.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(99)),
+                            decoration: BoxDecoration(
+                              color: cancelled ? scheme.onSurface.withValues(alpha: 0.12) : SmileTheme.primary.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
                             child: Text(
-                              someoneElsePays ? t.planActive : t.planYours,
-                              style: const TextStyle(color: SmileTheme.primary, fontSize: 11.5, fontWeight: FontWeight.w700),
+                              cancelled ? t.planCancelled : someoneElsePays ? t.planActive : t.planYours,
+                              style: TextStyle(color: cancelled ? scheme.onSurfaceVariant : SmileTheme.primary, fontSize: 11.5, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],

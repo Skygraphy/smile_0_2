@@ -3946,6 +3946,9 @@ class SmileTextsDe extends SmileTexts {
   String get planYours => 'deins';
 
   @override
+  String get planCancelled => 'gekündigt';
+
+  @override
   String get planBuySoon =>
       'Kaufen geht bald direkt hier. Bis dahin mit einem Gutschein.';
 
@@ -4176,7 +4179,7 @@ class SmileTextsDe extends SmileTexts {
 
   @override
   String planYouPayEnds(String date) {
-    return 'Gekündigt · läuft bis $date';
+    return 'Endet am $date. Bis dahin bekommen die Frames weiter neue Fotos.';
   }
 
   @override
