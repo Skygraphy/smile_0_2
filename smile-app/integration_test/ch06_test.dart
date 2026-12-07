@@ -224,11 +224,13 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Zurück zum Space', 'Oben links zurück.', 'Die Seite von Familie Berger: im Frame-Abo jetzt Probezeit · noch 60 Tage; weiter unten 1 Frame, Wohnzimmer mit grünem Punkt.',
+      c.step('Zurück zum Space', 'Oben links zurück.', 'Die Seite von Familie Berger: im Frame-Abo jetzt Probezeit · noch rund 60 Tage (je nach Monat 59 bis 62); weiter unten 1 Frame, Wohnzimmer mit grünem Punkt.',
           explain: 'Der grüne Punkt heißt: der Frame ist eingeschaltet und verbunden. Mit dem ersten Frame beginnt für den Space die kostenlose Probezeit von 2 Monaten.');
       await c.back();
       c.screen('Space');
-      await c.check('Frame-Abo: Probezeit, noch 60 Tage', () => c.waitFor('~Probezeit · noch 60 Tage', seconds: 10));
+      // Two calendar months are 59 to 62 days, depending on the day the chapter runs.
+      await c.check('Frame-Abo: Probezeit, noch rund 60 Tage', () => eventually(() =>
+          find.textContaining(RegExp(r'Probezeit · noch (59|6[0-2]) Tage')).evaluate().isNotEmpty));
       await c.check('1 Frame', () => below('1 Frame'));
       await c.check('Wohnzimmer', () => c.waitFor('Wohnzimmer', seconds: 3));
       await c.snap();

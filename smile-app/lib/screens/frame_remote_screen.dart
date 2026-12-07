@@ -298,10 +298,16 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
   /// playing_round comes back with its next sync, usually within seconds).
   ({bool on, DateTime at})? _newestTapped;
 
-  bool _newestPlaying(SmileFrame frame) {
+  bool _newestPlaying(SmileFrame frame) => _playingRound(frame) == 'newest';
+
+  /// The round the Frame plays, with a "Neueste" tap counted at once, so the
+  /// button, the album header and the marked album agree (2026-12-07).
+  String? _playingRound(SmileFrame frame) {
     final tapped = _newestTapped;
-    if (tapped != null && DateTime.now().difference(tapped.at) < const Duration(seconds: 20)) return tapped.on;
-    return frame.playingRound == 'newest';
+    if (tapped != null && DateTime.now().difference(tapped.at) < const Duration(seconds: 20)) {
+      return tapped.on ? 'newest' : (frame.playingRound == 'newest' ? null : frame.playingRound);
+    }
+    return frame.playingRound;
   }
 
   void _newest(bool on) {
@@ -697,11 +703,11 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                       // A round or not one album: said here, and no album is
                       // marked "läuft gerade" (2026-10-14).
                       _Label(
-                        framePlaysLabel(t, contentMode: frame.contentMode, playingRound: frame.playingRound) == null
+                        framePlaysLabel(t, contentMode: frame.contentMode, playingRound: _playingRound(frame)) == null
                             ? t.albums
                             : [
                                 t.albums,
-                                [t.nowRunning, framePlaysLabel(t, contentMode: frame.contentMode, playingRound: frame.playingRound)!].join(': '),
+                                [t.nowRunning, framePlaysLabel(t, contentMode: frame.contentMode, playingRound: _playingRound(frame))!].join(': '),
                               ].join(' · '),
                       ),
                       SizedBox(
@@ -739,7 +745,7 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                             }
                             final album = albums[i];
                             final current = album.channelId == shownId &&
-                                framePlaysLabel(t, contentMode: frame.contentMode, playingRound: frame.playingRound) == null;
+                                framePlaysLabel(t, contentMode: frame.contentMode, playingRound: _playingRound(frame)) == null;
                             return InkWell(
                               borderRadius: BorderRadius.circular(SmileRadius.m),
                               onTap: () => _showNow(album),
@@ -1054,10 +1060,10 @@ class _CodeDialogState extends State<_CodeDialog> {
     // One box per digit (Ernst 2026-11-30). A single invisible field lies
     // over the boxes and takes the typing, so the keyboard, backspace and
     // the testsuite work as before; the boxes only show it.
-    Widget box(int i) {
+    Widget box(int i, double width) {
       final active = i == typed;
       return Container(
-        width: 52,
+        width: width,
         height: 60,
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -1083,14 +1089,21 @@ class _CodeDialogState extends State<_CodeDialog> {
           const SizedBox(height: SmileSpacing.l),
           Stack(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    box(i),
-                  ],
-                ],
+              // Narrow screens: the boxes get narrower instead of running
+              // out of the dialog (testsuite 2026-12-07, 12 px overflow).
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = ((constraints.maxWidth - 3 * 12) / 4).clamp(36.0, 52.0);
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < 4; i++) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        box(i, width),
+                      ],
+                    ],
+                  );
+                },
               ),
               Positioned.fill(
                 child: Opacity(

@@ -116,6 +116,11 @@ void main() {
 
       Future<void> tapItem(String id, String label, {bool long = false}) async {
         final f = find.byKey(ValueKey(id));
+        // The album may still be loading (spinner): wait for its list first.
+        final until = DateTime.now().add(const Duration(seconds: 20));
+        while (find.byType(Scrollable).evaluate().isEmpty && DateTime.now().isBefore(until)) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
         // Up or down, wherever it is (the album is a reversed list).
         final any = find.byKey(ValueKey(id), skipOffstage: false);
         if (any.evaluate().isEmpty) {

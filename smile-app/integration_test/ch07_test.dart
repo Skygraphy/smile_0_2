@@ -198,6 +198,18 @@ void main() {
       await frameShows(11);
 
       c.clearMessages();
+      c.step('Neueste beenden', 'Auf Neueste beenden tippen.',
+          'Der Frame hört mit den neuesten Fotos auf und zeigt wieder sein Album; der Knopf heißt wieder Neueste 20 Fotos abspielen.',
+          kind: 'Abzweigung', explain: 'Die Runde endet auch von selbst, wenn die 20 Fotos gezeigt sind.');
+      await c.check('Knopf heißt Neueste beenden', () => c.waitFor('Neueste beenden', seconds: 5));
+      await c.tap('Neueste beenden');
+      await c.check('Knopf wieder Neueste 20 Fotos', () => c.waitFor('Neueste 20 Fotos abspielen', seconds: 25));
+      await c.check('Überschrift: nur noch Alben', () => eventually(() => find.textContaining('Neueste Fotos').evaluate().isEmpty, seconds: 3));
+      await c.check('Server: keine Neueste-Runde', () => eventually(() async =>
+          (await frameRow())['playing_round'] != 'newest', seconds: 20));
+      await c.snap();
+
+      c.clearMessages();
       c.step('Album über die Fernbedienung', 'Oben bei Alben auf Sommerurlaub 2026 tippen.',
           'Sommerurlaub 2026 ist jetzt koralle umrandet und läuft gerade; der Frame zeigt es.',
           explain: 'Ein Tipp auf ein Album der Fernbedienung zeigt es sofort am Frame.');

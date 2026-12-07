@@ -560,9 +560,9 @@ void main() {
       await c.check('Melden noch aus', () => tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Melden')).onPressed == null);
       await c.snap();
 
-      c.step('Foto melden: Zurück', 'Zurück antippen (Android).', 'Das Fenster schließt sich, nichts wird gemeldet.',
-          kind: 'Abzweigung', explain: 'Wer es sich anders überlegt, schließt einfach.');
-      await c.back();
+      c.step('Foto melden: Schließen', 'Oben neben das Fenster tippen.', 'Das Fenster schließt sich, nichts wird gemeldet.',
+          kind: 'Abzweigung', explain: 'Wer es sich anders überlegt, schließt einfach, auch mit Zurück (Android).');
+      await c.tapAt(const Offset(200, 120), 'Menü schließen');
       c.screen('Vollbild');
       await c.check('Zu', () => c.gone('Anstößig oder verletzend', seconds: 3));
       await c.check('Server: keine Meldung', () async => (await reports()).isEmpty);
