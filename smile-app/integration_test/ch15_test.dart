@@ -43,8 +43,8 @@ void main() {
         id: 'ch15',
         title: 'Fotos weitergeben',
         intro: 'Anna blättert im Vollbild durch ein Album, schickt Fotos über WhatsApp und Co. weiter, speichert sie in die '
-            'Galerie ihres Handys, löscht eines direkt im Vollbild, teilt Fotos aus einer anderen App nach Smile und sendet ein '
-            'Video in Full HD.');
+            'Galerie ihres Handys, löscht eines direkt im Vollbild, teilt Fotos aus einer anderen App nach Smile, sendet ein '
+            'Video in Full HD und meldet ein Foto von Paul.');
     const version = String.fromEnvironment('SMILE_APP_VERSION', defaultValue: '0.0.1');
     final messenger = tester.binding.defaultBinaryMessenger;
 
@@ -524,6 +524,85 @@ void main() {
       await c.settle();
       await c.check('Aus', () => !tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Full HD')).value);
       await c.snap();
+
+      // ================================================================ Foto melden (2026-12-07)
+      // Paul is in Sommerurlaub 2026 and sends a photo of the lake.
+      final paul = await TestUser.signIn(paulMail);
+      await TestBackend.insert('channel_members', {'channel_id': summer, 'user_id': paul.id});
+      final media = '${(await getApplicationSupportDirectory()).path}/fixtures/media';
+      final lake = (await paul.sendPhotos(summer, [await File('$media/03_see.jpg').readAsBytes()])).single;
+      Future<List> reports() => TestBackend.select('feedback_reports', 'select=kind,report_reason,message,media_id&kind=eq.content');
+
+      c.step('Pauls Foto: Mehr', 'Zurück, Sommerurlaub 2026 öffnen, auf Pauls Foto vom See tippen, unten Mehr.',
+          'Das Menü hat jetzt drei Einträge: Teilen …, Aufs Handy speichern und, unter einer Linie, Foto melden.',
+          explain: 'Fotos von anderen kann man melden, wenn etwas nicht in Ordnung ist. Die Meldung geht vertraulich an das '
+              'Smile-Team; der Absender erfährt nicht, wer gemeldet hat.');
+      await home();
+      await openAlbum('Sommerurlaub 2026');
+      await c.check('Pauls Foto ist da', () => eventually(() => find.byKey(ValueKey(lake), skipOffstage: false).evaluate().isNotEmpty, seconds: 30));
+      await tapItem(lake, 'Foto');
+      c.screen('Vollbild');
+      await more();
+      await c.check('Teilen', () => c.waitFor('Teilen …', seconds: 3));
+      await c.check('Foto melden', () => c.waitFor('Foto melden', seconds: 1));
+      await c.snap();
+
+      c.step('Foto melden: die Gründe', 'Foto melden antippen.',
+          'Von unten: Foto melden, der Hinweis, dass Paul Berger nichts erfährt, vier Gründe, ein freies Feld und Melden. '
+              'Melden geht erst mit einem Grund.',
+          explain: 'Ohne Grund lässt sich nicht melden, das Feld darunter ist freiwillig.');
+      await tapExact('Foto melden');
+      c.screen('Foto melden');
+      await c.check('Hinweis mit Namen', () => c.waitFor('~Paul Berger erfährt nicht', seconds: 5));
+      await c.check('Vier Gründe', () async =>
+          await c.waitFor('Anstößig oder verletzend', seconds: 2) && await c.waitFor('Zeigt mich ohne mein Einverständnis', seconds: 1) &&
+          await c.waitFor('Gehört hier nicht her (Werbung, Spam)', seconds: 1) && await c.waitFor('Etwas anderes', seconds: 1));
+      await c.check('Melden noch aus', () => tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Melden')).onPressed == null);
+      await c.snap();
+
+      c.step('Foto melden: Zurück', 'Zurück antippen (Android).', 'Das Fenster schließt sich, nichts wird gemeldet.',
+          kind: 'Abzweigung', explain: 'Wer es sich anders überlegt, schließt einfach.');
+      await c.back();
+      c.screen('Vollbild');
+      await c.check('Zu', () => c.gone('Anstößig oder verletzend', seconds: 3));
+      await c.check('Server: keine Meldung', () async => (await reports()).isEmpty);
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Foto melden', 'Mehr, Foto melden, nacheinander jeden Grund antippen, zuletzt Anstößig oder verletzend, '
+              'ins Feld „Bitte prüfen“ schreiben, Melden.',
+          'Das Fenster schließt sich, unten kurz Danke! Wir sehen uns das an. Das Foto bleibt im Album.',
+          explain: 'Die Meldung landet in der Verwaltung auf smileapp.app, mit Grund, Text und einer Kopie des Bildes. '
+              'Entfernt wird erst, wenn das Smile-Team es dort entscheidet.');
+      await more();
+      await tapExact('Foto melden');
+      c.screen('Foto melden');
+      for (final reason in ['Etwas anderes', 'Gehört hier nicht her (Werbung, Spam)', 'Zeigt mich ohne mein Einverständnis',
+        'Anstößig oder verletzend']) {
+        await tapExact(reason);
+      }
+      await c.typeInto('Möchtest du etwas dazu sagen?', 'Bitte prüfen');
+      await c.hideKeyboard();
+      await tapExact('Melden');
+      c.screen('Vollbild');
+      await c.check('Danke', () => c.waitFor('Danke! Wir sehen uns das an.', seconds: 15));
+      await c.check('Server: gemeldet', () => eventually(() async {
+            final r = await reports();
+            return r.length == 1 && r.single['media_id'] == lake && r.single['report_reason'] == 'offensive' &&
+                r.single['message'] == 'Anstößig oder verletzend\n\nBitte prüfen';
+          }, seconds: 20));
+      await c.check('Foto bleibt', () async => (await items(summer)).any((m) => m['id'] == lake));
+      await c.snap();
+
+      c.step('Eigenes Foto: kein Melden', 'Nach rechts wischen zu Annas eigenem Foto, Mehr.',
+          'Nur Teilen … und Aufs Handy speichern: eigene Fotos kann man nicht melden.',
+          kind: 'Abzweigung', explain: 'Melden gibt es nur für Fotos von anderen.');
+      await swipe(left: false);
+      await more();
+      await c.check('Teilen', () => c.waitFor('Teilen …', seconds: 3));
+      await c.check('Kein Melden', () => c.gone('Foto melden', seconds: 1));
+      await c.snap();
+      await c.tapAt(const Offset(200, 300), 'Menü schließen');
 
       await c.finish(appVersion: version);
     } catch (e) {

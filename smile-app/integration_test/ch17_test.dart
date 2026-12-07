@@ -303,16 +303,17 @@ void main() {
 
       // ================================================================ Über Smile
       c.step('Über Smile', 'Zurück, Einstellungen, ganz unten Über Smile.',
-          'Das Smile-Zeichen mit der Version, darunter Impressum, Datenschutz, Konto löschen (So geht es, auch ohne App) und '
-              'Open-Source-Lizenzen.',
+          'Das Smile-Zeichen mit der Version, darunter Impressum, Datenschutz, Nutzungsbedingungen, Konto löschen '
+              '(So geht es, auch ohne App) und Open-Source-Lizenzen.',
           explain: 'Was rechtlich dazugehört, ist immer zwei Tipps entfernt.');
       await openSettings();
       await c.dragTo('Über Smile');
       await until(AboutScreen, () => tapExact('Über Smile'));
       c.screen('Über Smile');
       await c.check('Version', () => c.waitFor('Version $version', seconds: 5));
-      await c.check('Vier Zeilen', () async =>
+      await c.check('Fünf Zeilen', () async =>
           await c.waitFor('Impressum', seconds: 2) && await c.waitFor('Datenschutz', seconds: 1) &&
+          await c.waitFor('Nutzungsbedingungen', seconds: 1) &&
           await c.waitFor('Konto löschen', seconds: 1) && await c.waitFor('Open-Source-Lizenzen', seconds: 1));
       await c.snap();
 
@@ -325,6 +326,12 @@ void main() {
       c.step('Datenschutz', 'Datenschutz antippen.', 'Der Browser öffnet smileapp.app/datenschutz.html.', explain: 'Wie oben.');
       await tapExact('Datenschutz');
       await c.check('Datenschutz', () => launch.urls.lastOrNull == 'https://smileapp.app/datenschutz.html');
+      await c.snap();
+
+      c.step('Nutzungsbedingungen', 'Nutzungsbedingungen antippen.', 'Der Browser öffnet smileapp.app/nutzungsbedingungen.html.',
+          explain: 'Die Regeln für Smile: Konto, Frame-Abo, erlaubte Fotos, Melden. Neu seit 0.0.21.');
+      await tapExact('Nutzungsbedingungen');
+      await c.check('Nutzungsbedingungen', () => launch.urls.lastOrNull == 'https://smileapp.app/nutzungsbedingungen.html');
       await c.snap();
 
       c.step('Konto löschen (Website)', 'Konto löschen antippen.', 'Der Browser öffnet smileapp.app/konto-loeschen.html.',
@@ -547,6 +554,15 @@ void main() {
       c.logTap('Datenschutzerklärung');
       await c.settle();
       await c.check('Datenschutz', () => launch.urls.lastOrNull == 'https://smileapp.app/datenschutz.html');
+      await c.snap();
+
+      c.step('Nutzungsbedingungen vor der Anmeldung', 'Auf der Anmeldung unten Nutzungsbedingungen antippen.',
+          'Der Browser öffnet smileapp.app/nutzungsbedingungen.html.',
+          explain: 'Der Satz unter dem Knopf lautet: Mit der Anmeldung gelten unsere Nutzungsbedingungen und unsere Datenschutzerklärung.');
+      await tester.tapOnText(find.textRange.ofSubstring('Nutzungsbedingungen'));
+      c.logTap('Nutzungsbedingungen');
+      await c.settle();
+      await c.check('Nutzungsbedingungen', () => launch.urls.lastOrNull == 'https://smileapp.app/nutzungsbedingungen.html');
       await c.snap();
 
       await c.finish(appVersion: version);
