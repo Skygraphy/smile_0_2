@@ -16,7 +16,9 @@ import 'screen_report.dart';
 /// a question goes to the Verwaltung on smileapp.app (Edge Function
 /// `feedback`, migrations/0114). The app only sends; reading and answering
 /// happens on the website.
-enum FeedbackKind { problem, idea, question }
+/// content: "Foto melden" (migrations/0117, 2026-12-07) -- a photo or video
+/// from someone else, with a reason ([mediaId], [reason]).
+enum FeedbackKind { problem, idea, question, content }
 
 class FeedbackService {
   FeedbackService._();
@@ -47,6 +49,8 @@ class FeedbackService {
     String? frameId,
     List<Uint8List> images = const [],
     String? screen,
+    String? mediaId,
+    String? reason,
   }) async {
     final report = {
       'action': 'send',
@@ -54,6 +58,8 @@ class FeedbackService {
       'kind': kind.name,
       'message': message,
       'frame_id': frameId,
+      'media_id': ?mediaId,
+      'reason': ?reason,
       'device_info': await deviceInfo(),
       'images': [for (final i in images) base64Encode(i)],
       // Where it happened and the app's last errors (2026-11-21): for the

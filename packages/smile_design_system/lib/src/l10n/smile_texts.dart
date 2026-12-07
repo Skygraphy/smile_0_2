@@ -7242,6 +7242,66 @@ abstract class SmileTexts {
   /// In de, this message translates to:
   /// **'die letzten Fehler der App (nur für uns)'**
   String get feedbackErrorsAlong;
+
+  /// No description provided for @reportPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto melden'**
+  String get reportPhoto;
+
+  /// No description provided for @reportVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video melden'**
+  String get reportVideo;
+
+  /// No description provided for @reportHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} erfährt nicht, dass du es gemeldet hast. Deine Meldung geht vertraulich an das Smile-Team.'**
+  String reportHint(String name);
+
+  /// No description provided for @reportReasonOffensive.
+  ///
+  /// In de, this message translates to:
+  /// **'Anstößig oder verletzend'**
+  String get reportReasonOffensive;
+
+  /// No description provided for @reportReasonPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeigt mich ohne mein Einverständnis'**
+  String get reportReasonPrivacy;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehört hier nicht her (Werbung, Spam)'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas anderes'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportMessageHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Möchtest du etwas dazu sagen? (freiwillig)'**
+  String get reportMessageHint;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Melden'**
+  String get reportSend;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Wir sehen uns das an.'**
+  String get reportThanks;
 }
 
 class _SmileTextsDelegate extends LocalizationsDelegate<SmileTexts> {

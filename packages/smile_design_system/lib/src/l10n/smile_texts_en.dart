@@ -4403,4 +4403,36 @@ class SmileTextsEn extends SmileTexts {
 
   @override
   String get feedbackErrorsAlong => 'the app\'s last errors (only for us)';
+
+  @override
+  String get reportPhoto => 'Report photo';
+
+  @override
+  String get reportVideo => 'Report video';
+
+  @override
+  String reportHint(String name) {
+    return '$name won\'t know that you reported it. Your report goes to the Smile team in confidence.';
+  }
+
+  @override
+  String get reportReasonOffensive => 'Offensive or hurtful';
+
+  @override
+  String get reportReasonPrivacy => 'Shows me without my consent';
+
+  @override
+  String get reportReasonSpam => 'Doesn\'t belong here (ads, spam)';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportMessageHint => 'Anything you want to add? (optional)';
+
+  @override
+  String get reportSend => 'Report';
+
+  @override
+  String get reportThanks => 'Thank you! We\'ll look into it.';
 }

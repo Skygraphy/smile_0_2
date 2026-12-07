@@ -1889,5 +1889,16 @@
   "screenshotAsk": "Stimmt hier etwas nicht?",
   "screenshotReport": "Melden",
   "feedbackScreenAlong": "wo du gerade warst",
-  "feedbackErrorsAlong": "die letzten Fehler der App (nur für uns)"
+  "feedbackErrorsAlong": "die letzten Fehler der App (nur für uns)",
+  "reportPhoto": "Foto melden",
+  "reportVideo": "Video melden",
+  "reportHint": "{name} erfährt nicht, dass du es gemeldet hast. Deine Meldung geht vertraulich an das Smile-Team.",
+  "@reportHint": {"placeholders": {"name": {"type": "String"}}},
+  "reportReasonOffensive": "Anstößig oder verletzend",
+  "reportReasonPrivacy": "Zeigt mich ohne mein Einverständnis",
+  "reportReasonSpam": "Gehört hier nicht her (Werbung, Spam)",
+  "reportReasonOther": "Etwas anderes",
+  "reportMessageHint": "Möchtest du etwas dazu sagen? (freiwillig)",
+  "reportSend": "Melden",
+  "reportThanks": "Danke! Wir sehen uns das an."
 }

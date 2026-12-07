@@ -10,6 +10,11 @@
 //   set_status Verwaltung only: open / in_progress (taken by the caller) /
 //              done (closed by the caller).
 //   set_note   Verwaltung only: the internal note.
+//   delete_media Verwaltung only: deletes the photo/video a content report
+//              is about, everywhere, and closes the report (0117).
+//
+// kind "content" (Foto melden, migrations/0117, 2026-12-07): a photo or
+// video from someone else, with a reason; the text is optional.
 //
 // Who is in the Verwaltung: admin_users (_shared/admin-access.ts).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -22,8 +27,14 @@ import { adminAccess, feedbackAdminIds } from "../_shared/admin-access.ts";
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-const KINDS = ["problem", "idea", "question"] as const;
-const KIND_LABEL: Record<string, string> = { problem: "Etwas geht nicht", idea: "Idee oder Wunsch", question: "Frage" };
+const KINDS = ["problem", "idea", "question", "content"] as const;
+const KIND_LABEL: Record<string, string> = { problem: "Etwas geht nicht", idea: "Idee oder Wunsch", question: "Frage", content: "Gemeldeter Inhalt" };
+const REASON_LABEL: Record<string, string> = {
+  offensive: "Anstößig oder verletzend",
+  privacy: "Zeigt mich ohne mein Einverständnis",
+  spam: "Gehört hier nicht her (Werbung, Spam)",
+  other: "Etwas anderes",
+};
 const MAX_IMAGES = 3;
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
@@ -38,6 +49,8 @@ interface Body {
   id?: string;
   status?: string;
   note?: string | null;
+  media_id?: string;
+  reason?: string;
   app_context?: { screen?: unknown; errors?: unknown };
 }
 
@@ -108,6 +121,9 @@ Deno.serve(async (req) => {
       if (!data?.length) return jsonResponse({ error: "not_found" }, 404);
       return jsonResponse({ status: "ok" });
     }
+    case "delete_media":
+      if (!body.id) return jsonResponse({ error: "invalid" }, 400);
+      return await deleteReportedMedia(admin, user.id, body.id);
     default:
       return jsonResponse({ error: "unknown_action" }, 400);
   }
@@ -124,9 +140,19 @@ async function send(
   body: Body,
 ): Promise<Response> {
   const kind = body.kind ?? "";
-  const message = (body.message ?? "").trim();
+  let message = (body.message ?? "").trim();
   if (!(KINDS as readonly string[]).includes(kind)) return jsonResponse({ error: "invalid_kind" }, 400);
-  if (message.length === 0 || message.length > 5000) return jsonResponse({ error: "invalid_message" }, 400);
+  if (message.length > 4000) return jsonResponse({ error: "invalid_message" }, 400);
+  // A content report: the reason is the message's first line, the text is optional.
+  let content: { mediaId: string; reason: string; info: Record<string, unknown> } | null = null;
+  if (kind === "content") {
+    const reason = body.reason ?? "";
+    if (!REASON_LABEL[reason] || !body.media_id) return jsonResponse({ error: "invalid" }, 400);
+    content = await reportedMedia(admin, asUser, userId, body.media_id, reason);
+    if (!content) return jsonResponse({ error: "invalid" }, 400);
+    message = message ? `${REASON_LABEL[reason]}\n\n${message}` : REASON_LABEL[reason];
+  }
+  if (message.length === 0) return jsonResponse({ error: "invalid_message" }, 400);
   const images = body.images ?? [];
   if (images.length > MAX_IMAGES) return jsonResponse({ error: "too_many_images" }, 400);
 
@@ -201,6 +227,9 @@ async function send(
     image_paths: paths,
     client_id: body.client_id ?? null,
     app_context: cleanAppContext(body.app_context),
+    media_id: content?.mediaId ?? null,
+    media_info: content?.info ?? null,
+    report_reason: content?.reason ?? null,
   });
   if (error) {
     if (paths.length > 0) await admin.storage.from("feedback").remove(paths);
@@ -214,7 +243,9 @@ async function send(
   await pushNotificationToUsers(
     admin,
     ops,
-    { title: `Neue Meldung von ${senderName ?? "jemandem"}`, body: `${KIND_LABEL[kind]} · ${preview}` },
+    content
+      ? { title: `${content.info.media_type === "video" ? "Video" : "Foto"} gemeldet von ${senderName ?? "jemandem"}`, body: `${content.info.album ?? ""} · ${preview}` }
+      : { title: `Neue Meldung von ${senderName ?? "jemandem"}`, body: `${KIND_LABEL[kind]} · ${preview}` },
     { type: "feedback", report_id: id },
   );
   return jsonResponse({ status: "ok", id });
@@ -223,7 +254,7 @@ async function send(
 async function list(admin: Client): Promise<Response> {
   const { data: rows, error } = await admin
     .from("feedback_reports")
-    .select("id, user_id, sender_name, sender_email, kind, message, frame_info, device_info, image_paths, status, created_at, done_at, claimed_by, done_by, note, app_context")
+    .select("id, user_id, sender_name, sender_email, kind, message, frame_info, device_info, image_paths, status, created_at, done_at, claimed_by, done_by, note, app_context, media_id, media_info, report_reason")
     .order("created_at", { ascending: false })
     .limit(300);
   if (error) return jsonResponse({ error: "list_failed" }, 500);
@@ -236,6 +267,19 @@ async function list(admin: Client): Promise<Response> {
   }
   // deno-lint-ignore no-explicit-any
   const all = (rows ?? []) as any[];
+  // Content reports: the item, while it still exists, as a picture.
+  const mediaIds = [...new Set(all.map((r) => r.media_id).filter(Boolean))];
+  const mediaThumbs = new Map<string, string | null>();
+  if (mediaIds.length > 0) {
+    const { data: items } = await admin.from("media_items").select("id, storage_path_thumbnail, storage_path_display").in("id", mediaIds);
+    for (const m of items ?? []) {
+      const path = (m.storage_path_thumbnail ?? m.storage_path_display) as string | null;
+      const bucket = m.storage_path_thumbnail ? "media-thumbnails" : "media-display";
+      let url: string | null = null;
+      if (path) url = (await admin.storage.from(bucket).createSignedUrl(path, 3600)).data?.signedUrl ?? null;
+      mediaThumbs.set(m.id as string, url);
+    }
+  }
   const userIds = [...new Set(all.flatMap((r) => [r.user_id, r.claimed_by, r.done_by]).filter(Boolean))];
   const avatars = new Map<string, string | null>();
   const names = new Map<string, string | null>();
@@ -252,7 +296,94 @@ async function list(admin: Client): Promise<Response> {
       avatar_url: avatars.get(r.user_id as string) ?? null,
       claimed_by_name: r.claimed_by ? names.get(r.claimed_by as string) ?? null : null,
       done_by_name: r.done_by ? names.get(r.done_by as string) ?? null : null,
+      media_exists: r.media_id ? mediaThumbs.has(r.media_id as string) : false,
+      media_thumb_url: r.media_id ? mediaThumbs.get(r.media_id as string) ?? null : null,
       image_urls: ((r.image_paths as string[]) ?? []).map((p) => signed.get(p)).filter(Boolean),
     })),
   });
+}
+
+// The item a content report is about: only if the reporter can see it (RLS
+// as the reporter) and it is not their own; with a snapshot of where it was.
+async function reportedMedia(
+  admin: Client,
+  asUser: Client,
+  userId: string,
+  mediaId: string,
+  reason: string,
+): Promise<{ mediaId: string; reason: string; info: Record<string, unknown> } | null> {
+  const { data: visible } = await asUser.from("media_items").select("id").eq("id", mediaId).maybeSingle();
+  if (!visible) return null;
+  const { data: m } = await admin
+    .from("media_items")
+    .select("id, sender_id, media_type, caption, created_at, channel_id")
+    .eq("id", mediaId)
+    .maybeSingle();
+  if (!m || m.sender_id === userId) return null;
+  // The channel on its own: media_items has two FKs to channels (embed is ambiguous).
+  const { data: ch } = await admin.from("channels").select("name, space_id").eq("id", m.channel_id).maybeSingle();
+  const { data: sp } = ch?.space_id
+    ? await admin.from("spaces").select("name").eq("id", ch.space_id).maybeSingle()
+    : { data: null };
+  const { data: p } = await admin.from("profiles").select("display_name").eq("user_id", m.sender_id).maybeSingle();
+  const { data: u } = await admin.auth.admin.getUserById(m.sender_id);
+  return {
+    mediaId,
+    reason,
+    info: {
+      media_type: m.media_type,
+      caption: m.caption ?? null,
+      sent_at: m.created_at,
+      channel_id: m.channel_id,
+      album: ch?.name ?? null,
+      space: sp?.name ?? null,
+      sender_id: m.sender_id,
+      sender_name: p?.display_name ?? null,
+      sender_email: u?.user?.email ?? null,
+    },
+  };
+}
+
+// Verwaltung: the reported item goes, everywhere -- like the sender deleting
+// it (delete-media): storage objects, then the row (the sync trigger tells
+// every Frame and phone). The sender hears that the Smile team took it out.
+async function deleteReportedMedia(admin: Client, byUserId: string, reportId: string): Promise<Response> {
+  const { data: r } = await admin.from("feedback_reports").select("id, media_id, media_info").eq("id", reportId).maybeSingle();
+  if (!r) return jsonResponse({ error: "not_found" }, 404);
+  const now = new Date().toISOString();
+  if (r.media_id) {
+    const { data: m } = await admin
+      .from("media_items")
+      .select("id, sender_id, media_type, channel_id, storage_path_original, storage_path_display, storage_path_thumbnail")
+      .eq("id", r.media_id)
+      .maybeSingle();
+    if (m) {
+      const paths: Record<string, string | null> = {
+        "media-originals": m.storage_path_original,
+        "media-display": m.storage_path_display,
+        "media-thumbnails": m.storage_path_thumbnail,
+      };
+      await Promise.all(
+        Object.entries(paths)
+          .filter((e): e is [string, string] => Boolean(e[1]))
+          .map(([bucket, path]) => admin.storage.from(bucket).remove([path])),
+      );
+      const { error } = await admin.from("media_items").delete().eq("id", m.id);
+      if (error) return jsonResponse({ error: "delete_failed" }, 500);
+      const { data: ch } = await admin.from("channels").select("name").eq("id", m.channel_id).maybeSingle();
+      await pushNotificationToUsers(
+        admin,
+        [m.sender_id],
+        // deno-lint-ignore no-explicit-any
+        (t: any) => t.removedByTeam({ video: m.media_type === "video", album: ch?.name ?? "" }),
+        { type: "photo_deleted", channel_id: m.channel_id, channel_name: ch?.name ?? "" },
+      );
+    }
+  }
+  const { error } = await admin
+    .from("feedback_reports")
+    .update({ status: "done", done_at: now, done_by: byUserId, media_info: { ...(r.media_info ?? {}), deleted_at: now, deleted_by: byUserId } })
+    .eq("id", reportId);
+  if (error) return jsonResponse({ error: "update_failed" }, 500);
+  return jsonResponse({ status: "ok" });
 }

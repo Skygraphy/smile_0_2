@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:smile_design_system/smile_design_system.dart';
 
+import '../main.dart' show supabase;
 import '../services/media_export.dart';
+import '../widgets/report_media_sheet.dart';
 import '../services/media_service.dart';
 import '../services/tips.dart';
 import '../services/tip_cards.dart';
@@ -124,6 +126,12 @@ class _MediaPagerScreenState extends State<MediaPagerScreen> {
     messenger.showSnackBar(SnackBar(content: Text(saved == 1 ? t.savedOne : t.saveFailed)));
   }
 
+  /// Only someone else's photo or video can be reported (never one's own).
+  bool _canReport(MediaItem item) {
+    final me = supabase.auth.currentUser?.id;
+    return me != null && item.senderId != me;
+  }
+
   Widget _actionBar(SmileTexts t, MediaItem item, bool favorite) {
     Widget action({Key? key, required IconData icon, Color? color, required String label, required String tooltip, required VoidCallback onTap}) =>
         Expanded(
@@ -182,12 +190,14 @@ class _MediaPagerScreenState extends State<MediaPagerScreen> {
         ),
       if (widget.onDelete != null) action(icon: SmileIcons.delete, label: t.actionDelete, tooltip: t.actionDelete, onTap: () => _delete(item)),
       // Out of Smile (2026-11-05): share on, or into the gallery -- always last.
-      if (MediaExport.canExport(item))
+      // Melden (2026-12-07): someone else's photo or video, set apart at the bottom.
+      if (MediaExport.canExport(item) || _canReport(item))
         Expanded(
           child: PopupMenuButton<VoidCallback>(
             tooltip: t.moreOptions,
             onSelected: (action) => action(),
             itemBuilder: (context) => [
+              if (MediaExport.canExport(item)) ...[
               PopupMenuItem(
                 value: () => _shareOut(item),
                 child: Row(children: [const Icon(SmileIcons.forward, size: 20), const SizedBox(width: SmileSpacing.m), Text(t.shareOutMenu)]),
@@ -196,6 +206,18 @@ class _MediaPagerScreenState extends State<MediaPagerScreen> {
                 value: () => _save(item),
                 child: Row(children: [const Icon(SmileIcons.saveToPhone, size: 20), const SizedBox(width: SmileSpacing.m), Text(t.saveToPhone)]),
               ),
+              ],
+              if (_canReport(item)) ...[
+                if (MediaExport.canExport(item)) const PopupMenuDivider(),
+                PopupMenuItem(
+                  value: () => ReportMediaSheet.show(context, item),
+                  child: Row(children: [
+                    const Icon(SmileIcons.report, size: 20),
+                    const SizedBox(width: SmileSpacing.m),
+                    Text(item.mediaType == 'video' ? t.reportVideo : t.reportPhoto),
+                  ]),
+                ),
+              ],
             ],
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: SmileSpacing.s),

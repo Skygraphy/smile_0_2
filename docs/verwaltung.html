@@ -107,6 +107,11 @@ nav.tabs .cnt { background: var(--coral); color: #1a0f0e; border-radius: 99px; f
 .info div { background: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); white-space: pre-line; }
 .info b { color: var(--fg); display: block; margin-bottom: 4px; font-size: 13.5px; }
 .info .errs { grid-column: 1 / -1; border: 1px solid rgba(255,111,97,.35); white-space: normal; }
+.reported { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 18px; }
+.reported img, .reported .gone { width: 150px; max-width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.reported .gone { aspect-ratio: 1; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 10px; box-sizing: border-box; }
+.reported .meta { font-size: 13px; color: var(--muted); white-space: pre-line; min-width: 0; flex: 1 1 220px; }
+.reported .meta b { color: var(--fg); display: block; margin-bottom: 4px; font-size: 13.5px; }
 .info .errs code { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #f3b1a9; overflow-wrap: anywhere; margin-top: 2px; }
 textarea { width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; resize: vertical; }
 textarea:focus { outline: 2px solid var(--coral); outline-offset: -1px; }
@@ -392,7 +397,7 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
   $('tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) tab(b.dataset.tab); };
 
   // --- Meldungen ---------------------------------------------------------------
-  const KINDS = { problem: 'Etwas geht nicht', idea: 'Idee oder Wunsch', question: 'Frage' };
+  const KINDS = { problem: 'Etwas geht nicht', idea: 'Idee oder Wunsch', question: 'Frage', content: 'Gemeldetes Foto' };
   const STATUS = { open: 'Offen', in_progress: 'In Arbeit', done: 'Erledigt' };
   const COLORS = ['#C9624F', '#4F7DC9', '#6BA36B', '#B07CC6', '#C99A3F', '#4FA9A9'];
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -449,10 +454,10 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
       body.querySelector('.when').textContent = shortWhen(r.created_at);
       body.querySelector('.text').textContent = r.message.split('\n')[0];
       const pics = r.image_urls.length;
-      const tags = [KINDS[r.kind], r.frame_info?.name, pics ? `${pics} ${pics === 1 ? 'Bild' : 'Bilder'}` : '',
+      const tags = [r.kind === 'content' && r.media_info?.media_type === 'video' ? 'Gemeldetes Video' : KINDS[r.kind], r.media_info?.album, r.frame_info?.name, pics ? `${pics} ${pics === 1 ? 'Bild' : 'Bilder'}` : '',
         r.status === 'in_progress' ? 'In Arbeit' + (r.claimed_by_name ? ' · ' + r.claimed_by_name : '') : ''].filter(Boolean).join(' · ');
       const tg = body.querySelector('.tags'); tg.textContent = tags;
-      if (r.kind === 'problem' && r.status === 'open') tg.classList.add('p');
+      if ((r.kind === 'problem' || r.kind === 'content') && r.status === 'open') tg.classList.add('p');
       const side = document.createElement('div'); side.className = 'side';
       if (r.status === 'open') { const d = document.createElement('div'); d.className = 'dot'; side.append(d); }
       side.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>');
@@ -487,6 +492,30 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
     const when = document.createElement('span'); when.className = 'small'; when.textContent = `${KINDS[r.kind]} · ${fullWhen(r.created_at)}`;
     head.append(st, when, mail);
     el.append(head);
+
+    // "Foto melden" (0117): the item, where it was and who sent it.
+    const mi = r.kind === 'content' ? r.media_info || {} : null;
+    const word = mi && mi.media_type === 'video' ? 'Video' : 'Foto';
+    if (mi) {
+      const box = document.createElement('div'); box.className = 'reported';
+      if (r.media_exists && r.media_thumb_url) {
+        const a = document.createElement('a'); a.href = r.media_thumb_url; a.target = '_blank'; a.rel = 'noopener';
+        const i = document.createElement('img'); i.src = r.media_thumb_url; i.alt = 'Gemeldetes ' + word; a.append(i); box.append(a);
+      } else {
+        const g = document.createElement('div'); g.className = 'gone';
+        g.textContent = mi.deleted_at ? `${word} gelöscht ${fullWhen(mi.deleted_at)}` : `${word} gibt es nicht mehr`;
+        box.append(g);
+      }
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const b = document.createElement('b'); b.textContent = `${word} in ${mi.album || '?'}${mi.space ? ' (' + mi.space + ')' : ''}`;
+      meta.append(b, [
+        'Gesendet von ' + (mi.sender_name || '?') + (mi.sender_email ? ' · ' + mi.sender_email : ''),
+        mi.sent_at && 'am ' + fullWhen(mi.sent_at),
+        mi.caption && 'Titel: ' + mi.caption,
+      ].filter(Boolean).join('\n'));
+      box.append(meta);
+      el.append(box);
+    }
 
     const msg = document.createElement('div'); msg.className = 'dmsg'; msg.textContent = r.message; el.append(msg);
 
@@ -566,6 +595,17 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
       catch (_) { say('m-msg', 'Das hat nicht geklappt.'); ev.target.disabled = false; }
     };
     const btn = (label, fn) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = label; b.onclick = fn; acts.append(b); };
+    if (mi && r.media_exists) {
+      const del = document.createElement('button'); del.className = 'ghost'; del.textContent = word + ' löschen';
+      let armed = false;
+      del.onclick = async () => {
+        if (!armed) { armed = true; del.textContent = `Wirklich überall löschen? Nochmal tippen`; setTimeout(() => { armed = false; del.textContent = word + ' löschen'; }, 5000); return; }
+        del.disabled = true;
+        try { await callFn('feedback', { action: 'delete_media', id: r.id }); filter = 'done'; opened.add(r.id); await loadReports(); }
+        catch (_) { say('m-msg', 'Das hat nicht geklappt.'); del.disabled = false; }
+      };
+      acts.append(del);
+    }
     if (r.status === 'open') btn('Übernehmen', setStatus('in_progress'));
     if (r.status === 'done') btn('Wieder öffnen', setStatus('open'));
     else btn('Erledigt', setStatus('done'));

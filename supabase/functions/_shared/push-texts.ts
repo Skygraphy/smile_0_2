@@ -33,6 +33,11 @@ const de = {
       ? `${p.actor ?? de.someone} hat dein Foto aus ${p.album} gelöscht.`
       : `${p.actor ?? de.someone} hat ${p.count} deiner Fotos aus ${p.album} gelöscht.`,
   }),
+  // "Foto melden" (2026-12-07): the Smile team removed a reported item.
+  removedByTeam: (p: { video: boolean; album: string }): Notice => ({
+    title: p.video ? "Video entfernt" : "Foto entfernt",
+    body: `Das Smile-Team hat dein ${p.video ? "Video" : "Foto"} aus ${p.album} entfernt, weil es gemeldet wurde.`,
+  }),
   mediaFailed: (p: { video: boolean; album: string }): Notice => ({
     title: "Hochladen fehlgeschlagen",
     body: `Dein ${p.video ? "Video" : "Foto"} in ${p.album} konnte nicht verarbeitet werden. Bitte versuche es noch einmal.`,

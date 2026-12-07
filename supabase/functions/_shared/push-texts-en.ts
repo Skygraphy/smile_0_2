@@ -27,6 +27,10 @@ export const en: PushTexts = {
       ? `${p.actor ?? en.someone} deleted your photo from ${p.album}.`
       : `${p.actor ?? en.someone} deleted ${p.count} of your photos from ${p.album}.`,
   }),
+  removedByTeam: (p) => ({
+    title: p.video ? "Video removed" : "Photo removed",
+    body: `The Smile team removed your ${p.video ? "video" : "photo"} from ${p.album} because it was reported.`,
+  }),
   mediaFailed: (p) => ({
     title: "Upload failed",
     body: `Your ${p.video ? "video" : "photo"} in ${p.album} couldn't be processed. Please try again.`,

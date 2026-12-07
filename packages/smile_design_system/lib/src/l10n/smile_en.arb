@@ -1200,5 +1200,15 @@
   "screenshotAsk": "Something wrong here?",
   "screenshotReport": "Report",
   "feedbackScreenAlong": "where you just were",
-  "feedbackErrorsAlong": "the app's last errors (only for us)"
+  "feedbackErrorsAlong": "the app's last errors (only for us)",
+  "reportPhoto": "Report photo",
+  "reportVideo": "Report video",
+  "reportHint": "{name} won't know that you reported it. Your report goes to the Smile team in confidence.",
+  "reportReasonOffensive": "Offensive or hurtful",
+  "reportReasonPrivacy": "Shows me without my consent",
+  "reportReasonSpam": "Doesn't belong here (ads, spam)",
+  "reportReasonOther": "Something else",
+  "reportMessageHint": "Anything you want to add? (optional)",
+  "reportSend": "Report",
+  "reportThanks": "Thank you! We'll look into it."
 }
