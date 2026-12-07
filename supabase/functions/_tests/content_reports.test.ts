@@ -5,6 +5,8 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   requireEnv,
+  req,
+  asService,
   svc,
   invoke,
   createThrowawayUser,
@@ -15,6 +17,10 @@ import {
   createChannel,
   deleteSpace,
 } from "./helpers.ts";
+
+// A 1x1 JPEG.
+const TINY_JPEG =
+  "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
 
 Deno.test("content report: reported, listed, deleted by the Verwaltung", async () => {
   requireEnv();
@@ -38,6 +44,13 @@ Deno.test("content report: reported, listed, deleted by the Verwaltung", async (
     const album = await createChannel(s.accessToken, space, "CR Album");
     await svc("channel_members", { method: "POST", body: JSON.stringify({ channel_id: album, user_id: member.id }) });
     const path = `test/${crypto.randomUUID()}.jpg`;
+    const { url } = requireEnv();
+    const up = await req(`${url}/storage/v1/object/media-thumbnails/${path}`, asService({
+      method: "POST",
+      headers: { "Content-Type": "image/jpeg" },
+      body: Uint8Array.from(atob(TINY_JPEG), (c) => c.charCodeAt(0)),
+    }));
+    assert(up.status < 300, JSON.stringify(up.body));
     const { body: media } = await svc("media_items", {
       method: "POST",
       headers: { Prefer: "return=representation" },
@@ -69,6 +82,7 @@ Deno.test("content report: reported, listed, deleted by the Verwaltung", async (
     assertEquals(r.media_info.sender_name, "CR Sender");
     assertEquals(r.media_info.caption, "Am See");
     assertEquals(r.media_exists, true);
+    assertEquals(r.media_info.snapshot_path, `${sent.body.id}/reported.jpg`, "a copy is kept with the report");
     const opsNote = (await svc(`user_notifications?user_id=eq.${ops.id}&select=title,body`)).body as { title: string; body: string }[];
     assertEquals(opsNote.map((n) => n.title), ["Foto gemeldet von CR Member"]);
     // The sender learns nothing about the report.
@@ -84,6 +98,11 @@ Deno.test("content report: reported, listed, deleted by the Verwaltung", async (
     assertEquals(after.done_by, ops.id);
     assertEquals(after.media_id, null);
     assert(after.media_info.deleted_at);
+    // The Verwaltung still sees what it was (Ernst 2026-12-07).
+    // deno-lint-ignore no-explicit-any
+    const listed = ((await invoke("feedback", o.accessToken, { action: "list" })).body.reports as any[]).find((y) => y.id === sent.body.id);
+    assertEquals(listed.media_exists, false);
+    assert(listed.media_thumb_url, "the kept copy is shown");
     const senderNote = (await svc(`user_notifications?user_id=eq.${sender.id}&select=title,body`)).body as { title: string; body: string }[];
     assertEquals(senderNote, [{ title: "Foto entfernt", body: "Das Smile-Team hat dein Foto aus CR Album entfernt, weil es gemeldet wurde." }]);
   } finally {

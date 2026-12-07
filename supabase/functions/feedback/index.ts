@@ -194,6 +194,10 @@ async function send(
   const senderName = (profile?.display_name as string | null) ?? null;
 
   const id = crypto.randomUUID();
+  if (content) {
+    const snap = await snapshotPicture(admin, content.mediaId, id);
+    if (snap) content.info.snapshot_path = snap;
+  }
   const paths: string[] = [];
   for (let i = 0; i < images.length; i++) {
     let bytes: Uint8Array;
@@ -232,7 +236,8 @@ async function send(
     report_reason: content?.reason ?? null,
   });
   if (error) {
-    if (paths.length > 0) await admin.storage.from("feedback").remove(paths);
+    const cleanup = [...paths, ...(content?.info.snapshot_path ? [content.info.snapshot_path as string] : [])];
+    if (cleanup.length > 0) await admin.storage.from("feedback").remove(cleanup);
     // The same client_id at the same moment (two retries at once).
     if (error.code === "23505") return jsonResponse({ status: "ok" });
     return jsonResponse({ error: "insert_failed" }, 500);
@@ -280,6 +285,13 @@ async function list(admin: Client): Promise<Response> {
       mediaThumbs.set(m.id as string, url);
     }
   }
+  // The copy kept with the report: shown once the item itself is gone.
+  const snapPaths = all.map((r) => r.media_info?.snapshot_path).filter(Boolean) as string[];
+  const snaps = new Map<string, string>();
+  if (snapPaths.length > 0) {
+    const { data } = await admin.storage.from("feedback").createSignedUrls(snapPaths, 3600);
+    for (const x of data ?? []) if (x.path && x.signedUrl) snaps.set(x.path, x.signedUrl);
+  }
   const userIds = [...new Set(all.flatMap((r) => [r.user_id, r.claimed_by, r.done_by]).filter(Boolean))];
   const avatars = new Map<string, string | null>();
   const names = new Map<string, string | null>();
@@ -297,7 +309,9 @@ async function list(admin: Client): Promise<Response> {
       claimed_by_name: r.claimed_by ? names.get(r.claimed_by as string) ?? null : null,
       done_by_name: r.done_by ? names.get(r.done_by as string) ?? null : null,
       media_exists: r.media_id ? mediaThumbs.has(r.media_id as string) : false,
-      media_thumb_url: r.media_id ? mediaThumbs.get(r.media_id as string) ?? null : null,
+      media_thumb_url: (r.media_id ? mediaThumbs.get(r.media_id as string) : null) ??
+        // deno-lint-ignore no-explicit-any
+        snaps.get((r.media_info as any)?.snapshot_path) ?? null,
       image_urls: ((r.image_paths as string[]) ?? []).map((p) => signed.get(p)).filter(Boolean),
     })),
   });
@@ -386,4 +400,22 @@ async function deleteReportedMedia(admin: Client, byUserId: string, reportId: st
     .eq("id", reportId);
   if (error) return jsonResponse({ error: "update_failed" }, 500);
   return jsonResponse({ status: "ok" });
+}
+
+// A copy of the item's small picture with the report, in the private
+// feedback bucket (<report id>/reported.jpg): the Verwaltung still sees what
+// was reported after the item is deleted (by the Verwaltung or its sender).
+async function snapshotPicture(admin: Client, mediaId: string, reportId: string): Promise<string | null> {
+  const { data: m } = await admin.from("media_items").select("storage_path_thumbnail, storage_path_display").eq("id", mediaId).maybeSingle();
+  const source = m?.storage_path_thumbnail
+    ? { bucket: "media-thumbnails", path: m.storage_path_thumbnail as string }
+    : m?.storage_path_display
+    ? { bucket: "media-display", path: m.storage_path_display as string }
+    : null;
+  if (!source) return null;
+  const { data: blob } = await admin.storage.from(source.bucket).download(source.path);
+  if (!blob) return null;
+  const path = `${reportId}/reported.jpg`;
+  const { error } = await admin.storage.from("feedback").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+  return error ? null : path;
 }

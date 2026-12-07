@@ -68,8 +68,12 @@ Deno.serve(async (req) => {
   // Hilfe & Feedback (migrations/0113): the rows go with the account
   // (cascade), their pictures here. Best-effort.
   try {
-    const { data: reports } = await supabaseAdmin.from("feedback_reports").select("image_paths").eq("user_id", userId);
-    const paths = (reports ?? []).flatMap((r) => (r.image_paths as string[] | null) ?? []);
+    const { data: reports } = await supabaseAdmin.from("feedback_reports").select("image_paths, media_info").eq("user_id", userId);
+    // Also the copy of a reported photo (0117) kept with the report.
+    const paths = (reports ?? []).flatMap((r) => [
+      ...((r.image_paths as string[] | null) ?? []),
+      ...((r.media_info as { snapshot_path?: string } | null)?.snapshot_path ? [(r.media_info as { snapshot_path: string }).snapshot_path] : []),
+    ]);
     if (paths.length > 0) await supabaseAdmin.storage.from("feedback").remove(paths);
   } catch {
     // ignore
