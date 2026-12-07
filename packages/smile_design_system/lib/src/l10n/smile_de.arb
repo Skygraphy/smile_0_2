@@ -705,6 +705,7 @@
   },
   "impressum": "Impressum",
   "privacyPolicy": "Datenschutz",
+  "termsOfUse": "Nutzungsbedingungen",
   "deleteAccountWebHint": "So geht es, auch ohne App",
   "openSourceLicenses": "Open-Source-Lizenzen",
   "openSourceThanks": "Smile verwendet diese freie Software. Danke an alle, die sie entwickeln.",
@@ -717,7 +718,9 @@
       }
     }
   },
-  "loginPrivacyBefore": "Mit der Anmeldung gilt unsere ",
+  "loginPrivacyBefore": "Mit der Anmeldung gelten unsere ",
+  "loginTermsLink": "Nutzungsbedingungen",
+  "loginTermsAnd": " und unsere ",
   "loginPrivacyLink": "Datenschutzerklärung",
   "loginPrivacyAfter": ".",
   "emailAddress": "E-Mail-Adresse",

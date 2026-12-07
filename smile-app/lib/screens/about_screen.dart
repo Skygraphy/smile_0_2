@@ -17,6 +17,8 @@ class AboutScreen extends StatefulWidget {
   static const impressumEn = '$site/en/legal-notice.html';
   static const privacy = '$site/datenschutz.html';
   static const privacyEn = '$site/en/privacy.html';
+  static const terms = '$site/nutzungsbedingungen.html';
+  static const termsEn = '$site/en/terms.html';
   static const deleteAccount = '$site/konto-loeschen.html';
   static const deleteAccountEn = '$site/en/delete-account.html';
 
@@ -86,6 +88,12 @@ class _AboutScreenState extends State<AboutScreen> {
             title: t.privacyPolicy,
             trailing: Icon(SmileIcons.chevron, size: 16, color: scheme.onSurfaceVariant),
             onTap: () => AboutScreen.open(AboutScreen.inLanguage(context, AboutScreen.privacy, AboutScreen.privacyEn)),
+          ),
+          SmileObjectTile(
+            leading: icon(SmileIcons.terms),
+            title: t.termsOfUse,
+            trailing: Icon(SmileIcons.chevron, size: 16, color: scheme.onSurfaceVariant),
+            onTap: () => AboutScreen.open(AboutScreen.inLanguage(context, AboutScreen.terms, AboutScreen.termsEn)),
           ),
           SmileObjectTile(
             leading: icon(SmileIcons.delete),

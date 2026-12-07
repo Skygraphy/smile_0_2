@@ -1213,6 +1213,9 @@ class SmileTextsDe extends SmileTexts {
   String get privacyPolicy => 'Datenschutz';
 
   @override
+  String get termsOfUse => 'Nutzungsbedingungen';
+
+  @override
   String get deleteAccountWebHint => 'So geht es, auch ohne App';
 
   @override
@@ -1231,7 +1234,13 @@ class SmileTextsDe extends SmileTexts {
   }
 
   @override
-  String get loginPrivacyBefore => 'Mit der Anmeldung gilt unsere ';
+  String get loginPrivacyBefore => 'Mit der Anmeldung gelten unsere ';
+
+  @override
+  String get loginTermsLink => 'Nutzungsbedingungen';
+
+  @override
+  String get loginTermsAnd => ' und unsere ';
 
   @override
   String get loginPrivacyLink => 'Datenschutzerklärung';

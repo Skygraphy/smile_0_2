@@ -2024,6 +2024,12 @@ abstract class SmileTexts {
   /// **'Datenschutz'**
   String get privacyPolicy;
 
+  /// No description provided for @termsOfUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzungsbedingungen'**
+  String get termsOfUse;
+
   /// No description provided for @deleteAccountWebHint.
   ///
   /// In de, this message translates to:
@@ -2057,8 +2063,20 @@ abstract class SmileTexts {
   /// No description provided for @loginPrivacyBefore.
   ///
   /// In de, this message translates to:
-  /// **'Mit der Anmeldung gilt unsere '**
+  /// **'Mit der Anmeldung gelten unsere '**
   String get loginPrivacyBefore;
+
+  /// No description provided for @loginTermsLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzungsbedingungen'**
+  String get loginTermsLink;
+
+  /// No description provided for @loginTermsAnd.
+  ///
+  /// In de, this message translates to:
+  /// **' und unsere '**
+  String get loginTermsAnd;
 
   /// No description provided for @loginPrivacyLink.
   ///

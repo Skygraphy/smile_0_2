@@ -247,6 +247,14 @@ class _LoginScreenState extends State<LoginScreen> {
         return Text.rich(
           TextSpan(children: [
             TextSpan(text: t.loginPrivacyBefore),
+            // The terms of use too (2026-12-07).
+            TextSpan(
+              text: t.loginTermsLink,
+              style: const TextStyle(color: SmileTheme.primary, fontWeight: FontWeight.w600),
+              recognizer: TapGestureRecognizer()
+                ..onTap = () => AboutScreen.open(AboutScreen.inLanguage(context, AboutScreen.terms, AboutScreen.termsEn)),
+            ),
+            TextSpan(text: t.loginTermsAnd),
             TextSpan(
               text: t.loginPrivacyLink,
               style: const TextStyle(color: SmileTheme.primary, fontWeight: FontWeight.w600),

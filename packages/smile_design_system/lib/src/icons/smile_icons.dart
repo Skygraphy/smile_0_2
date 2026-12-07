@@ -161,6 +161,9 @@ class SmileIcons {
   static const IconData contacts = IconData(0xe6f8, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const IconData check = IconData(0xe182, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
 
+  /// Phosphor `file-text`: the terms of use (2026-12-07).
+  static const IconData terms = IconData(0xe23a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+
   /// Phosphor `flag`: "Foto melden" (2026-12-07).
   static const IconData report = IconData(0xe244, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
 
