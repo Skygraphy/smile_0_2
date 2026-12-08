@@ -27,7 +27,7 @@
       other: 'Deutsch', otherHref: alt || base, menu: 'Menu', signIn: 'Sign in', admin: 'Admin',
       about: 'Share family photos – and show them on any tablet as a photo frame.',
       cols: [
-        ['Smile', [['How it works', home + '#so'], ['Help (German)', base + 'hilfe/'], ['Pricing', home + '#preise'], ['FAQ', home + '#fragen'], ['Smile for Android', 'https://play.google.com/store/apps/details?id=com.smile.smile_app']]],
+        ['Smile', [['How it works', home + '#so'], ['Help and guides', base + 'en/help/'], ['Pricing', home + '#preise'], ['FAQ', home + '#fragen'], ['Smile for Android', 'https://play.google.com/store/apps/details?id=com.smile.smile_app']]],
         ['Legal', [['Legal notice', base + 'en/legal-notice.html'], ['Privacy', base + 'en/privacy.html'], ['Terms of use', base + 'en/terms.html'], ['Delete account', base + 'en/delete-account.html']]],
         ['Contact', [['admin@skygraphy.com', 'mailto:admin@skygraphy.com'], ['Admin', base + 'verwaltung.html'], ['Deutsch', base]]],
       ],
@@ -40,7 +40,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // "Hilfe" is its own section (docs/hilfe, 2026-12-08), the rest are parts of the home page.
   const navLinks = T.nav.map(([id, label]) => id === 'hilfe'
-    ? `<a href="${base}hilfe/"${page === 'help' ? ' aria-current="page"' : ''}>${esc(label)}</a>`
+    ? `<a href="${base}${lang === 'en' ? 'en/help/' : 'hilfe/'}"${page === 'help' ? ' aria-current="page"' : ''}>${esc(label)}</a>`
     : `<a href="${page === 'home' ? '#' + id : home + '#' + id}">${esc(label)}</a>`).join('');
 
   // Signed in to the Verwaltung on this browser: the icon shows the initial.

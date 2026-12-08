@@ -1,63 +1,5 @@
 {
-  "_info": "Bilder der Hilfe aus der Testsuite (tools/testsuite/hilfe_bilder.js): Name -> Kapitel, Schritt-Titel, Zuschnitt (x,y,w,h in Pixeln des Originals, leer = ganz).",
-  "frame-space.jpg": {
-    "ch": "ch06",
-    "step": "Space öffnen"
-  },
-  "frame-einrichten.jpg": {
-    "ch": "ch06",
-    "step": "Wer schaut: nur zuschauen"
-  },
-  "frame-qr.jpg": {
-    "ch": "ch06",
-    "step": "Ein anderes Gerät"
-  },
-  "frame-tablet-start.jpg": {
-    "ch": "ch06",
-    "step": "Am Tablet: Smile öffnen",
-    "crop": [
-      580,
-      40,
-      760,
-      700
-    ]
-  },
-  "frame-tablet-scan.jpg": {
-    "ch": "ch06",
-    "step": "Am Tablet: Dieses Gerät als Frame verwenden",
-    "crop": [
-      580,
-      40,
-      760,
-      700
-    ]
-  },
-  "frame-tablet-code.jpg": {
-    "ch": "ch06",
-    "step": "Am Tablet: Code eintippen",
-    "crop": [
-      580,
-      40,
-      760,
-      700
-    ]
-  },
-  "frame-verbunden.jpg": {
-    "ch": "ch06",
-    "step": "Frame verbunden"
-  },
-  "frame-album.jpg": {
-    "ch": "ch06",
-    "step": "Album auf den Frame"
-  },
-  "frame-tablet-fotos.jpg": {
-    "ch": "ch06",
-    "step": "Am Tablet: die Fotos kommen"
-  },
-  "frame-probezeit.jpg": {
-    "ch": "ch06",
-    "step": "Zurück zum Space"
-  },
+  "_info": "Bilder der Hilfe aus der Testsuite (tools/testsuite/hilfe_bilder.js): Name -> Kapitel, Schritt-Titel, Zuschnitt (x,y,w,h). Geschrieben von tools/hilfe/build.js.",
   "erste-schritte-1.jpg": {
     "ch": "ch01",
     "step": "Smile öffnen"
@@ -133,6 +75,64 @@
   "einladen-7.jpg": {
     "ch": "ch05",
     "step": "Personenkarte"
+  },
+  "frame-verbinden-1.jpg": {
+    "ch": "ch06",
+    "step": "Space öffnen"
+  },
+  "frame-verbinden-2.jpg": {
+    "ch": "ch06",
+    "step": "Wer schaut: nur zuschauen"
+  },
+  "frame-verbinden-3.jpg": {
+    "ch": "ch06",
+    "step": "Ein anderes Gerät"
+  },
+  "frame-verbinden-4.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: Smile öffnen",
+    "crop": [
+      580,
+      40,
+      760,
+      700
+    ]
+  },
+  "frame-verbinden-5.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: Dieses Gerät als Frame verwenden",
+    "crop": [
+      580,
+      40,
+      760,
+      700
+    ]
+  },
+  "frame-verbinden-6.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: Code eintippen",
+    "crop": [
+      580,
+      40,
+      760,
+      700
+    ]
+  },
+  "frame-verbinden-7.jpg": {
+    "ch": "ch06",
+    "step": "Frame verbunden"
+  },
+  "frame-verbinden-8.jpg": {
+    "ch": "ch06",
+    "step": "Album auf den Frame"
+  },
+  "frame-verbinden-9.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: die Fotos kommen"
+  },
+  "frame-verbinden-10.jpg": {
+    "ch": "ch06",
+    "step": "Zurück zum Space"
   },
   "fernbedienung-1.jpg": {
     "ch": "ch07",

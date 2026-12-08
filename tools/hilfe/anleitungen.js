@@ -83,6 +83,47 @@ module.exports = [
     next: [['einladung-annehmen', 'So nehmen die anderen an'], ['co-admins', 'Co-Admins und Frame-Admins']],
   },
   {
+    slug: 'frame-verbinden', role: 'Ich richte Smile ein', title: 'Ein Tablet als Frame verbinden',
+    intro: 'Ein Frame ist ein Tablet, das die Fotos aus euren Alben als Bilderrahmen zeigt – bei Oma, in der Küche oder im Vereinsheim. So verbindest du eins.',
+    time: 'etwa 5 Minuten', who: 'für Admins und Co-Admins eines Space',
+    need: [
+      'Dein Handy mit Smile – du bist Admin oder Co-Admin des Space (wer ihn angelegt hat, ist Admin).',
+      'Ein Android-Tablet – ein älteres reicht völlig – mit Smile aus dem Play Store. In Smile selbst meldest du dich am Tablet nicht an.',
+      'WLAN dort, wo der Frame stehen soll, und ein Ladekabel: der Frame läuft den ganzen Tag.',
+    ],
+    steps: [
+      { where: 'handy', h: 'Den Frame in der App anlegen', p: [`Tippe unten auf ${ui('Spaces')} und öffne deinen Space, zum Beispiel „Familie Berger“. Oben steht der Knopf ${ui('Frame verbinden')}, weiter unten findest du ihn noch einmal bei den Frames.`],
+        img: [['ch06', 'Space öffnen', 'Die Seite deines Space. Noch gibt es keinen Frame.']] },
+      { where: 'handy', h: 'Namen geben und sagen, wer davor sitzt', p: [
+        'Gib dem Frame einen Namen, den alle verstehen: „Wohnzimmer“, „Küche“ oder „Oma Hilde“. Darunter wählst du, wie viel man am Frame selbst bedienen darf: <b>Nur zuschauen</b> – keine Knöpfe, die Fotos laufen einfach (ideal für Oma und Opa); <b>Einfach bedienen</b> – Zurück, Pause, Weiter und ein paar Extras; <b>Alles selbst</b> – für alle, die am Frame auch Einstellungen ändern möchten.',
+        'Keine Sorge: Das lässt sich später jederzeit ändern. Und egal, was du wählst – vom Handy aus steuerst du den Frame immer vollständig.'],
+        img: [['ch06', 'Wer schaut: nur zuschauen', '„Nur zuschauen“ ist ausgewählt.']] },
+      { where: 'handy', h: 'Den QR-Code anzeigen', p: [`Wische nach unten und tippe auf ${ui('Ein anderes Gerät')}. Jetzt zeigt dein Handy einen QR-Code und darunter denselben Code zum Abtippen. Lass das Handy so liegen – es wartet auf das Tablet.`],
+        img: [['ch06', 'Ein anderes Gerät', 'Der Code gilt 15 Minuten.']] },
+      { where: 'tablet', h: 'Smile öffnen und den Code scannen', p: [
+        `Öffne Smile auf dem Tablet. Anmelden musst du dich dort nicht: tippe unten auf ${ui('Dieses Gerät als Frame verwenden')}.`,
+        `Die Kamera geht an. Halte den QR-Code vom Handy davor – fertig. Hat das Tablet keine Kamera oder klappt es nicht, tippe auf ${ui('Code eintippen')} und gib die acht Zeichen ein, die am Handy stehen.`],
+        img: [['ch06', 'Am Tablet: Smile öffnen', 'Unten: „Dieses Gerät als Frame verwenden“.', [580, 40, 760, 700]], ['ch06', 'Am Tablet: Dieses Gerät als Frame verwenden', 'QR-Code in den Rahmen halten.', [580, 40, 760, 700]], ['ch06', 'Am Tablet: Code eintippen', 'Oder den Code eintippen.', [580, 40, 760, 700]]] },
+      { where: 'handy', h: 'Verbunden!', p: ['Sobald das Tablet den Code hat, wechselt dein Handy von selbst zur <b>Fernbedienung</b> des neuen Frames. Das Tablet zeigt „Noch keine Fotos“ – es weiß ja noch nicht, welches Album es zeigen soll.'],
+        img: [['ch06', 'Frame verbunden', 'Die Fernbedienung von „Wohnzimmer“.']] },
+      { where: 'handy', h: 'Ein Album auf den Frame legen', p: [`Tippe bei <b>Alben</b> auf ${ui('Hinzufügen')} und wähle ein Album aus, zum Beispiel „Geburtstage“. Sekunden später startet am Tablet die Diashow. Du kannst mehrere Alben hinzufügen – ein Tipp auf ein Album zeigt es sofort am Frame.`],
+        img: [['ch06', 'Album auf den Frame', '„Geburtstage“ läuft gerade.'], ['ch06', 'Am Tablet: die Fotos kommen', 'Am Tablet: die Fotos kommen.']] },
+    ],
+    tips: [
+      '<b>Zwei Monate gratis:</b> Mit dem ersten Frame beginnt für den Space die kostenlose Probezeit. Du siehst sie auf der Seite des Space beim Frame-Abo.',
+      '<b>Neue Fotos kommen von selbst.</b> Wer etwas in ein Album schickt, das auf dem Frame liegt, sieht es dort Sekunden später.',
+      '<b>Damit niemand aus Versehen herauskommt:</b> Schalte am Tablet in den Android-Einstellungen „App anheften“ ein (bei Samsung unter Sicherheit) und hefte Smile an.',
+      `<b>Das eigene Handy als Frame:</b> Statt „Ein anderes Gerät“ kannst du ${ui('Dieses Gerät')} wählen. Dann wird das Gerät, das du in der Hand hältst, zum Frame – und du wirst darauf abgemeldet.`,
+    ],
+    tipImg: [['ch06', 'Zurück zum Space', 'Die Probezeit im Frame-Abo deines Space.']],
+    fix: [
+      '<b>„Dieser Code ist ungültig“:</b> Codes gelten 15 Minuten. Geh am Handy zurück und tippe noch einmal auf „Ein anderes Gerät“ – du bekommst einen neuen.',
+      '<b>Die Kamera erkennt den QR-Code nicht:</b> Handy etwas weiter weg halten, Bildschirm heller stellen – oder einfach „Code eintippen“.',
+      `<b>Der Frame ist später offline:</b> Prüfe am Tablet das WLAN. In der Fernbedienung gibt es über ⋮ ${ui('Frame neu verbinden')}, falls das Tablet neu eingerichtet werden muss – Alben und Einstellungen bleiben erhalten.`,
+    ],
+    next: [['fernbedienung', 'Den Frame aus der Ferne steuern'], ['bedienstufen', 'Bedienstufen und Kindersperre'], ['einladen', 'Die Familie einladen']],
+  },
+  {
     slug: 'fernbedienung', role: 'Ich richte Smile ein', title: 'Den Frame aus der Ferne steuern',
     intro: 'Vom Handy aus bestimmst du, was am Frame läuft – egal, ob du daneben sitzt oder hunderte Kilometer weg bist.',
     time: 'nach Bedarf', who: 'für Admins, Co-Admins und Frame-Admins',

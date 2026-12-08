@@ -75,3 +75,6 @@
   .step::before { display: none; }
   .shots .ph img { width: calc(50vw - 28px); }
 }
+.shots .tb.small img { width: min(260px, 100%); }
+.langnote { font-size: 14px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; margin: -8px 0 26px; }
+.next-h { font-size: 20px; margin: 0 0 4px; }
