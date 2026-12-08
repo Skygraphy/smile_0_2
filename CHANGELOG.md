@@ -4,6 +4,15 @@ Jede Version, die getestet wird, bekommt eine eigene Nummer (0.0.1, 0.0.2 …),
 ein Tutorial (Testsuite, `tools/testsuite`) und einen festen Stand im Git
 (Tag `v0.0.1` …). Eine neue Version entsteht mit `tools/testsuite/release.sh`.
 
+## 0.0.21 (2026-12-08)
+
+Foto melden, Nutzungsbedingungen, gekündigtes Frame-Abo, Funde 59-60
+
+Behoben:
+
+- 59: Kindersperre-Code: Felder rechts abgeschnitten
+- 60: Fernbedienung: nach „Neueste beenden“ noch „Läuft gerade: Neueste Fotos“
+
 ## 0.0.19 (2026-11-29)
 
 Vier Funde aus der Vorprüfung von 0.0.18 (54-57) und Fund 53 (Lizenztexte)

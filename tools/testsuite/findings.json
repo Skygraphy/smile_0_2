@@ -462,5 +462,21 @@
     "detail": "Kurz nach dem Öffnen (Geräte-Infos noch nicht geladen) stand „Wird mitgeschickt: · wo du gerade warst“ mit einem überzähligen Punkt vorn. Jetzt wird alles in einem Zug zusammengesetzt.",
     "status": "behoben",
     "version": "0.0.19"
+  },
+  {
+    "no": 59,
+    "chapter": "ch13",
+    "title": "Kindersperre-Code: Felder rechts abgeschnitten",
+    "detail": "Auf schmalen Bildschirmen passten die vier Ziffernfelder nicht ins Fenster und liefen rechts 12 Pixel hinaus. Jetzt werden die Felder dort etwas schmaler.",
+    "status": "behoben",
+    "version": "0.0.21"
+  },
+  {
+    "no": 60,
+    "chapter": "ch07",
+    "title": "Fernbedienung: nach „Neueste beenden“ noch „Läuft gerade: Neueste Fotos“",
+    "detail": "Der Knopf sprang sofort zurück, die Überschrift und die Album-Markierung erst, wenn der Frame sich meldete. Jetzt zeigen alle drei sofort dasselbe.",
+    "status": "behoben",
+    "version": "0.0.21"
   }
 ]
