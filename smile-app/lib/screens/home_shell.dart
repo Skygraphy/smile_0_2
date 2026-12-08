@@ -102,7 +102,7 @@ class _HomeShellState extends State<HomeShell> with SyncReload {
   /// A Frame added or the last one gone shows/hides the tab.
   Future<void> _checkFrames() async {
     try {
-      final frames = await FrameService().listMyFrames();
+      final frames = await FrameService().listMyFrames(includeRevoked: true);
       unawaited(Offline.write(_hasFramesKey, '${frames.isNotEmpty}'));
       if (mounted && frames.isNotEmpty != _hasFrames) setState(() => _hasFrames = frames.isNotEmpty);
     } catch (_) {

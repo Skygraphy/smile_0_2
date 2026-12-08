@@ -19,6 +19,7 @@ import 'package:smile_app/screens/frame_favorites_screen.dart';
 import 'package:smile_app/screens/frame_playback_screen.dart';
 import 'package:smile_app/screens/frame_remote_screen.dart';
 import 'package:smile_app/screens/frame_settings_screen.dart';
+import 'package:smile_app/screens/space_info_screen.dart';
 import 'package:smile_app/screens/photo_viewer_screen.dart';
 import 'package:smile_app/screens/spaces_screen.dart';
 import 'package:smile_app/screens/video_player_screen.dart';
@@ -1191,12 +1192,52 @@ void main() {
       await c.check('Server: Frame da', () async => (await frameRow())['lifecycle_state'] == 'active');
       await c.snap();
 
+      // ================================================================ Abgeschaltet im Reiter Frames (2026-12-08)
+      c.clearMessages();
+      c.step('Noch einmal abschalten', 'Frame abschalten, dann Abschalten.', 'Oben steht wieder Abgeschaltet.',
+          kind: 'Abzweigung', explain: 'Gleich zeigt der Reiter Frames, wie ein abgeschalteter Frame dort aussieht.');
+      await scrollTo(c.find_('Frame abschalten'));
+      await c.tap('Frame abschalten');
+      c.screen('Frame abschalten?');
+      await c.tap('Abschalten', last: true);
+      c.screen('Frame-Seite');
+      await c.check('Server: abgeschaltet', () => saved('lifecycle_state', 'revoked'));
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Frames: abgeschaltet', 'Zurück bis zur Startseite, unten Frames.',
+          'Wohnzimmer steht weiter da, abgedunkelt: Abgeschaltet · Familie Berger, darunter Frame wieder einschalten.',
+          kind: 'Abzweigung',
+          explain: 'Ein abgeschalteter Frame bleibt im Reiter Frames (ganz unten), damit man ihn leicht wieder einschalten kann.');
+      for (var i = 0; i < 5; i++) {
+        if (find.byType(FrameSettingsScreen).evaluate().isEmpty && find.byType(FrameRemoteScreen).evaluate().isEmpty &&
+            find.byType(SpaceInfoScreen).evaluate().isEmpty) {
+          break;
+        }
+        await c.back();
+      }
+      await c.tap('Frames', last: true);
+      c.screen('Frames');
+      await c.check('Abgeschaltet · Familie Berger', () => c.waitFor('Abgeschaltet · Familie Berger', seconds: 10));
+      await c.check('Frame wieder einschalten', () => c.waitFor('Frame wieder einschalten', seconds: 3));
+      await c.check('Kein Album wechseln', () => c.gone('Album wechseln', seconds: 1));
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Karte: wieder einschalten', 'Frame wieder einschalten antippen.',
+          'Wohnzimmer ist sofort wieder hell, mit Online, Ton und Album wechseln.',
+          kind: 'Abzweigung', explain: 'Direkt auf der Karte, ohne erst die Frame-Seite zu öffnen.');
+      await c.tap('Frame wieder einschalten');
+      await c.check('Album wechseln', () => c.waitFor('Album wechseln', seconds: 3));
+      await c.check('Server: aktiv', () => saved('lifecycle_state', 'active'));
+      await c.snap();
+
       // ================================================================ Oma Hilde stellt selbst ein
       c.clearMessages();
-      c.step('Alles selbst', 'Zurück zur Fernbedienung, auf die Kachel Bedienstufe, dann Alles selbst.',
+      c.step('Alles selbst', 'Auf Wohnzimmer tippen, auf die Kachel Bedienstufe, dann Alles selbst.',
           'Alles selbst ist gewählt. Oma Hilde stellt jetzt am Tablet selbst die Wiedergabe ein.',
           explain: 'Ab Stufe 5 gibt es am Frame den Knopf Einstellungen mit derselben Wiedergabe wie in der App.');
-      await backTo(FrameRemoteScreen);
+      await until(FrameRemoteScreen, () => tapExact('Wohnzimmer'));
       c.screen('Fernbedienung');
       await scrollTo(c.find_('Bedienung am Frame'));
       await until(FrameControlsScreen, () => c.tap('Bedienung am Frame'));

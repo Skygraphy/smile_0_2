@@ -20,6 +20,7 @@ import '../widgets/local_display.dart';
 import '../widgets/top_bar_actions.dart';
 import 'create_frame_screen.dart';
 import 'frame_remote_screen.dart';
+import 'frame_settings_screen.dart';
 
 /// The "Frames" tab (decided 2026-10-11): every Frame one manages as a
 /// card -- online or not, what it shows, sound and album switching right
@@ -37,6 +38,8 @@ class _FramesScreenState extends State<FramesScreen> with SyncReload {
   Map<String, ChannelWithActivity> _covers = const {};
   /// Sound flipped on a card, before the server's answer.
   final Map<String, bool> _sound = {};
+  /// Switched back on here, before the server's answer.
+  final Set<String> _reactivated = {};
   String? _errorMessage;
 
   @override
@@ -64,11 +67,12 @@ class _FramesScreenState extends State<FramesScreen> with SyncReload {
       if (mounted) setState(() => _covers = c);
     }));
     try {
-      final frames = await _service.listMyFrames();
+      final frames = await _service.listMyFrames(includeRevoked: true);
       if (!mounted) return;
       setState(() {
         _frames = frames;
         _sound.clear();
+        _reactivated.removeWhere((id) => frames.any((f) => f.frame.id == id && !f.frame.isRevoked));
         _errorMessage = null;
       });
       // A Frame-Admin's Frames: their albums' covers too (migrations/0089).
@@ -90,7 +94,25 @@ class _FramesScreenState extends State<FramesScreen> with SyncReload {
     }
   }
 
+  bool _isOff(ManagedFrame item) => item.frame.isRevoked && !_reactivated.contains(item.frame.id);
+
   Future<void> _open(ManagedFrame item) async {
+    // Switched off: nothing to control -- its page, with "wieder einschalten".
+    if (_isOff(item)) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => FrameSettingsScreen(
+            frame: item.frame,
+            spaceId: item.spaceId,
+            spaceName: item.spaceName,
+            frameService: _service,
+            managesSpace: !item.asFrameAdmin,
+          ),
+        ),
+      );
+      if (mounted) await _load();
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => FrameRemoteScreen(
@@ -133,6 +155,18 @@ class _FramesScreenState extends State<FramesScreen> with SyncReload {
   }
 
   bool _soundOf(ManagedFrame item) => _sound[item.frame.id] ?? item.frame.videoSound;
+
+  /// "Frame wieder einschalten" right on the card (2026-12-08): on at once.
+  Future<void> _reactivate(ManagedFrame item) async {
+    setState(() => _reactivated.add(item.frame.id));
+    final saved = await LocalChanges.instance.run(
+      overrides: const {},
+      commit: () => _service.setRevoked(frameId: item.frame.id, revoked: false),
+      affects: tablesChanged({'frames'}, spaceIds: {item.spaceId}),
+    );
+    if (!saved && mounted) setState(() => _reactivated.remove(item.frame.id));
+    if (mounted) await _load();
+  }
 
   Future<void> _toggleSound(ManagedFrame item) async {
     final value = !_soundOf(item);
@@ -223,14 +257,17 @@ class _FramesScreenState extends State<FramesScreen> with SyncReload {
                       child: Text(_errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                     ),
                   if (frames.isEmpty) SmileEmptyState(icon: SmileIcons.frame, title: t.noFrameYet),
-                  for (final item in frames) ...[
+                  // Switched-off Frames last (2026-12-08).
+                  for (final item in [...frames.where((f) => !_isOff(f)), ...frames.where(_isOff)]) ...[
                     _FrameCard(
                       item: item,
                       covers: _covers,
                       sound: _soundOf(item),
+                      off: _isOff(item),
                       onOpen: () => _open(item),
                       onToggleSound: () => _toggleSound(item),
                       onSwitchAlbum: () => _switchAlbum(item),
+                      onReactivate: () => _reactivate(item),
                     ),
                     const SizedBox(height: SmileSpacing.m),
                   ],
@@ -249,6 +286,8 @@ class _FrameCard extends StatelessWidget {
     required this.onOpen,
     required this.onToggleSound,
     required this.onSwitchAlbum,
+    required this.onReactivate,
+    this.off = false,
   });
 
   final ManagedFrame item;
@@ -257,6 +296,9 @@ class _FrameCard extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onToggleSound;
   final VoidCallback onSwitchAlbum;
+  final VoidCallback onReactivate;
+  /// Switched off: dimmed, "Abgeschaltet", only "Frame wieder einschalten".
+  final bool off;
 
   @override
   Widget build(BuildContext context) {
@@ -294,21 +336,10 @@ class _FrameCard extends StatelessWidget {
           ),
         );
 
-    return Material(
-      color: scheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(SmileRadius.l),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(SmileRadius.l),
-        onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsets.all(SmileSpacing.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    final header = Row(
                 children: [
                   SmileStatusDot(
-                    online: frame.isOnline,
+                    online: !off && frame.isOnline,
                     child: objectPicture(
                       key: LocalChanges.framePicture(frame.id),
                       name: name,
@@ -323,8 +354,10 @@ class _FrameCard extends StatelessWidget {
                       children: [
                         Text(name, style: Theme.of(context).textTheme.titleMedium),
                         Text(
-                          frameStatusLine(t, frame, spaceName: item.spaceName),
-                          style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                          off
+                              ? [t.frameRevoked, if (item.spaceName.isNotEmpty) item.spaceName].join(' · ')
+                              : frameStatusLine(t, frame, spaceName: item.spaceName),
+                          style: TextStyle(fontSize: 12.5, color: off ? scheme.primary : scheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -336,8 +369,25 @@ class _FrameCard extends StatelessWidget {
                   ],
                   Icon(SmileIcons.chevron, color: scheme.onSurfaceVariant),
                 ],
-              ),
-              if (currentId != null) ...[
+              );
+
+    return Material(
+      color: scheme.surfaceContainer,
+      borderRadius: BorderRadius.circular(SmileRadius.l),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(SmileRadius.l),
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.all(SmileSpacing.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (off) Opacity(opacity: 0.55, child: header) else header,
+              if (off && !item.asFrameAdmin) ...[
+                const SizedBox(height: SmileSpacing.m),
+                Row(children: [quick(SmileIcons.restore, t.reactivateFrame, onReactivate, on: true)]),
+              ],
+              if (!off && currentId != null) ...[
                 const SizedBox(height: SmileSpacing.m),
                 Row(
                   children: [
@@ -358,8 +408,8 @@ class _FrameCard extends StatelessWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: SmileSpacing.m),
-              Row(
+              if (!off) const SizedBox(height: SmileSpacing.m),
+              if (!off) Row(
                 children: [
                   quick(sound ? SmileIcons.soundOn : SmileIcons.soundOff, sound ? t.soundOn : t.soundOff, onToggleSound,
                       on: sound),

@@ -307,12 +307,14 @@ class FrameService {
 
   /// Every Frame the caller manages, across Spaces (RLS) -- the "Frames"
   /// tab (2026-10-11), with the name of the album each shows right now.
-  Future<List<ManagedFrame>> listMyFrames() async {
-    final rows = await supabase
+  /// [includeRevoked]: switched-off Frames too -- the Frames tab keeps them
+  /// (Ernst 2026-12-08), other lists leave them out.
+  Future<List<ManagedFrame>> listMyFrames({bool includeRevoked = false}) async {
+    var query = supabase
         .from('frames')
-        .select('$_frameColumns, space_id, spaces(name), current:channels!frames_current_channel_id_fkey(name)')
-        .neq('lifecycle_state', 'revoked')
-        .order('created_at');
+        .select('$_frameColumns, space_id, spaces(name), current:channels!frames_current_channel_id_fkey(name)');
+    if (!includeRevoked) query = query.neq('lifecycle_state', 'revoked');
+    final rows = await query.order('created_at');
     final list = (rows as List).cast<Map<String, dynamic>>();
     // A Frame-Admin cannot open the Frame's Space (migrations/0089): its
     // name comes separately.
