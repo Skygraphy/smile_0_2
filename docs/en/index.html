@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smile – Family photos on any tablet as a photo frame</title>
+<meta name="description" content="Family, club or team send photos and videos with the free Smile app. Any tablet shows them as a photo frame – no fiddling needed.">
+<meta name="theme-color" content="#0E0C0C">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icon-512.png">
+<meta property="og:title" content="Smile – Family photos on any tablet as a photo frame">
+<meta property="og:description" content="Collect photos together. Show them on any screen.">
+<meta property="og:image" content="https://smileapp.app/img/tablet_1_en.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto 30%; height: 120%; background: radial-gradient(closest-side, rgba(255,111,97,.22), transparent 70%); pointer-events: none; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; padding-block: 56px 72px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--coral); font-weight: 700; font-size: 14px; letter-spacing: .04em; background: var(--coral-soft); border-radius: 999px; padding: 6px 12px; }
+.hero h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.04; letter-spacing: -.03em; font-weight: 800; margin: 18px 0 0; }
+.hero h1 span { color: var(--coral); }
+.hero .sub { color: var(--muted); font-size: 19px; margin: 20px 0 0; max-width: 46ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 26px; color: var(--muted); font-size: 14px; }
+.trust span { display: inline-flex; align-items: center; gap: 8px; }
+.trust span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+.stage { position: relative; padding: 0 0 14% 20%; }
+.tablet { position: relative; aspect-ratio: 1366 / 856; border-radius: 24px; background: #000; border: 9px solid #1d1a19; box-shadow: 0 0 0 1px #2c2726,: 0 40px 90px rgba(0,0,0,.6); overflow: hidden; }
+.tablet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
+.tablet img.on { opacity: 1; animation: kb 9s ease-out forwards; }
+@keyframes kb { from { transform: scale(1.0); } to { transform: scale(1.06); } }
+.phone { position: absolute; left: 0; bottom: 0; width: 27%; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #2c2726, 0 30px 70px rgba(0,0,0,.65); background: #000; }
+.toast { position: absolute; right: 2%; bottom: 0; display: flex; align-items: center; gap: 12px; background: rgba(28,25,24,.94); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; box-shadow: 0 16px 40px rgba(0,0,0,.5); animation: toast 9s ease-in-out infinite; max-width: 70%; }
+.toast .lg { width: 36px; height: 36px; border-radius: 10px; background: var(--coral); display: grid; place-items: center; flex: none; color: #fff; font-weight: 800; }
+.toast b { display: block; font-size: 14px; }
+.toast small { color: var(--muted); font-size: 13px; }
+@keyframes toast { 0%, 8% { opacity: 0; transform: translateY(12px); } 14%, 70% { opacity: 1; transform: none; } 78%, 100% { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- Photo strip ---------- */
+.strip { overflow: hidden; padding-block: 8px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.strip .track { display: flex; gap: 14px; width: max-content; animation: slide 60s linear infinite; }
+.strip img { width: 220px; height: 165px; object-fit: cover; border-radius: 16px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* ---------- Sections ---------- */
+section.block { padding-top: 88px; }
+.kicker { color: var(--coral); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.block h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; margin: 8px 0 12px; }
+.block .lead { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0 0 36px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
+.step .num { width: 40px; height: 40px; border-radius: 50%; background: var(--coral); color: var(--on-coral); font-weight: 800; display: grid; place-items: center; font-size: 18px; }
+.step h3 { font-size: 20px; margin: 16px 0 6px; }
+.step p { color: var(--muted); margin: 0; font-size: 15.5px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.shot { margin: 0; display: grid; gap: 14px; }
+.shot img { border-radius: 26px; box-shadow: 0 0 0 1px #2c2726, 0 20px 50px rgba(0,0,0,.45); }
+.shot figcaption b { display: block; font-size: 17px; }
+.shot figcaption span { color: var(--muted); font-size: 14.5px; }
+.frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.frames .shot img { border-radius: 16px; border: 8px solid #171414; }
+
+.feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.fcol { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
+.fcol h3 { font-size: 19px; margin: 0 0 14px; }
+.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ticks li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+.ticks li::before { content: ""; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--coral-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='%23FF6F61' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
+.ticks li span { display: block; color: var(--muted); font-size: 14.5px; }
+
+.orgs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.org { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.org img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; }
+.org div { padding: 16px 18px 20px; }
+.org h3 { font-size: 17px; margin: 0 0 4px; }
+.org p { color: var(--muted); font-size: 14.5px; margin: 0; }
+
+/* ---------- Prices ---------- */
+.trial { border: 2px dashed var(--coral); border-radius: 22px; padding: 22px 26px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+.trial .big { font-size: 42px; font-weight: 800; color: var(--coral); line-height: 1; }
+.trial .big small { display: block; font-size: 14px; color: var(--fg); margin-top: 6px; }
+.trial p { margin: 0; color: var(--muted); flex: 1 1 320px; }
+.switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; margin-bottom: 24px; }
+.switch button { font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--raised); color: var(--fg); }
+.switch .save { color: var(--coral); font-size: 13px; margin-left: 6px; }
+.tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tier { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.tier.best { border: 2px solid var(--coral); padding-top: 26px; }
+.flag { position: absolute; top: -12px; left: 20px; background: var(--coral); color: var(--on-coral); font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.tier h3 { font-size: 20px; margin: 0; }
+.tier .who { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+.pp { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.pp .num { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.pp .per { color: var(--muted); font-size: 13.5px; }
+.tier .note { color: var(--muted); font-size: 13px; margin: -8px 0 0; min-height: 1.4em; }
+.limits { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 12px 0; border-block: 1px solid var(--line); margin: 0; font-variant-numeric: tabular-nums; }
+.limits dt { font-weight: 800; }
+.limits dd { margin: 0; color: var(--muted); font-size: 13.5px; align-self: center; }
+.tier ul { font-size: 14px; gap: 8px; }
+.always { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.always div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+.always h3 { font-size: 17px; margin: 0 0 6px; }
+.always p { color: var(--muted); margin: 0; font-size: 15px; }
+.gift { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; margin-top: 28px; }
+.gift h3 { font-size: 22px; margin: 0; }
+.gift p { color: var(--muted); margin: 8px 0 14px; }
+.giftcard { aspect-ratio: 1.75; border-radius: 18px; background: linear-gradient(135deg, #FF8A7E, #FF6F61 45%, #C9473B); color: #fff; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 24px 60px rgba(255,111,97,.25); }
+.giftcard .w { font-size: 24px; font-weight: 800; }
+.giftcard .w b { color: var(--on-coral); }
+.giftcard small { opacity: .9; }
+.giftcard strong { display: block; font-size: 18px; }
+
+.faq { display: grid; gap: 10px; max-width: 860px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0 22px; }
+summary { cursor: pointer; font-weight: 600; padding-block: 18px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--coral); font-size: 22px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { margin: 0 0 18px; color: var(--muted); max-width: 70ch; }
+
+.final { margin-top: 96px; border-radius: 28px; background: linear-gradient(135deg, #2a1513, #1a1110 60%); border: 1px solid #4a2723; padding: 48px 36px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; overflow: hidden; }
+.final h2 { font-size: clamp(28px, 3.4vw, 40px); margin: 0; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.final p { color: var(--muted); margin: 12px 0 24px; }
+.final img { border-radius: 16px; border: 8px solid #171414; transform: rotate(-3deg); box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+
+@media (max-width: 1060px) { .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .hero .wrap, .split, .final, .gift { grid-template-columns: 1fr; }
+  .phones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .orgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps, .feats, .always { grid-template-columns: 1fr; }
+  .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .frames, .orgs, .tiers { grid-template-columns: 1fr; }
+  .hero .wrap { padding-block: 32px 48px; }
+  .strip img { width: 160px; height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .strip .track, .toast, .tablet img.on { animation: none; } .toast { opacity: 1; } }
+</style>
+</head>
+<body data-lang="en" data-base="../" data-page="home" data-alt="../">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">New: the app for family photos</span>
+      <h1>Collect photos together. <span>Show them on any tablet.</span></h1>
+      <p class="sub">Family, club or team send photos and videos with the Smile app. A tablet at Grandma’s, in the kitchen or in the clubhouse shows them as a photo frame – no fiddling needed.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.smile.smile_app"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 2.6c-.3.3-.4.7-.4 1.2v16.4c0 .5.1.9.4 1.2l9.1-9.4zM14.6 13.3l2.6 2.7-11.6 6.6c-.4.2-.8.2-1.1 0zM14.6 10.7 4.5 1.4c.3-.2.7-.2 1.1 0L17.2 8zM18.4 8.7l2.8 1.6c.8.5.8 1.3 0 1.8l-2.8 1.6-2.7-2.5z"/></svg>Smile for Android</a>
+        <a class="btn ghost" href="#so">How it works</a>
+      </div>
+      <div class="trust"><span>Free app, no ads</span><span>Frame free for 2 months</span><span>Servers in the EU</span></div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="tablet" id="slides">
+        <img class="on" src="../img/tablet_1_en.jpg" alt="">
+        <img src="../img/tablet_2_en.jpg" alt="">
+        <img src="../img/tablet_3_en.jpg" alt="">
+      </div>
+      <img class="phone" src="../img/handy_2_en.jpg" alt="">
+      <div class="toast"><span class="lg">S</span><div><b>Grandma Hilde kept your photo</b><small>Summer holiday 2026 · just now</small></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="strip" aria-hidden="true"><div class="track" id="track">
+  <img src="../img/m_urlaub_familie_am_meer.jpg" alt=""><img src="../img/m_geburtstag_torte_kerzen.jpg" alt=""><img src="../img/m_garten_welpe.jpg" alt=""><img src="../img/m_wandern_gipfel.jpg" alt=""><img src="../img/m_weihnachten_baum.jpg" alt=""><img src="../img/m_urlaub_sandburg.jpg" alt=""><img src="../img/m_garten_picknick.jpg" alt=""><img src="../img/m_urlaub_eis_am_strand.jpg" alt=""><img src="../img/m_weihnachten_plaetzchen.jpg" alt=""><img src="../img/m_garten_ernte.jpg" alt=""><img src="../img/m_urlaub_sonnenuntergang.jpg" alt=""><img src="../img/m_geburtstag_happy_birthday.jpg" alt="">
+</div></div>
+
+<main class="wrap">
+
+<section class="block" id="so">
+  <div class="kicker">How it works</div>
+  <h2>Set it up once, then it runs by itself</h2>
+  <p class="lead">Three steps, and the whole family’s photos land on Grandma’s photo frame.</p>
+  <div class="steps">
+    <div class="step"><span class="num">1</span><h3>Create a Space, invite the family</h3><p>A Space is your family. Create albums in it and invite everyone – by name, QR code or link.</p></div>
+    <div class="step"><span class="num">2</span><h3>Connect a tablet as a Frame</h3><p>Open Smile on the tablet, “Use this device as a Frame”, scan the QR code with your phone. You decide which albums it shows.</p></div>
+    <div class="step"><span class="num">3</span><h3>Send photos</h3><p>Send a photo to the album and seconds later it’s on the Frame. Grandma doesn’t have to do a thing.</p></div>
+  </div>
+</section>
+
+<section class="block" id="app">
+  <div class="kicker">The app</div>
+  <h2>Albums that feel like a chat</h2>
+  <p class="lead">Newest at the bottom, your photos on the right, everyone else’s on the left with their name. Free for everyone, no ads.</p>
+  <div class="phones">
+    <figure class="shot"><img src="../img/handy_1_en.jpg" alt="Album list in Smile" loading="lazy"><figcaption><b>All albums in one place</b><span>The album with the newest photo is on top.</span></figcaption></figure>
+    <figure class="shot"><img src="../img/handy_2_en.jpg" alt="An album with photos like a chat" loading="lazy"><figcaption><b>Share like in a chat</b><span>Several photos and videos at once, with a caption.</span></figcaption></figure>
+    <figure class="shot"><img src="../img/handy_4_en.jpg" alt="Remote control for the Frame" loading="lazy"><figcaption><b>Remote control</b><span>Control the photo frame from your phone, wherever you are.</span></figcaption></figure>
+    <figure class="shot"><img src="../img/handy_6_en.jpg" alt="Invitation by QR code" loading="lazy"><figcaption><b>Invite with a link or QR code</b><span>Or by name and from your contacts.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="frame">
+  <div class="kicker">The Frame</div>
+  <h2>Any tablet becomes a photo frame</h2>
+  <p class="lead">How much can be done at the Frame itself is set by the family in five levels – from “just watch” to “everything”.</p>
+  <div class="frames">
+    <figure class="shot"><img src="../img/tablet_1_en.jpg" alt="Frame showing a holiday photo with caption" loading="lazy"><figcaption><b>Slideshow with captions</b><span>Photos and videos play by themselves, with album and sender.</span></figcaption></figure>
+    <figure class="shot"><img src="../img/tablet_4_en.jpg" alt="Frame with large buttons" loading="lazy"><figcaption><b>Large buttons</b><span>A long press shows them. Browse at the bottom, everything else at the side.</span></figcaption></figure>
+    <figure class="shot"><img src="../img/tablet_2_en.jpg" alt="New photos hint on the Frame" loading="lazy"><figcaption><b>A chime and a hint for new photos</b><span>Until someone has looked at them.</span></figcaption></figure>
+    <figure class="shot"><img src="../img/tablet_3_en.jpg" alt="Frame with clock and date" loading="lazy"><figcaption><b>With clock and date</b><span>Large in the top right, if you like.</span></figcaption></figure>
+  </div>
+  <div class="feats">
+    <div class="fcol"><h3>For the family</h3><ul class="ticks">
+      <li><div>Unlimited Spaces, albums and members<span>The app is free, with no ads.</span></div></li>
+      <li><div>Invite by name, QR code, link or from your contacts</div></li>
+      <li><div>Send even without a connection<span>Photos wait on the phone and go out as soon as it has signal again.</span></div></li>
+      <li><div>“Show on Frame now”<span>Put a photo on a particular Frame straight away.</span></div></li>
+      <li><div>Watch live what the Frame is showing</div></li>
+    </ul></div>
+    <div class="fcol"><h3>On the Frame</h3><ul class="ticks">
+      <li><div>Five control levels<span>From “just watch” to “everything”.</span></div></li>
+      <li><div>Tap to pause<span>One tap holds the picture, another tap carries on.</span></div></li>
+      <li><div>Keep favourites with the heart<span>Whoever sent the photo gets a message.</span></div></li>
+      <li><div>Frame admin<span>Someone on site may help manage the Frame.</span></div></li>
+      <li><div>Child lock with a code</div></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="block" id="mehr">
+  <div class="kicker">Not only for families</div>
+  <h2>Wherever many people send photos</h2>
+  <p class="lead">A Space is then the club, the team or the house. One screen shows what everyone sends.</p>
+  <div class="orgs">
+    <article class="org"><img src="../img/m_wandern_gipfel.jpg" alt="" loading="lazy"><div><h3>Clubs</h3><p>Photos from the tournament or outing, on the screen in the clubhouse.</p></div></article>
+    <article class="org"><img src="../img/m_geburtstag_happy_birthday.jpg" alt="" loading="lazy"><div><h3>Companies</h3><p>Team outings, anniversaries, new colleagues – in the canteen or at reception.</p></div></article>
+    <article class="org"><img src="../img/m_urlaub_sonnenuntergang.jpg" alt="" loading="lazy"><div><h3>Hotels and inns</h3><p>The house, the area, the summer party – for the guests in the lobby.</p></div></article>
+    <article class="org"><img src="../img/m_garten_picknick.jpg" alt="" loading="lazy"><div><h3>Nurseries and schools</h3><p>Photos of the day at the entrance, for parents at pick-up.</p></div></article>
+  </div>
+</section>
+
+<section class="block" id="preise">
+  <div class="kicker">Pricing</div>
+  <h2>The app is free. Forever.</h2>
+  <p class="lead">You only pay to show photos on a Frame. A plan covers a whole Space and is paid by its administrator.</p>
+  <div class="trial"><div class="big">2 months<small>Frame free trial</small></div><p>A Space’s first Frame runs free for two months, with no payment details. Then the administrator decides.</p></div>
+  <div class="switch" role="group" aria-label="Billing"><button type="button" id="b-month" aria-pressed="false">Monthly</button><button type="button" id="b-year" aria-pressed="true">Yearly <span class="save">2 months free</span></button></div>
+  <div class="tiers">
+    <article class="tier"><div><h3>App</h3><p class="who">For everyone who sends and views photos.</p></div>
+      <div class="pp"><span class="num">€0</span><span class="per">forever</span></div><p class="note">No ads</p>
+      <dl class="limits"><dt>5 GB</dt><dd>storage in the Space</dd><dt>2 min</dt><dd>per video</dd></dl>
+      <ul class="ticks"><li>Unlimited Spaces, albums, members</li><li>Slideshow on the phone</li></ul></article>
+    <article class="tier"><div><h3>1 Frame</h3><p class="who">One photo frame, wherever it’s needed.</p></div>
+      <div class="pp"><span class="num" data-m="€4.99" data-y="€49.99">€49.99</span><span class="per" data-m="/ month" data-y="/ year">/ year</span></div><p class="note" data-m="Cancel any time" data-y="€4.17 a month">€4.17 a month</p>
+      <dl class="limits"><dt>25 GB</dt><dd>storage in the Space</dd><dt>5 min</dt><dd>per video</dd></dl>
+      <ul class="ticks"><li>Remote control, watch live</li><li>Frame admin on site</li></ul></article>
+    <article class="tier best"><span class="flag">Popular</span><div><h3>3 Frames</h3><p class="who">At Grandma’s, at Grandpa’s and at home.</p></div>
+      <div class="pp"><span class="num" data-m="€8.99" data-y="€89.99">€89.99</span><span class="per" data-m="/ month" data-y="/ year">/ year</span></div><p class="note" data-m="Cancel any time" data-y="€7.50 a month">€7.50 a month</p>
+      <dl class="limits"><dt>50 GB</dt><dd>storage in the Space</dd><dt>10 min</dt><dd>per video</dd></dl>
+      <ul class="ticks"><li>Trash 90 instead of 30 days</li><li>“One year ago today”</li></ul></article>
+    <article class="tier"><div><h3>5 Frames</h3><p class="who">The family in many places.</p></div>
+      <div class="pp"><span class="num" data-m="€12.99" data-y="€129.99">€129.99</span><span class="per" data-m="/ month" data-y="/ year">/ year</span></div><p class="note" data-m="Cancel any time" data-y="€10.83 a month">€10.83 a month</p>
+      <dl class="limits"><dt>100 GB</dt><dd>storage in the Space</dd><dt>10 min</dt><dd>per video</dd></dl>
+      <ul class="ticks"><li>Videos in Full HD</li></ul></article>
+  </div>
+  <div class="always">
+    <div><h3>Nothing gets deleted</h3><p>When a plan ends, all photos stay in the Space.</p></div>
+    <div><h3>Members never pay</h3><p>Sending or viewing photos needs no plan.</p></div>
+    <div><h3>The Frame never goes dark</h3><p>Without a plan it keeps showing everything already on it.</p></div>
+  </div>
+  <div class="gift">
+    <div><h3>A year of Frame as a gift</h3><p>The grandchildren give a year of “1 Frame” for a birthday or Christmas – with a card and a code that unlocks the Space at once. It doesn’t renew by itself.</p><div class="pp"><span class="num">€49.99</span><span class="per">one-off</span></div></div>
+    <div class="giftcard" aria-hidden="true"><div class="w">S<b>m</b>ile</div><div><small>For Grandma Hilde, from Lena and Max</small><strong>1 year Frame · SMILE-7K4Q</strong></div></div>
+  </div>
+</section>
+
+<section class="block" id="fragen">
+  <div class="kicker">FAQ</div>
+  <h2>Good to know</h2>
+  <div class="faq">
+    <details open><summary>Do I have to pay for the app?</summary><p>No. Spaces, albums, members, photos and videos are free. You only pay to run a Frame.</p></details>
+    <details><summary>Who pays for the Frame plan?</summary><p>The Space’s administrator, through Google Play. The plan covers the whole Space – everyone in it gets more storage and longer videos.</p></details>
+    <details><summary>What happens after the two trial months?</summary><p>The administrator gets a reminder in good time. Without a plan the Frame keeps showing what’s already on it. New photos arrive again once there’s a plan.</p></details>
+    <details><summary>Does Grandma have to set anything up or pay?</summary><p>No. The Frame is connected once with a QR code, after that the photos arrive by themselves.</p></details>
+    <details><summary>Can a Frame be a tablet in a child’s room?</summary><p>Yes. Each Frame only shows the albums chosen for it, and with the child lock nobody changes anything.</p></details>
+    <details><summary>Where are my photos stored?</summary><p>On servers in the EU (Ireland and Frankfurt). Only an album’s members see its photos. More in the <a href="privacy.html">privacy policy</a>.</p></details>
+    <details><summary>How do I delete my account?</summary><p>In the app under Settings → Delete account, or as described under <a href="delete-account.html">Delete account</a> – even without the app.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div><h2>Ready for your first Frame?</h2><p>Install Smile, create a Space, invite the family. The first Frame runs free for two months.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.smile.smile_app">Smile for Android</a></div>
+  <img src="../img/tablet_3_en.jpg" alt="" loading="lazy">
+</section>
+
+</main>
+
+<script src="../site.js"></script>
+<script>
+// Hero: the tablet plays its own little slideshow.
+(function () {
+  const imgs = [...document.querySelectorAll('#slides img')];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  setInterval(() => { imgs[i].classList.remove('on'); i = (i + 1) % imgs.length; void imgs[i].offsetWidth; imgs[i].classList.add('on'); }, 4500);
+})();
+// Photo strip: twice the pictures, so it loops without a gap.
+(function () { const t = document.getElementById('track'); t.innerHTML += t.innerHTML; })();
+// Prices: month / year.
+(function () {
+  const bm = document.getElementById('b-month'), by = document.getElementById('b-year');
+  function set(yearly) {
+    bm.setAttribute('aria-pressed', String(!yearly)); by.setAttribute('aria-pressed', String(yearly));
+    document.querySelectorAll('[data-m]').forEach((el) => { el.textContent = yearly ? el.dataset.y : el.dataset.m; });
+  }
+  bm.onclick = () => set(false); by.onclick = () => set(true);
+})();
+</script>
+</body>
+</html>

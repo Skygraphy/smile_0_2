@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0E0C0C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="site.css">
 <style>
 /* Smile Verwaltung: Meldungen (Hilfe & Feedback), Gutscheine, Admins
    (2026-11-21, migrations/0114). Everything is checked on the server
@@ -18,12 +19,12 @@
   --coral: #FF6F61; --coral-soft: rgba(255,111,97,.14); --green: #5BC48A; --green-soft: rgba(91,196,138,.14); --red: #FF8A80;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.5; padding-inline: 16px; padding-block: 0 56px; }
-main { max-width: 1080px; margin: 0 auto; }
-header { display: flex; align-items: center; gap: 12px; padding-block: 22px; }
-.logo { width: 34px; height: 34px; border-radius: 10px; background: var(--coral); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 21px; }
-.word { font-weight: 700; font-size: 23px; } .word b { color: var(--coral); font-weight: 700; }
-header .who { margin-left: auto; color: var(--muted); font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 0; font-size: 15px; }
+.vbar { display: flex; align-items: center; gap: 12px; padding-block: 4px 18px; }
+.vbar .ttl { font-size: 22px; font-weight: 800; }
+/* Not signed in yet: the login card has the title. */
+body:has(#login:not(.hidden)) .vbar .ttl { display: none; }
+.vbar .who { margin-left: auto; color: var(--muted); font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 h1 { font-size: 24px; font-weight: 800; margin: 8px 0 14px; }
 h2 { font-size: 18px; font-weight: 700; margin: 0 0 12px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; }
@@ -67,6 +68,18 @@ nav.tabs .cnt { background: var(--coral); color: #1a0f0e; border-radius: 99px; f
 .role { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--coral-soft); color: var(--coral); }
 .role.n { background: var(--surface2); color: var(--muted); }
 #who { display: inline-flex; gap: 8px; align-items: center; }
+
+/* Abos and Benutzer (Super-Admin, 2026-12-08) */
+.obar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.obar input { max-width: 320px; }
+.pill.coral { background: var(--coral-soft); color: var(--coral); }
+.pill.warn { background: rgba(232,170,60,.16); color: #E8AA3C; }
+td.person b { display: block; font-weight: 600; }
+td.person .small { white-space: nowrap; }
+tr.sub td { background: var(--bg); white-space: normal; padding: 10px 14px; }
+.hist { display: grid; gap: 6px; font-size: 13.5px; }
+.hist div { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.num { text-align: right; }
 
 /* Meldungen: one list, each report folds open below its row */
 .mbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; max-width: 860px; }
@@ -145,12 +158,12 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
 }
 </style>
 </head>
-<body>
+<body data-lang="de" data-base="./" data-page="admin">
 <main>
-  <header>
-    <span class="logo" aria-hidden="true">S</span><span class="word">S<b>m</b>ile</span>
+  <div class="vbar">
+    <span class="ttl">Verwaltung</span>
     <div class="who"><span id="who"></span><button class="ghost small hidden" id="logout">Abmelden</button></div>
-  </header>
+  </div>
 
   <!-- Login with the Smile account (e-mail code) -->
   <section id="login" class="card narrow hidden">
@@ -185,6 +198,8 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
   <nav class="tabs" id="tabs">
     <button data-tab="m" class="hidden">Meldungen<span class="cnt hidden" id="open-cnt"></span></button>
     <button data-tab="g" class="hidden">Gutscheine</button>
+    <button data-tab="p" class="hidden">Abos</button>
+    <button data-tab="u" class="hidden">Benutzer</button>
     <button data-tab="a" class="hidden">Admins</button>
   </nav>
 
@@ -198,6 +213,29 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
     </div>
     <div class="rlist" id="rlist"></div>
     <div class="msg" id="m-msg"></div>
+  </div>
+
+  <!-- Abos: every Space and what covers it (Super-Admin only) -->
+  <div id="tab-p" class="hidden">
+    <div class="stats" id="p-stats"></div>
+    <div class="obar">
+      <div class="chips" id="p-filters"><button data-f="all" class="on">Alle</button><button data-f="play">Google Play</button><button data-f="voucher">Gutschein</button><button data-f="trial">Probezeit</button><button data-f="none">Ohne Abo</button></div>
+      <input id="p-q" type="search" placeholder="Space oder Admin suchen">
+    </div>
+    <section class="card"><div class="tbl"><table>
+      <thead><tr><th>Space</th><th>Frames</th><th>Jetzt</th><th>Bis</th><th>Zahler</th><th></th></tr></thead>
+      <tbody id="p-rows"></tbody>
+    </table></div><div class="msg" id="p-msg"></div></section>
+  </div>
+
+  <!-- Benutzer: every Smile account (Super-Admin only, read-only) -->
+  <div id="tab-u" class="hidden">
+    <div class="stats" id="u-stats"></div>
+    <div class="obar"><input id="u-q" type="search" placeholder="Name, E-Mail oder @Smile-Name suchen"></div>
+    <section class="card"><div class="tbl"><table>
+      <thead><tr><th>Person</th><th>Dabei seit</th><th>Zuletzt angemeldet</th><th class="num">Spaces</th><th class="num">Alben</th><th class="num">Gesendet</th><th class="num">Frames</th><th></th></tr></thead>
+      <tbody id="u-rows"></tbody>
+    </table></div><div class="msg" id="u-msg"></div></section>
   </div>
 
   <!-- Admins: Super-Admin only -->
@@ -377,7 +415,8 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
     const n = document.createElement('span');
     n.textContent = me.name || me.email;
     $('who').prepend(r, n);
-    const allowed = { m: me.feedback, g: me.vouchers, a: me.manageAdmins };
+    const sup = me.role === 'super_admin';
+    const allowed = { m: me.feedback, g: me.vouchers, p: sup, u: sup, a: me.manageAdmins };
     for (const b of $('tabs').querySelectorAll('button')) show(b, allowed[b.dataset.tab]);
     show('app');
     // From the push: #meldung-<id> opens that report.
@@ -388,13 +427,15 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
   const loaded = {};
   async function tab(t, openId) {
     for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('on', b.dataset.tab === t);
-    for (const x of ['m', 'g', 'a']) show('tab-' + x, x === t);
+    for (const x of ['m', 'g', 'p', 'u', 'a']) show('tab-' + x, x === t);
     try {
       if (t === 'm') await loadReports(openId);
       if (t === 'g' && !loaded.g) { await load(); loaded.g = true; }
       if (t === 'a') await loadAdmins();
+      if (t === 'p') await loadPlans();
+      if (t === 'u') await loadUsers();
     } catch (_) {
-      say(t === 'm' ? 'm-msg' : t === 'a' ? 'a-msg' : 'list-msg', 'Das hat nicht geklappt. Bitte die Seite neu laden.');
+      say({ m: 'm-msg', a: 'a-msg', p: 'p-msg', u: 'u-msg' }[t] || 'list-msg', 'Das hat nicht geklappt. Bitte die Seite neu laden.');
     }
   }
   $('tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) tab(b.dataset.tab); };
@@ -626,6 +667,104 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
     already_admin: 'Diese Person ist schon in der Verwaltung.',
     invalid_email: 'Bitte eine E-Mail-Adresse eingeben.',
   };
+  // --- Abos (Super-Admin) -------------------------------------------------------
+  const SOURCE = { play: 'Google Play', voucher: 'Gutschein', trial: 'Probezeit', staff: 'Intern' };
+  const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text ?? '–'; return c; };
+  const pill = (text, cls) => { const p = document.createElement('span'); p.className = 'pill ' + cls; p.textContent = text; return p; };
+  const person = (name, email, extra) => {
+    const c = document.createElement('td'); c.className = 'person';
+    const b = document.createElement('b'); b.textContent = name || email || '–';
+    const d = document.createElement('div'); d.className = 'small'; d.textContent = [extra, name ? email : null].filter(Boolean).join(' · ');
+    c.append(b, d); return c;
+  };
+  const statBoxes = (el, items) => { el.innerHTML = ''; for (const [n, l] of items) { const d = document.createElement('div'); d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = n; d.querySelector('span').textContent = l; el.append(d); } };
+  let plans = [], pFilter = 'all';
+  const planKind = (s) => s.current ? s.current.source : 'none';
+  async function loadPlans() {
+    ({ spaces: plans } = await callFn('admin-overview', { action: 'plans' }));
+    const n = (k) => plans.filter((s) => planKind(s) === k).length;
+    statBoxes($('p-stats'), [[plans.length, 'Spaces'], [n('play'), 'Google Play'], [n('voucher'), 'Gutschein'], [n('trial'), 'Probezeit'], [n('none'), 'ohne Abo'],
+      [plans.reduce((a, s) => a + s.frames_active, 0), 'Frames aktiv']]);
+    renderPlans();
+  }
+  function renderPlans() {
+    const q = $('p-q').value.trim().toLowerCase();
+    const body = $('p-rows'); body.innerHTML = '';
+    const list = plans.filter((s) => (pFilter === 'all' || planKind(s) === pFilter) &&
+      (!q || [s.name, s.owner.name, s.owner.email].some((x) => (x || '').toLowerCase().includes(q))));
+    for (const s of list) {
+      const tr = document.createElement('tr');
+      tr.append(person(s.name, null, 'Admin: ' + (s.owner.name || s.owner.email || '–')));
+      tr.append(td(s.frames_active + ' aktiv' + (s.frames_total > s.frames_active ? ' · ' + s.frames_total + ' gesamt' : '') + (s.frames_online ? ' · ' + s.frames_online + ' online' : ''), 'm'));
+      const now = document.createElement('td');
+      const c = s.current;
+      if (!c) now.append(pill('Ohne Abo', 'off'));
+      else {
+        now.append(pill(SOURCE[c.source] + ' · ' + c.frames + (c.frames === 1 ? ' Frame' : ' Frames'), c.source === 'play' ? 'ok' : c.source === 'trial' ? 'coral' : 'off'));
+        if (c.source === 'play' && c.will_renew === false) now.append(' ', pill('gekündigt', 'off'));
+        if (c.billing_issue) now.append(' ', pill('Zahlungsproblem', 'warn'));
+      }
+      tr.append(now);
+      tr.append(td(c ? (c.ends_at ? date(c.ends_at) : 'unbegrenzt') : '–', 'm'));
+      const payer = [...s.plans].find((p) => p.payer);
+      tr.append(td(payer ? (payer.payer.name || payer.payer.email) : '–', 'm'));
+      const act = document.createElement('td'); act.style.textAlign = 'right';
+      if (s.plans.length) {
+        const b = document.createElement('button'); b.className = 'ghost small'; b.textContent = 'Verlauf (' + s.plans.length + ')';
+        const sub = document.createElement('tr'); sub.className = 'sub hidden';
+        const cell = document.createElement('td'); cell.colSpan = 6;
+        const h = document.createElement('div'); h.className = 'hist';
+        for (const p of s.plans) {
+          const row = document.createElement('div');
+          row.append(pill(SOURCE[p.source] || p.source, p.active ? 'ok' : 'off'));
+          row.append(p.frames + (p.frames === 1 ? ' Frame' : ' Frames') + ' · ' + date(p.starts_at) + ' – ' + (p.ends_at ? date(p.ends_at) : 'offen'));
+          if (p.payer) row.append(' · ' + (p.payer.name || '') + ' ' + (p.payer.email ? '<' + p.payer.email + '>' : ''));
+          if (p.source === 'play' && p.will_renew === false) row.append(' · gekündigt');
+          h.append(row);
+        }
+        cell.append(h); sub.append(cell);
+        b.onclick = () => sub.classList.toggle('hidden');
+        act.append(b);
+        tr.append(act); body.append(tr, sub);
+      } else { tr.append(act); body.append(tr); }
+    }
+    if (!list.length) { const tr = document.createElement('tr'); tr.append(td('Keine Spaces gefunden.', 'm')); body.append(tr); }
+  }
+  $('p-q').addEventListener('input', renderPlans);
+  $('p-filters').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    pFilter = b.dataset.f;
+    for (const x of $('p-filters').querySelectorAll('button')) x.classList.toggle('on', x === b);
+    renderPlans();
+  };
+
+  // --- Benutzer (Super-Admin) -------------------------------------------------
+  let users = [];
+  async function loadUsers() {
+    ({ users } = await callFn('admin-overview', { action: 'users' }));
+    const week = Date.now() - 7 * 864e5, month = Date.now() - 30 * 864e5;
+    statBoxes($('u-stats'), [[users.length, 'Konten'], [users.filter((u) => Date.parse(u.created_at) > month).length, 'neu in 30 Tagen'],
+      [users.filter((u) => u.last_sign_in_at && Date.parse(u.last_sign_in_at) > week).length, 'aktiv in 7 Tagen'],
+      [users.filter((u) => u.spaces > 0).length, 'verwalten einen Space'], [users.filter((u) => u.frames > 0).length, 'mit Frame']]);
+    renderUsers();
+  }
+  function renderUsers() {
+    const q = $('u-q').value.trim().toLowerCase().replace(/^@/, '');
+    const body = $('u-rows'); body.innerHTML = '';
+    const list = users.filter((u) => !q || [u.name, u.email, u.handle].some((x) => (x || '').toLowerCase().includes(q)));
+    for (const u of list) {
+      const tr = document.createElement('tr');
+      tr.append(person(u.name, u.email, u.handle ? '@' + u.handle : null));
+      tr.append(td(date(u.created_at), 'm'), td(u.last_sign_in_at ? date(u.last_sign_in_at) : 'nie', 'm'));
+      for (const k of ['spaces', 'albums', 'sent', 'frames']) tr.append(td(String(u[k]), 'num'));
+      const r = document.createElement('td');
+      if (u.admin_role) { const rs = document.createElement('span'); rs.className = 'role' + (u.admin_role === 'super_admin' ? '' : ' n'); rs.textContent = u.admin_role === 'super_admin' ? 'Super-Admin' : 'Admin'; r.append(rs); }
+      tr.append(r); body.append(tr);
+    }
+    if (!list.length) { const tr = document.createElement('tr'); tr.append(td('Niemand gefunden.', 'm')); body.append(tr); }
+  }
+  $('u-q').addEventListener('input', renderUsers);
+
   async function loadAdmins() {
     const { admins } = await callFn('admin-users', { action: 'list' });
     const body = $('admins'); body.innerHTML = '';
@@ -839,5 +978,6 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
 
   start();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

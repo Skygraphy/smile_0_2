@@ -3,212 +3,325 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/icon-512.png">
-<title>Smile</title>
-<meta name="description" content="Smile – Fotos und Videos für die Familie, auf dem Handy und auf dem Bilderrahmen.">
-<meta name="theme-color" content="#121212">
+<title>Smile – Familienfotos auf jedem Tablet als Bilderrahmen</title>
+<meta name="description" content="Familie, Verein oder Team schicken Fotos und Videos mit der kostenlosen Smile App. Jedes Tablet zeigt sie als Bilderrahmen – ganz ohne Bedienung.">
+<meta name="theme-color" content="#0E0C0C">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta property="og:title" content="Smile – Familienfotos auf jedem Tablet als Bilderrahmen">
+<meta property="og:description" content="Gemeinsam Fotos sammeln. Auf jedem Bildschirm zeigen.">
+<meta property="og:image" content="https://smileapp.app/img/tablet_1_de.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>
+// Non-German browsers get the English page, unless German was chosen by hand.
+try { if (!/^de/i.test(navigator.language || 'de') && localStorage.getItem('smile-lang') !== 'de') location.replace('en/'); } catch (_) {}
+</script>
 <style>
-  :root { color-scheme: dark; --bg: #121212; --surface: #1c1a1a; --line: #2e2a2a; --text: #ece6e5; --muted: #a39b9a; --coral: #FF6F61; --on-coral: #1a0f0e; }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-         display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
-  main { width: 100%; max-width: 420px; display: grid; gap: 20px; justify-items: center; text-align: center; }
-  .mark { width: 72px; height: 72px; }
-  .word { font-size: 40px; font-weight: 800; letter-spacing: -0.5px; margin: -6px 0 0; }
-  .word span { color: var(--coral); }
-  h1 { font-size: 22px; font-weight: 600; margin: 0; line-height: 1.35; text-wrap: balance; }
-  p { margin: 0; color: var(--muted); line-height: 1.55; }
-  .card { width: 100%; background: var(--surface); border-radius: 20px; padding: 22px 18px; display: grid; gap: 14px; }
-  .btn { display: block; width: 100%; text-decoration: none; border-radius: 26px; padding: 14px 16px; font-weight: 600; font-size: 16px;
-         background: var(--coral); color: var(--on-coral); }
-  .btn.alt { background: #2a2626; color: var(--text); }
-  .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
-  .code { font-size: 28px; font-weight: 800; letter-spacing: .22em; padding: 10px 16px; border: 1.5px dashed #4a4443; border-radius: 14px; user-select: all; }
-  .small { font-size: 13px; }
-  .hidden { display: none !important; }
-  a.plain { color: var(--coral); }
-  .name { color: #FF6F61; }
-  .handle { color: #FF6F61; font-weight: 600; margin-top: -6px; }
-  .handle:empty { display: none; }
-  .legal { margin-top: 4px; }
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto 30%; height: 120%; background: radial-gradient(closest-side, rgba(255,111,97,.22), transparent 70%); pointer-events: none; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; padding-block: 56px 72px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--coral); font-weight: 700; font-size: 14px; letter-spacing: .04em; background: var(--coral-soft); border-radius: 999px; padding: 6px 12px; }
+.hero h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.04; letter-spacing: -.03em; font-weight: 800; margin: 18px 0 0; }
+.hero h1 span { color: var(--coral); }
+.hero .sub { color: var(--muted); font-size: 19px; margin: 20px 0 0; max-width: 46ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 26px; color: var(--muted); font-size: 14px; }
+.trust span { display: inline-flex; align-items: center; gap: 8px; }
+.trust span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+.stage { position: relative; padding: 0 0 14% 20%; }
+.tablet { position: relative; aspect-ratio: 1366 / 856; border-radius: 24px; background: #000; border: 9px solid #1d1a19; box-shadow: 0 0 0 1px #2c2726,: 0 40px 90px rgba(0,0,0,.6); overflow: hidden; }
+.tablet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
+.tablet img.on { opacity: 1; animation: kb 9s ease-out forwards; }
+@keyframes kb { from { transform: scale(1.0); } to { transform: scale(1.06); } }
+.phone { position: absolute; left: 0; bottom: 0; width: 27%; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #2c2726, 0 30px 70px rgba(0,0,0,.65); background: #000; }
+.toast { position: absolute; right: 2%; bottom: 0; display: flex; align-items: center; gap: 12px; background: rgba(28,25,24,.94); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; box-shadow: 0 16px 40px rgba(0,0,0,.5); animation: toast 9s ease-in-out infinite; max-width: 70%; }
+.toast .lg { width: 36px; height: 36px; border-radius: 10px; background: var(--coral); display: grid; place-items: center; flex: none; color: #fff; font-weight: 800; }
+.toast b { display: block; font-size: 14px; }
+.toast small { color: var(--muted); font-size: 13px; }
+@keyframes toast { 0%, 8% { opacity: 0; transform: translateY(12px); } 14%, 70% { opacity: 1; transform: none; } 78%, 100% { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- Photo strip ---------- */
+.strip { overflow: hidden; padding-block: 8px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.strip .track { display: flex; gap: 14px; width: max-content; animation: slide 60s linear infinite; }
+.strip img { width: 220px; height: 165px; object-fit: cover; border-radius: 16px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* ---------- Sections ---------- */
+section.block { padding-top: 88px; }
+.kicker { color: var(--coral); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.block h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; margin: 8px 0 12px; }
+.block .lead { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0 0 36px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
+.step .num { width: 40px; height: 40px; border-radius: 50%; background: var(--coral); color: var(--on-coral); font-weight: 800; display: grid; place-items: center; font-size: 18px; }
+.step h3 { font-size: 20px; margin: 16px 0 6px; }
+.step p { color: var(--muted); margin: 0; font-size: 15.5px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.shot { margin: 0; display: grid; gap: 14px; }
+.shot img { border-radius: 26px; box-shadow: 0 0 0 1px #2c2726, 0 20px 50px rgba(0,0,0,.45); }
+.shot figcaption b { display: block; font-size: 17px; }
+.shot figcaption span { color: var(--muted); font-size: 14.5px; }
+.frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.frames .shot img { border-radius: 16px; border: 8px solid #171414; }
+
+.feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+.fcol { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
+.fcol h3 { font-size: 19px; margin: 0 0 14px; }
+.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ticks li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+.ticks li::before { content: ""; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--coral-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='%23FF6F61' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
+.ticks li span { display: block; color: var(--muted); font-size: 14.5px; }
+
+.orgs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.org { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.org img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; }
+.org div { padding: 16px 18px 20px; }
+.org h3 { font-size: 17px; margin: 0 0 4px; }
+.org p { color: var(--muted); font-size: 14.5px; margin: 0; }
+
+/* ---------- Prices ---------- */
+.trial { border: 2px dashed var(--coral); border-radius: 22px; padding: 22px 26px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+.trial .big { font-size: 42px; font-weight: 800; color: var(--coral); line-height: 1; }
+.trial .big small { display: block; font-size: 14px; color: var(--fg); margin-top: 6px; }
+.trial p { margin: 0; color: var(--muted); flex: 1 1 320px; }
+.switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; margin-bottom: 24px; }
+.switch button { font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--raised); color: var(--fg); }
+.switch .save { color: var(--coral); font-size: 13px; margin-left: 6px; }
+.tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tier { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.tier.best { border: 2px solid var(--coral); padding-top: 26px; }
+.flag { position: absolute; top: -12px; left: 20px; background: var(--coral); color: var(--on-coral); font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.tier h3 { font-size: 20px; margin: 0; }
+.tier .who { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+.pp { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.pp .num { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.pp .per { color: var(--muted); font-size: 13.5px; }
+.tier .note { color: var(--muted); font-size: 13px; margin: -8px 0 0; min-height: 1.4em; }
+.limits { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 12px 0; border-block: 1px solid var(--line); margin: 0; font-variant-numeric: tabular-nums; }
+.limits dt { font-weight: 800; }
+.limits dd { margin: 0; color: var(--muted); font-size: 13.5px; align-self: center; }
+.tier ul { font-size: 14px; gap: 8px; }
+.always { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.always div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+.always h3 { font-size: 17px; margin: 0 0 6px; }
+.always p { color: var(--muted); margin: 0; font-size: 15px; }
+.gift { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; margin-top: 28px; }
+.gift h3 { font-size: 22px; margin: 0; }
+.gift p { color: var(--muted); margin: 8px 0 14px; }
+.giftcard { aspect-ratio: 1.75; border-radius: 18px; background: linear-gradient(135deg, #FF8A7E, #FF6F61 45%, #C9473B); color: #fff; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 24px 60px rgba(255,111,97,.25); }
+.giftcard .w { font-size: 24px; font-weight: 800; }
+.giftcard .w b { color: var(--on-coral); }
+.giftcard small { opacity: .9; }
+.giftcard strong { display: block; font-size: 18px; }
+
+.faq { display: grid; gap: 10px; max-width: 860px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0 22px; }
+summary { cursor: pointer; font-weight: 600; padding-block: 18px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--coral); font-size: 22px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { margin: 0 0 18px; color: var(--muted); max-width: 70ch; }
+
+.final { margin-top: 96px; border-radius: 28px; background: linear-gradient(135deg, #2a1513, #1a1110 60%); border: 1px solid #4a2723; padding: 48px 36px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; overflow: hidden; }
+.final h2 { font-size: clamp(28px, 3.4vw, 40px); margin: 0; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.final p { color: var(--muted); margin: 12px 0 24px; }
+.final img { border-radius: 16px; border: 8px solid #171414; transform: rotate(-3deg); box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+
+@media (max-width: 1060px) { .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .hero .wrap, .split, .final, .gift { grid-template-columns: 1fr; }
+  .phones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .orgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps, .feats, .always { grid-template-columns: 1fr; }
+  .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .frames, .orgs, .tiers { grid-template-columns: 1fr; }
+  .hero .wrap { padding-block: 32px 48px; }
+  .strip img { width: 160px; height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { .strip .track, .toast, .tablet img.on { animation: none; } .toast { opacity: 1; } }
 </style>
 </head>
-<body>
-<main>
-  <svg class="mark" viewBox="20 20 60 60" aria-hidden="true"><path fill="#FF6F61" d="M50.47 74 L50.47 74 Q44.64 74 40.31 72.24 Q35.98 70.49 33.56 66.91 Q31.15 63.33 31.05 57.94 L31.05 57.94 L41.69 57.94 Q41.84 60.2 42.93 61.73 Q44.01 63.27 45.91 64.04 Q47.8 64.81 50.35 64.81 L50.35 64.81 Q52.64 64.81 54.3 64.18 Q55.96 63.55 56.85 62.42 Q57.75 61.29 57.75 59.79 L57.75 59.79 Q57.75 58.44 56.92 57.5 Q56.09 56.56 54.42 55.84 Q52.76 55.11 50.19 54.55 L50.19 54.55 L45.23 53.39 Q39.18 52.01 35.73 48.87 Q32.27 45.73 32.27 40.46 L32.27 40.46 Q32.27 36.13 34.63 32.87 Q36.98 29.61 41.07 27.8 Q45.17 26 50.47 26 L50.47 26 Q55.9 26 59.88 27.84 Q63.87 29.67 66.06 32.95 Q68.26 36.23 68.32 40.56 L68.32 40.56 L57.69 40.56 Q57.47 38.02 55.62 36.6 Q53.76 35.19 50.44 35.19 L50.44 35.19 Q48.24 35.19 46.74 35.77 Q45.23 36.35 44.48 37.37 Q43.73 38.39 43.73 39.71 L43.73 39.71 Q43.73 41.15 44.57 42.14 Q45.42 43.13 46.99 43.79 Q48.56 44.45 50.63 44.92 L50.63 44.92 L54.67 45.86 Q58.06 46.58 60.71 47.82 Q63.36 49.06 65.2 50.78 Q67.04 52.51 67.99 54.77 Q68.95 57.03 68.95 59.82 L68.95 59.82 Q68.95 64.24 66.74 67.43 Q64.53 70.61 60.4 72.31 Q56.27 74 50.47 74 Z"/></svg>
-  <div class="word">S<span>m</span>ile</div>
+<body data-lang="de" data-base="./" data-page="home">
 
-  <!-- Home -->
-  <section id="home" class="card hidden">
-    <h1 data-i18n="homeTitle">Fotos und Videos für die Familie</h1>
-    <p data-i18n="homeText">Teilt eure Momente in gemeinsamen Alben – auf dem Handy und auf dem Bilderrahmen in der Küche.</p>
-    <a class="btn" data-store="android" href="#" data-i18n="android">Smile für Android</a>
-    <a class="btn alt" aria-disabled="true" data-i18n="appStore">Bald im App Store</a>
-  </section>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Neu: die App für Familienfotos</span>
+      <h1>Gemeinsam Fotos sammeln. <span>Auf jedem Tablet zeigen.</span></h1>
+      <p class="sub">Familie, Verein oder Team schicken Fotos und Videos mit der Smile App. Ein Tablet bei Oma, in der Küche oder im Vereinsheim zeigt sie als Bilderrahmen – ganz ohne Bedienung.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.smile.smile_app"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 2.6c-.3.3-.4.7-.4 1.2v16.4c0 .5.1.9.4 1.2l9.1-9.4zM14.6 13.3l2.6 2.7-11.6 6.6c-.4.2-.8.2-1.1 0zM14.6 10.7 4.5 1.4c.3-.2.7-.2 1.1 0L17.2 8zM18.4 8.7l2.8 1.6c.8.5.8 1.3 0 1.8l-2.8 1.6-2.7-2.5z"/></svg>Smile für Android</a>
+        <a class="btn ghost" href="#so">So funktioniert's</a>
+      </div>
+      <div class="trust"><span>App kostenlos, ohne Werbung</span><span>Frame 2 Monate gratis</span><span>Server in der EU</span></div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="tablet" id="slides">
+        <img class="on" src="img/tablet_1_de.jpg" alt="">
+        <img src="img/tablet_2_de.jpg" alt="">
+        <img src="img/tablet_3_de.jpg" alt="">
+      </div>
+      <img class="phone" src="img/handy_2_de.jpg" alt="">
+      <div class="toast"><span class="lg">S</span><div><b>Oma Hilde hat dein Foto gemerkt</b><small>Sommerurlaub 2026 · gerade eben</small></div></div>
+    </div>
+  </div>
+</section>
 
-  <!-- Invite -->
-  <section id="invite" class="card hidden">
-    <h1 id="invite-title" data-i18n="inviteTitle">Du wurdest zu Smile eingeladen</h1>
-    <p id="invite-text" data-i18n="inviteText">Öffne die Einladung in Smile – oder hol dir Smile zuerst.</p>
-    <a class="btn" id="open-app" href="#" data-i18n="openInSmile">In Smile öffnen</a>
-    <a class="btn alt" data-store="android" href="#" data-i18n="getAndroid">Smile für Android holen</a>
-    <a class="btn alt" aria-disabled="true" data-i18n="appStore">Bald im App Store</a>
-    <p class="small" data-i18n="afterInstall">Nach der Installation bist du automatisch dabei. Falls nicht: In Smile auf ⋮ → Einladung scannen → Code eintippen und diesen Code eingeben:</p>
-    <div class="code" id="code"></div>
-  </section>
+<div class="strip" aria-hidden="true"><div class="track" id="track">
+  <img src="img/m_urlaub_familie_am_meer.jpg" alt=""><img src="img/m_geburtstag_torte_kerzen.jpg" alt=""><img src="img/m_garten_welpe.jpg" alt=""><img src="img/m_wandern_gipfel.jpg" alt=""><img src="img/m_weihnachten_baum.jpg" alt=""><img src="img/m_urlaub_sandburg.jpg" alt=""><img src="img/m_garten_picknick.jpg" alt=""><img src="img/m_urlaub_eis_am_strand.jpg" alt=""><img src="img/m_weihnachten_plaetzchen.jpg" alt=""><img src="img/m_garten_ernte.jpg" alt=""><img src="img/m_urlaub_sonnenuntergang.jpg" alt=""><img src="img/m_geburtstag_happy_birthday.jpg" alt="">
+</div></div>
 
-  <!-- Expired / unknown -->
-  <section id="expired" class="card hidden">
-    <h1 data-i18n="expiredTitle">Diese Einladung gilt nicht mehr</h1>
-    <p data-i18n="expiredText">Einladungen gelten 24 Stunden. Bitte die Person, dir eine neue zu schicken.</p>
-    <a class="btn alt" data-store="android" href="#" data-i18n="android">Smile für Android</a>
-  </section>
+<main class="wrap">
 
-  <!-- Person (Smile name) -->
-  <section id="person" class="card hidden">
-    <h1 id="person-title">Smile</h1>
-    <p id="person-handle" class="handle"></p>
-    <p id="person-text" data-i18n="personText">Öffne diesen Link in Smile, um die Person in ein Album einzuladen.</p>
-    <a class="btn" id="open-person" href="#" data-i18n="openInSmile">In Smile öffnen</a>
-    <a class="btn alt" data-store="android" href="#" data-i18n="getAndroid">Smile für Android holen</a>
-  </section>
-  <!-- Voucher card (smileapp.app/g/CODE, 2026-11-11) -->
-  <section id="voucher" class="card hidden">
-    <h1 data-i18n="voucherTitle">Ein Gutschein für Smile</h1>
-    <p data-i18n="voucherText">Damit bekommt dein Space ein Frame-Abo. Öffne den Gutschein in Smile – oder hol dir Smile zuerst und leg einen Space an.</p>
-    <a class="btn" id="open-voucher" href="#" data-i18n="openInSmile">In Smile öffnen</a>
-    <a class="btn alt" data-store="android" href="#" data-i18n="getAndroid">Smile für Android holen</a>
-    <p class="small" data-i18n="voucherManual">Falls Smile ihn nicht von selbst übernimmt: Space öffnen → Gutschein einlösen → diesen Code eingeben:</p>
-    <div class="code" id="voucher-code"></div>
-  </section>
-  <p class="small legal"><a class="plain" data-i18n-href="imprintHref" href="/impressum.html" data-i18n="imprint">Impressum</a> · <a class="plain" data-i18n-href="privacyHref" href="/datenschutz.html" data-i18n="privacy">Datenschutz</a> · <a class="plain" data-i18n-href="termsHref" href="/nutzungsbedingungen.html" data-i18n="terms">Nutzungsbedingungen</a></p>
+<section class="block" id="so">
+  <div class="kicker">So geht's</div>
+  <h2>Einmal einrichten, danach läuft alles von selbst</h2>
+  <p class="lead">Drei Schritte, und die Fotos der ganzen Familie landen auf dem Bilderrahmen bei Oma.</p>
+  <div class="steps">
+    <div class="step"><span class="num">1</span><h3>Space anlegen, Familie einladen</h3><p>Ein Space ist die Familie. Darin legst du Alben an und lädst alle ein – per Name, QR-Code oder Link.</p></div>
+    <div class="step"><span class="num">2</span><h3>Tablet als Frame verbinden</h3><p>Smile auf dem Tablet öffnen, „Dieses Gerät als Frame verwenden“, QR-Code mit dem Handy scannen. Du bestimmst, welche Alben er zeigt.</p></div>
+    <div class="step"><span class="num">3</span><h3>Fotos schicken</h3><p>Wer ein Foto ins Album schickt, sieht es Sekunden später auf dem Frame. Oma muss dafür nichts tun.</p></div>
+  </div>
+</section>
+
+<section class="block" id="app">
+  <div class="kicker">Die App</div>
+  <h2>Alben, die sich anfühlen wie ein Chat</h2>
+  <p class="lead">Das Neueste unten, eigene Fotos rechts, die der anderen links mit Namen. Kostenlos für alle, ohne Werbung.</p>
+  <div class="phones">
+    <figure class="shot"><img src="img/handy_1_de.jpg" alt="Liste der Alben in Smile" loading="lazy"><figcaption><b>Alle Alben an einem Ort</b><span>Das Album mit dem neuesten Foto steht oben.</span></figcaption></figure>
+    <figure class="shot"><img src="img/handy_2_de.jpg" alt="Ein Album mit Fotos wie im Chat" loading="lazy"><figcaption><b>Teilen wie im Chat</b><span>Mehrere Fotos und Videos auf einmal, mit Titel.</span></figcaption></figure>
+    <figure class="shot"><img src="img/handy_4_de.jpg" alt="Fernbedienung für den Frame" loading="lazy"><figcaption><b>Fernbedienung</b><span>Den Bilderrahmen vom Handy aus steuern, egal wo du bist.</span></figcaption></figure>
+    <figure class="shot"><img src="img/handy_6_de.jpg" alt="Einladung per QR-Code" loading="lazy"><figcaption><b>Einladen mit Link oder QR-Code</b><span>Oder per Name und aus den Kontakten.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="frame">
+  <div class="kicker">Der Frame</div>
+  <h2>Jedes Tablet wird zum Bilderrahmen</h2>
+  <p class="lead">Wie viel man am Frame selbst bedienen darf, stellt die Familie in fünf Stufen ein – von „nur zuschauen“ bis „alles selbst“.</p>
+  <div class="frames">
+    <figure class="shot"><img src="img/tablet_1_de.jpg" alt="Frame zeigt ein Urlaubsfoto mit Titel" loading="lazy"><figcaption><b>Diashow mit Titel</b><span>Fotos und Videos laufen von selbst, mit Album und Absender.</span></figcaption></figure>
+    <figure class="shot"><img src="img/tablet_4_de.jpg" alt="Frame mit großen Knöpfen" loading="lazy"><figcaption><b>Große Knöpfe</b><span>Langes Drücken zeigt sie. Blättern unten in der Mitte, alles andere am Rand.</span></figcaption></figure>
+    <figure class="shot"><img src="img/tablet_2_de.jpg" alt="Hinweis auf neue Fotos am Frame" loading="lazy"><figcaption><b>Ton und Hinweis bei neuen Fotos</b><span>Bis jemand sie angeschaut hat.</span></figcaption></figure>
+    <figure class="shot"><img src="img/tablet_3_de.jpg" alt="Frame mit Uhr und Datum" loading="lazy"><figcaption><b>Mit Uhr und Datum</b><span>Auf Wunsch groß oben rechts.</span></figcaption></figure>
+  </div>
+  <div class="feats">
+    <div class="fcol"><h3>Für die Familie</h3><ul class="ticks">
+      <li><div>Beliebig viele Spaces, Alben und Mitglieder<span>Die App ist kostenlos, ohne Werbung.</span></div></li>
+      <li><div>Einladen per Name, QR-Code, Link oder aus den Kontakten</div></li>
+      <li><div>Senden auch ohne Netz<span>Fotos warten am Handy und gehen raus, sobald es wieder Empfang hat.</span></div></li>
+      <li><div>„Jetzt am Frame zeigen“<span>Ein Foto sofort auf einen bestimmten Frame bringen.</span></div></li>
+      <li><div>Live ansehen, was der Frame gerade zeigt</div></li>
+    </ul></div>
+    <div class="fcol"><h3>Am Frame</h3><ul class="ticks">
+      <li><div>Fünf Bedienstufen<span>Von „nur zuschauen“ bis „alles selbst“.</span></div></li>
+      <li><div>Antippen hält an<span>Einmal tippen hält das Bild an, noch einmal tippen läuft es weiter.</span></div></li>
+      <li><div>Lieblingsbilder mit dem Herz merken<span>Wer das Foto geschickt hat, bekommt eine Nachricht.</span></div></li>
+      <li><div>Frame-Admin<span>Jemand vor Ort darf den Frame mitverwalten.</span></div></li>
+      <li><div>Kindersperre mit Code</div></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="block" id="mehr">
+  <div class="kicker">Nicht nur für Familien</div>
+  <h2>Überall, wo viele Leute Fotos schicken</h2>
+  <p class="lead">Ein Space ist dann der Verein, das Team oder das Haus. Ein Bildschirm zeigt, was alle schicken.</p>
+  <div class="orgs">
+    <article class="org"><img src="img/m_wandern_gipfel.jpg" alt="" loading="lazy"><div><h3>Vereine</h3><p>Fotos vom Turnier oder Ausflug, auf dem Bildschirm im Vereinsheim.</p></div></article>
+    <article class="org"><img src="img/m_geburtstag_happy_birthday.jpg" alt="" loading="lazy"><div><h3>Firmen</h3><p>Betriebsausflug, Jubiläen, neue Kolleginnen und Kollegen – in Kantine oder Empfang.</p></div></article>
+    <article class="org"><img src="img/m_urlaub_sonnenuntergang.jpg" alt="" loading="lazy"><div><h3>Hotels und Gasthäuser</h3><p>Das Haus, die Umgebung, das Hoffest – für die Gäste in der Lobby.</p></div></article>
+    <article class="org"><img src="img/m_garten_picknick.jpg" alt="" loading="lazy"><div><h3>Kindergärten und Schulen</h3><p>Fotos vom Tag im Eingang, für die Eltern beim Abholen.</p></div></article>
+  </div>
+</section>
+
+<section class="block" id="preise">
+  <div class="kicker">Preise</div>
+  <h2>Die App ist kostenlos. Für immer.</h2>
+  <p class="lead">Bezahlt wird nur, wer Fotos auf einem Frame zeigen will. Ein Abo gilt für einen ganzen Space und wird von seinem Administrator bezahlt.</p>
+  <div class="trial"><div class="big">2 Monate<small>Frame gratis testen</small></div><p>Der erste Frame eines Spaces läuft zwei Monate kostenlos, ohne Zahlungsdaten. Danach entscheidet der Administrator.</p></div>
+  <div class="switch" role="group" aria-label="Abrechnung"><button type="button" id="b-month" aria-pressed="false">Monatlich</button><button type="button" id="b-year" aria-pressed="true">Jährlich <span class="save">2 Monate geschenkt</span></button></div>
+  <div class="tiers">
+    <article class="tier"><div><h3>App</h3><p class="who">Für alle, die Fotos schicken und ansehen.</p></div>
+      <div class="pp"><span class="num">0 €</span><span class="per">für immer</span></div><p class="note">Ohne Werbung</p>
+      <dl class="limits"><dt>5 GB</dt><dd>Speicher im Space</dd><dt>2 min</dt><dd>pro Video</dd></dl>
+      <ul class="ticks"><li>Beliebig viele Spaces, Alben, Mitglieder</li><li>Diashow am Handy</li></ul></article>
+    <article class="tier"><div><h3>1 Frame</h3><p class="who">Ein Bilderrahmen, wo er gebraucht wird.</p></div>
+      <div class="pp"><span class="num" data-m="4,99 €" data-y="49,99 €">49,99 €</span><span class="per" data-m="/ Monat" data-y="/ Jahr">/ Jahr</span></div><p class="note" data-m="Jederzeit kündbar" data-y="4,17 € im Monat">4,17 € im Monat</p>
+      <dl class="limits"><dt>25 GB</dt><dd>Speicher im Space</dd><dt>5 min</dt><dd>pro Video</dd></dl>
+      <ul class="ticks"><li>Fernbedienung, Live ansehen</li><li>Frame-Admin vor Ort</li></ul></article>
+    <article class="tier best"><span class="flag">Beliebt</span><div><h3>3 Frames</h3><p class="who">Bei Oma, bei Opa und zu Hause.</p></div>
+      <div class="pp"><span class="num" data-m="8,99 €" data-y="89,99 €">89,99 €</span><span class="per" data-m="/ Monat" data-y="/ Jahr">/ Jahr</span></div><p class="note" data-m="Jederzeit kündbar" data-y="7,50 € im Monat">7,50 € im Monat</p>
+      <dl class="limits"><dt>50 GB</dt><dd>Speicher im Space</dd><dt>10 min</dt><dd>pro Video</dd></dl>
+      <ul class="ticks"><li>Papierkorb 90 statt 30 Tage</li><li>„Heute vor einem Jahr“</li></ul></article>
+    <article class="tier"><div><h3>5 Frames</h3><p class="who">Die Familie an vielen Orten.</p></div>
+      <div class="pp"><span class="num" data-m="12,99 €" data-y="129,99 €">129,99 €</span><span class="per" data-m="/ Monat" data-y="/ Jahr">/ Jahr</span></div><p class="note" data-m="Jederzeit kündbar" data-y="10,83 € im Monat">10,83 € im Monat</p>
+      <dl class="limits"><dt>100 GB</dt><dd>Speicher im Space</dd><dt>10 min</dt><dd>pro Video</dd></dl>
+      <ul class="ticks"><li>Videos in Full HD</li></ul></article>
+  </div>
+  <div class="always">
+    <div><h3>Nichts wird gelöscht</h3><p>Endet ein Abo, bleiben alle Fotos im Space.</p></div>
+    <div><h3>Mitglieder zahlen nie</h3><p>Wer Fotos schickt oder anschaut, braucht kein Abo.</p></div>
+    <div><h3>Der Frame wird nie schwarz</h3><p>Ohne Abo zeigt er weiter alles, was schon auf ihm ist.</p></div>
+  </div>
+  <div class="gift">
+    <div><h3>Ein Jahr Frame zum Verschenken</h3><p>Die Enkel schenken zum Geburtstag oder zu Weihnachten ein Jahr „1 Frame“ – mit Karte und einem Code, der den Space sofort freischaltet. Es verlängert sich nicht von selbst.</p><div class="pp"><span class="num">49,99 €</span><span class="per">einmalig</span></div></div>
+    <div class="giftcard" aria-hidden="true"><div class="w">S<b>m</b>ile</div><div><small>Für Oma Hilde, von Lena und Max</small><strong>1 Jahr Frame · SMILE-7K4Q</strong></div></div>
+  </div>
+</section>
+
+<section class="block" id="fragen">
+  <div class="kicker">Fragen</div>
+  <h2>Gut zu wissen</h2>
+  <div class="faq">
+    <details open><summary>Muss ich für die App bezahlen?</summary><p>Nein. Spaces, Alben, Mitglieder, Fotos und Videos sind kostenlos. Bezahlt wird nur, wer einen Frame betreibt.</p></details>
+    <details><summary>Wer bezahlt das Frame-Abo?</summary><p>Der Administrator des Spaces, über Google Play. Das Abo gilt für den ganzen Space – mehr Speicher und längere Videos haben dann alle im Space.</p></details>
+    <details><summary>Was passiert nach den zwei Probemonaten?</summary><p>Der Administrator bekommt rechtzeitig eine Erinnerung. Ohne Abo zeigt der Frame weiter, was schon auf ihm ist. Neue Fotos kommen erst wieder mit einem Abo.</p></details>
+    <details><summary>Muss Oma etwas einrichten oder bezahlen?</summary><p>Nein. Der Frame wird einmal per QR-Code verbunden, danach kommen die Fotos von selbst.</p></details>
+    <details><summary>Kann ein Frame auch ein Tablet im Kinderzimmer sein?</summary><p>Ja. Jeder Frame zeigt nur die Alben, die für ihn ausgewählt sind, und mit der Kindersperre verstellt niemand etwas.</p></details>
+    <details><summary>Wo liegen meine Fotos?</summary><p>Auf Servern in der EU (Irland und Frankfurt). Nur die Mitglieder eines Albums sehen seine Fotos. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
+    <details><summary>Wie lösche ich mein Konto?</summary><p>In der App unter Einstellungen → Konto löschen, oder so wie unter <a href="konto-loeschen.html">Konto löschen</a> beschrieben – auch ohne App.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div><h2>Bereit für den ersten Frame?</h2><p>Smile installieren, Space anlegen, Familie einladen. Der erste Frame läuft zwei Monate gratis.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.smile.smile_app">Smile für Android</a></div>
+  <img src="img/tablet_3_de.jpg" alt="" loading="lazy">
+</section>
+
 </main>
+
+<script src="site.js"></script>
 <script>
-  // German for German browsers, English for everyone else (2026-11-10).
-  const LANG = (navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en';
-  const TEXTS = {
-    de: {
-      homeTitle: 'Fotos und Videos für die Familie',
-      homeText: 'Teilt eure Momente in gemeinsamen Alben – auf dem Handy und auf dem Bilderrahmen in der Küche.',
-      android: 'Smile für Android', getAndroid: 'Smile für Android holen', appStore: 'Bald im App Store',
-      inviteTitle: 'Du wurdest zu Smile eingeladen', inviteText: 'Öffne die Einladung in Smile – oder hol dir Smile zuerst.',
-      openInSmile: 'In Smile öffnen',
-      afterInstall: 'Nach der Installation bist du automatisch dabei. Falls nicht: In Smile auf ⋮ → Einladung scannen → Code eintippen und diesen Code eingeben:',
-      expiredTitle: 'Diese Einladung gilt nicht mehr', expiredText: 'Einladungen gelten 24 Stunden. Bitte die Person, dir eine neue zu schicken.',
-      personText: 'Öffne diesen Link in Smile, um die Person in ein Album einzuladen.',
-      someone: 'Jemand',
-      coAdmin: (who) => [who + ' lädt dich als Co-Admin von ', ' ein'],
-      share: (who) => [who + ' möchte das Album ', ' mit deinem Space teilen'],
-      member: (who) => [who + ' lädt dich in das Album ', ' ein'],
-      personInvite: (name) => 'Mit Smile kannst du ' + name + ' in ein Album einladen. Öffne den Link in Smile – oder hol dir Smile zuerst.',
-      personUnknown: 'Diesen Smile-Namen gibt es nicht.',
-      imprint: 'Impressum', privacy: 'Datenschutz', imprintHref: '/impressum.html', privacyHref: '/datenschutz.html', terms: 'Nutzungsbedingungen', termsHref: '/nutzungsbedingungen.html',
-      voucherTitle: 'Ein Gutschein für Smile',
-      voucherText: 'Damit bekommt dein Space ein Frame-Abo. Öffne den Gutschein in Smile – oder hol dir Smile zuerst und leg einen Space an.',
-      voucherManual: 'Falls Smile ihn nicht von selbst übernimmt: Space öffnen → Gutschein einlösen → diesen Code eingeben:',
-    },
-    en: {
-      homeTitle: 'Photos and videos for the family',
-      homeText: 'Share your moments in shared albums – on the phone and on the picture frame in the kitchen.',
-      android: 'Smile for Android', getAndroid: 'Get Smile for Android', appStore: 'Coming soon to the App Store',
-      inviteTitle: "You've been invited to Smile", inviteText: 'Open the invitation in Smile – or get Smile first.',
-      openInSmile: 'Open in Smile',
-      afterInstall: "After installing you're in automatically. If not: in Smile tap ⋮ → Scan invitation → Type code and enter this code:",
-      expiredTitle: 'This invitation is no longer valid', expiredText: 'Invitations are valid for 24 hours. Ask the person to send you a new one.',
-      personText: 'Open this link in Smile to invite the person to an album.',
-      someone: 'Someone',
-      coAdmin: (who) => [who + ' invites you as co-admin of ', ''],
-      share: (who) => [who + ' would like to share the album ', ' with your Space'],
-      member: (who) => [who + ' invites you to the album ', ''],
-      personInvite: (name) => 'With Smile you can invite ' + name + ' to an album. Open the link in Smile – or get Smile first.',
-      personUnknown: "This Smile name doesn't exist.",
-      imprint: 'Legal notice', privacy: 'Privacy', imprintHref: '/en/legal-notice.html', privacyHref: '/en/privacy.html', terms: 'Terms', termsHref: '/en/terms.html',
-      voucherTitle: 'A voucher for Smile',
-      voucherText: 'It gives your Space a Frame plan. Open the voucher in Smile – or get Smile first and create a Space.',
-      voucherManual: "If Smile doesn't pick it up by itself: open your Space → Redeem voucher → enter this code:",
-    },
-  }[LANG];
-  document.documentElement.lang = LANG;
-  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = TEXTS[el.dataset.i18n];
-  for (const el of document.querySelectorAll('[data-i18n-href]')) el.href = TEXTS[el.dataset.i18nHref];
-
-  // One page for everything (also served as 404.html): the path decides.
-  const PLAY = 'https://play.google.com/store/apps/details?id=com.smile.smile_app';
-  const PREVIEW = 'https://wxuipqaozvgzthlgnbgz.supabase.co/functions/v1/invite-preview';
-  const show = (id) => document.getElementById(id).classList.remove('hidden');
-  const path = decodeURIComponent(location.pathname);
-  const invite = path.match(/^\/i\/([A-Za-z0-9-]{6,7})\/?$/);
-  const person = path.match(/^\/@([a-z0-9._]{3,30})\/?$/i);
-  const voucher = path.match(/^\/g\/([A-Za-z0-9-]{8,15})\/?$/);
-  let referrer = '';
-
-  if (invite) {
-    const code = invite[1].toUpperCase().replace(/[^A-Z0-9]/g, '');
-    referrer = 'invite=' + code + (new URLSearchParams(location.search).get('s') === '1' ? '&s=1' : '');
-    document.getElementById('code').textContent = code.slice(0, 3) + '-' + code.slice(3);
-    // The same address again: with Smile installed, Android opens the app.
-    document.getElementById('open-app').href = location.href;
-    show('invite');
-    fetch(PREVIEW + '?code=' + code).then((r) => r.json()).then((d) => {
-      if (d.status === 'expired' || d.status === 'invalid') {
-        document.getElementById('invite').classList.add('hidden');
-        show('expired');
-        return;
-      }
-      if (d.status !== 'ok') return;
-      const who = d.inviter || TEXTS.someone;
-      // The album or Space name in coral instead of „…“ (2026-10-17).
-      const around = d.kind === 'space_co_owner' ? TEXTS.coAdmin(who) : d.kind === 'album_share' ? TEXTS.share(who) : TEXTS.member(who);
-      const parts = [around[0], d.target, around[1]];
-      const title = document.getElementById('invite-title');
-      title.textContent = parts[0];
-      if (parts[1]) {
-        const name = document.createElement('span');
-        name.className = 'name';
-        name.textContent = parts[1];
-        title.append(name);
-      }
-      title.append(parts[2]);
-    }).catch(() => {});
-  } else if (voucher) {
-    const code = voucher[1].toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^SMILE(?=.{8}$)/, '');
-    referrer = 'voucher=' + code;
-    document.getElementById('voucher-code').textContent = 'SMILE-' + code.slice(0, 4) + '-' + code.slice(4);
-    document.getElementById('open-voucher').href = location.href;
-    show('voucher');
-  } else if (person) {
-    const handle = person[1].toLowerCase();
-    referrer = 'person=' + handle;
-    document.getElementById('person-title').textContent = '@' + handle;
-    document.getElementById('open-person').href = location.href;
-    show('person');
-    fetch(PREVIEW + '?handle=' + encodeURIComponent(handle)).then((r) => r.json()).then((d) => {
-      if (d.status === 'ok' && d.name) {
-        document.getElementById('person-title').textContent = d.name;
-        document.getElementById('person-handle').textContent = '@' + d.handle;
-        document.getElementById('person-text').textContent = TEXTS.personInvite(d.name);
-      } else if (d.status === 'invalid') {
-        document.getElementById('person-text').textContent = TEXTS.personUnknown;
-      }
-    }).catch(() => {});
-  } else {
-    show('home');
+// Hero: the tablet plays its own little slideshow.
+(function () {
+  const imgs = [...document.querySelectorAll('#slides img')];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  setInterval(() => { imgs[i].classList.remove('on'); i = (i + 1) % imgs.length; void imgs[i].offsetWidth; imgs[i].classList.add('on'); }, 4500);
+})();
+// Photo strip: twice the pictures, so it loops without a gap.
+(function () { const t = document.getElementById('track'); t.innerHTML += t.innerHTML; })();
+// Prices: month / year.
+(function () {
+  const bm = document.getElementById('b-month'), by = document.getElementById('b-year');
+  function set(yearly) {
+    bm.setAttribute('aria-pressed', String(!yearly)); by.setAttribute('aria-pressed', String(yearly));
+    document.querySelectorAll('[data-m]').forEach((el) => { el.textContent = yearly ? el.dataset.y : el.dataset.m; });
   }
-  // The code goes along to the store, so Smile can pick it up after the
-  // installation (Android install referrer).
-  const store = referrer ? PLAY + '&referrer=' + encodeURIComponent(referrer) : PLAY;
-  for (const a of document.querySelectorAll('[data-store="android"]')) a.href = store;
-  // On Android an intent link opens Smile even from inside the browser --
-  // and the store when Smile isn't there.
-  if (/Android/i.test(navigator.userAgent)) {
-    const intent = 'intent://' + location.host + location.pathname + location.search +
-      '#Intent;scheme=https;package=com.smile.smile_app;S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
-    for (const id of ['open-app', 'open-person', 'open-voucher']) document.getElementById(id).href = intent;
-  }
+  bm.onclick = () => set(false); by.onclick = () => set(true);
+})();
 </script>
 </body>
 </html>
