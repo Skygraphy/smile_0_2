@@ -1,11 +1,11 @@
 // The list of guides (docs/hilfe, 2026-12-08): one place for the overview
-// and the sidebar of every guide. ready: false = still being written.
+// and the sidebar of every guide.
 const HILFE = [
   { role: 'admin', title: 'Ich richte Smile ein', text: 'Für alle, die einen Space anlegen: die Familie, den Verein, das Team.', guides: [
     { slug: 'erste-schritte', title: 'Erste Schritte: App holen und anmelden' },
     { slug: 'space-und-alben', title: 'Space und Alben anlegen' },
     { slug: 'einladen', title: 'Die Familie einladen' },
-    { slug: 'frame-verbinden', title: 'Ein Tablet als Frame verbinden', ready: true },
+    { slug: 'frame-verbinden', title: 'Ein Tablet als Frame verbinden' },
     { slug: 'fernbedienung', title: 'Den Frame aus der Ferne steuern' },
     { slug: 'bedienstufen', title: 'Bedienstufen und Kindersperre' },
     { slug: 'co-admins', title: 'Co-Admins und Frame-Admins' },
@@ -33,9 +33,7 @@ const ICONS = {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Where the guides are, seen from this page (the overview may sit elsewhere in a preview).
 const P = document.body.dataset.hilfeBase || '';
-const item = (g, current) => g.ready
-  ? `<li><a href="${P}${g.slug}.html"${g.slug === current ? ' aria-current="page"' : ''}>${esc(g.title)}</a></li>`
-  : `<li><span>${esc(g.title)}<small>bald</small></span></li>`;
+const item = (g, current) => `<li><a href="${P}${g.slug}.html"${g.slug === current ? ' aria-current="page"' : ''}>${esc(g.title)}</a></li>`;
 
 // The overview: three cards.
 const roles = document.getElementById('roles');

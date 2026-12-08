@@ -1,13 +1,405 @@
 {
   "_info": "Bilder der Hilfe aus der Testsuite (tools/testsuite/hilfe_bilder.js): Name -> Kapitel, Schritt-Titel, Zuschnitt (x,y,w,h in Pixeln des Originals, leer = ganz).",
-  "frame-space.jpg": { "ch": "ch06", "step": "Space öffnen" },
-  "frame-einrichten.jpg": { "ch": "ch06", "step": "Wer schaut: nur zuschauen" },
-  "frame-qr.jpg": { "ch": "ch06", "step": "Ein anderes Gerät" },
-  "frame-tablet-start.jpg": { "ch": "ch06", "step": "Am Tablet: Smile öffnen", "crop": [580, 40, 760, 700] },
-  "frame-tablet-scan.jpg": { "ch": "ch06", "step": "Am Tablet: Dieses Gerät als Frame verwenden", "crop": [580, 40, 760, 700] },
-  "frame-tablet-code.jpg": { "ch": "ch06", "step": "Am Tablet: Code eintippen", "crop": [580, 40, 760, 700] },
-  "frame-verbunden.jpg": { "ch": "ch06", "step": "Frame verbunden" },
-  "frame-album.jpg": { "ch": "ch06", "step": "Album auf den Frame" },
-  "frame-tablet-fotos.jpg": { "ch": "ch06", "step": "Am Tablet: die Fotos kommen" },
-  "frame-probezeit.jpg": { "ch": "ch06", "step": "Zurück zum Space" }
+  "frame-space.jpg": {
+    "ch": "ch06",
+    "step": "Space öffnen"
+  },
+  "frame-einrichten.jpg": {
+    "ch": "ch06",
+    "step": "Wer schaut: nur zuschauen"
+  },
+  "frame-qr.jpg": {
+    "ch": "ch06",
+    "step": "Ein anderes Gerät"
+  },
+  "frame-tablet-start.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: Smile öffnen",
+    "crop": [
+      580,
+      40,
+      760,
+      700
+    ]
+  },
+  "frame-tablet-scan.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: Dieses Gerät als Frame verwenden",
+    "crop": [
+      580,
+      40,
+      760,
+      700
+    ]
+  },
+  "frame-tablet-code.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: Code eintippen",
+    "crop": [
+      580,
+      40,
+      760,
+      700
+    ]
+  },
+  "frame-verbunden.jpg": {
+    "ch": "ch06",
+    "step": "Frame verbunden"
+  },
+  "frame-album.jpg": {
+    "ch": "ch06",
+    "step": "Album auf den Frame"
+  },
+  "frame-tablet-fotos.jpg": {
+    "ch": "ch06",
+    "step": "Am Tablet: die Fotos kommen"
+  },
+  "frame-probezeit.jpg": {
+    "ch": "ch06",
+    "step": "Zurück zum Space"
+  },
+  "erste-schritte-1.jpg": {
+    "ch": "ch01",
+    "step": "Smile öffnen"
+  },
+  "erste-schritte-2.jpg": {
+    "ch": "ch01",
+    "step": "Code eingeben"
+  },
+  "erste-schritte-3.jpg": {
+    "ch": "ch01",
+    "step": "Namen eingeben"
+  },
+  "erste-schritte-4.jpg": {
+    "ch": "ch01",
+    "step": "Einführung: Weiter"
+  },
+  "erste-schritte-5.jpg": {
+    "ch": "ch01",
+    "step": "Los geht's"
+  },
+  "erste-schritte-6.jpg": {
+    "ch": "ch01",
+    "step": "Meine Karte"
+  },
+  "space-und-alben-1.jpg": {
+    "ch": "ch02",
+    "step": "Ich richte Smile ein"
+  },
+  "space-und-alben-2.jpg": {
+    "ch": "ch02",
+    "step": "Space anlegen"
+  },
+  "space-und-alben-3.jpg": {
+    "ch": "ch02",
+    "step": "Erstes Album anlegen"
+  },
+  "space-und-alben-4.jpg": {
+    "ch": "ch02",
+    "step": "Infos zum Album"
+  },
+  "space-und-alben-5.jpg": {
+    "ch": "ch02",
+    "step": "Titelbild: Auswahl"
+  },
+  "space-und-alben-6.jpg": {
+    "ch": "ch02",
+    "step": "Zurück zur Startseite mit drei Alben"
+  },
+  "einladen-1.jpg": {
+    "ch": "ch05",
+    "step": "Einladen öffnen"
+  },
+  "einladen-2.jpg": {
+    "ch": "ch05",
+    "step": "Paul einladen"
+  },
+  "einladen-3.jpg": {
+    "ch": "ch05",
+    "step": "QR-Code zeigen"
+  },
+  "einladen-4.jpg": {
+    "ch": "ch05",
+    "step": "Lena fragt an"
+  },
+  "einladen-5.jpg": {
+    "ch": "ch05",
+    "step": "Kontakte: erlauben"
+  },
+  "einladen-6.jpg": {
+    "ch": "ch05",
+    "step": "Kontakt ohne Smile"
+  },
+  "einladen-7.jpg": {
+    "ch": "ch05",
+    "step": "Personenkarte"
+  },
+  "fernbedienung-1.jpg": {
+    "ch": "ch07",
+    "step": "Album wechseln"
+  },
+  "fernbedienung-2.jpg": {
+    "ch": "ch07",
+    "step": "Fernbedienung öffnen"
+  },
+  "fernbedienung-3.jpg": {
+    "ch": "ch13",
+    "step": "Live ansehen"
+  },
+  "fernbedienung-4.jpg": {
+    "ch": "ch08",
+    "step": "Wiedergabe öffnen"
+  },
+  "fernbedienung-5.jpg": {
+    "ch": "ch08",
+    "step": "Nachtruhe"
+  },
+  "fernbedienung-6.jpg": {
+    "ch": "ch07",
+    "step": "Jetzt am Frame zeigen"
+  },
+  "bedienstufen-1.jpg": {
+    "ch": "ch07",
+    "step": "Bedienstufe öffnen"
+  },
+  "bedienstufen-2.jpg": {
+    "ch": "ch07",
+    "step": "Am Tablet: Stufe 3"
+  },
+  "bedienstufen-3.jpg": {
+    "ch": "ch07",
+    "step": "Am Tablet: Stufe 5"
+  },
+  "bedienstufen-4.jpg": {
+    "ch": "ch07",
+    "step": "Einzelner Schalter"
+  },
+  "bedienstufen-5.jpg": {
+    "ch": "ch13",
+    "step": "Code festlegen"
+  },
+  "bedienstufen-6.jpg": {
+    "ch": "ch13",
+    "step": "Am Tablet: lange auf die Uhr"
+  },
+  "co-admins-1.jpg": {
+    "ch": "ch09",
+    "step": "Co-Admin einladen"
+  },
+  "co-admins-2.jpg": {
+    "ch": "ch09",
+    "step": "Tom per QR-Code"
+  },
+  "co-admins-3.jpg": {
+    "ch": "ch09",
+    "step": "Co-Admin antippen"
+  },
+  "co-admins-4.jpg": {
+    "ch": "ch14",
+    "step": "Frame-Admin einladen"
+  },
+  "co-admins-5.jpg": {
+    "ch": "ch14",
+    "step": "Kinderzimmer als Frame-Admin"
+  },
+  "co-admins-6.jpg": {
+    "ch": "ch14",
+    "step": "Dürfen Alben anlegen"
+  },
+  "abo-1.jpg": {
+    "ch": "ch16",
+    "step": "Probezeit"
+  },
+  "abo-2.jpg": {
+    "ch": "ch16",
+    "step": "Frame-Abo"
+  },
+  "abo-3.jpg": {
+    "ch": "ch16",
+    "step": "Jährlich"
+  },
+  "abo-4.jpg": {
+    "ch": "ch16",
+    "step": "Gutschein einlösen"
+  },
+  "abo-5.jpg": {
+    "ch": "ch16",
+    "step": "Gutschein einlösen: richtig"
+  },
+  "abo-6.jpg": {
+    "ch": "ch16",
+    "step": "Laufendes Abo ansehen"
+  },
+  "aufraeumen-1.jpg": {
+    "ch": "ch12",
+    "step": "Album löschen: die Frage"
+  },
+  "aufraeumen-2.jpg": {
+    "ch": "ch12",
+    "step": "Papierkorb im Space"
+  },
+  "aufraeumen-3.jpg": {
+    "ch": "ch12",
+    "step": "Space löschen: die Frage"
+  },
+  "aufraeumen-4.jpg": {
+    "ch": "ch12",
+    "step": "Frame löschen: die Frage"
+  },
+  "aufraeumen-5.jpg": {
+    "ch": "ch09",
+    "step": "Admin übergeben"
+  },
+  "einladung-annehmen-1.jpg": {
+    "ch": "ch05",
+    "step": "Ich wurde eingeladen"
+  },
+  "einladung-annehmen-2.jpg": {
+    "ch": "ch05",
+    "step": "Eine Einladung bekommen"
+  },
+  "einladung-annehmen-3.jpg": {
+    "ch": "ch05",
+    "step": "Einladung annehmen"
+  },
+  "einladung-annehmen-4.jpg": {
+    "ch": "ch05",
+    "step": "Einladung scannen"
+  },
+  "einladung-annehmen-5.jpg": {
+    "ch": "ch05",
+    "step": "Toms Alben"
+  },
+  "fotos-schicken-1.jpg": {
+    "ch": "ch03",
+    "step": "Fotos auswählen"
+  },
+  "fotos-schicken-2.jpg": {
+    "ch": "ch03",
+    "step": "Titel eingeben"
+  },
+  "fotos-schicken-3.jpg": {
+    "ch": "ch03",
+    "step": "Drei senden"
+  },
+  "fotos-schicken-4.jpg": {
+    "ch": "ch03",
+    "step": "Kamera im Album"
+  },
+  "fotos-schicken-5.jpg": {
+    "ch": "ch03",
+    "step": "Kamera auf der Startseite"
+  },
+  "fotos-schicken-6.jpg": {
+    "ch": "ch15",
+    "step": "Aus der Galerie teilen"
+  },
+  "fotos-schicken-7.jpg": {
+    "ch": "ch03",
+    "step": "Ohne Verbindung senden"
+  },
+  "alben-ansehen-1.jpg": {
+    "ch": "ch04",
+    "step": "Album öffnen"
+  },
+  "alben-ansehen-2.jpg": {
+    "ch": "ch04",
+    "step": "Foto öffnen"
+  },
+  "alben-ansehen-3.jpg": {
+    "ch": "ch15",
+    "step": "Mehr"
+  },
+  "alben-ansehen-4.jpg": {
+    "ch": "ch04",
+    "step": "Diashow"
+  },
+  "alben-ansehen-5.jpg": {
+    "ch": "ch10",
+    "step": "Neuigkeiten: die neuen Fotos"
+  },
+  "ausblenden-loeschen-1.jpg": {
+    "ch": "ch04",
+    "step": "Auswählen"
+  },
+  "ausblenden-loeschen-2.jpg": {
+    "ch": "ch04",
+    "step": "Löschen: die Frage"
+  },
+  "ausblenden-loeschen-3.jpg": {
+    "ch": "ch04",
+    "step": "Ausgeblendete anzeigen"
+  },
+  "ausblenden-loeschen-4.jpg": {
+    "ch": "ch15",
+    "step": "Foto melden: die Gründe"
+  },
+  "ausblenden-loeschen-5.jpg": {
+    "ch": "ch05",
+    "step": "Album verlassen"
+  },
+  "konto-1.jpg": {
+    "ch": "ch01",
+    "step": "Einstellungen"
+  },
+  "konto-2.jpg": {
+    "ch": "ch17",
+    "step": "Sprache"
+  },
+  "konto-3.jpg": {
+    "ch": "ch17",
+    "step": "Hilfe & Feedback"
+  },
+  "konto-4.jpg": {
+    "ch": "ch12",
+    "step": "Konto löschen: die Frage"
+  },
+  "frame-bedienen-1.jpg": {
+    "ch": "ch13",
+    "step": "Am Tablet: antippen hält an"
+  },
+  "frame-bedienen-2.jpg": {
+    "ch": "ch07",
+    "step": "Am Tablet: Stufe 3"
+  },
+  "frame-bedienen-3.jpg": {
+    "ch": "ch07",
+    "step": "Am Tablet selbst: Album"
+  },
+  "frame-bedienen-4.jpg": {
+    "ch": "ch13",
+    "step": "Am Tablet: zwei neue Fotos"
+  },
+  "lieblingsbilder-1.jpg": {
+    "ch": "ch07",
+    "step": "Am Tablet selbst: Merken"
+  },
+  "lieblingsbilder-2.jpg": {
+    "ch": "ch07",
+    "step": "Lieblingsbild"
+  },
+  "lieblingsbilder-3.jpg": {
+    "ch": "ch08",
+    "step": "Lieblingsbilder hinzufügen"
+  },
+  "lieblingsbilder-4.jpg": {
+    "ch": "ch13",
+    "step": "Am Tablet: Heute vor einem Jahr"
+  },
+  "frame-aufstellen-1.jpg": {
+    "ch": "ch08",
+    "step": "Nachtruhe"
+  },
+  "frame-aufstellen-2.jpg": {
+    "ch": "ch08",
+    "step": "Am Tablet: große Uhr"
+  },
+  "frame-aufstellen-3.jpg": {
+    "ch": "ch13",
+    "step": "Bild für den Frame"
+  },
+  "frame-aufstellen-4.jpg": {
+    "ch": "ch13",
+    "step": "Frame offline: neu verbinden"
+  }
 }
