@@ -6,12 +6,13 @@ ein Tutorial (Testsuite, `tools/testsuite`) und einen festen Stand im Git
 
 ## 0.0.21 (2026-12-08)
 
-Foto melden, Nutzungsbedingungen, gekündigtes Frame-Abo, Funde 59-60
+Foto melden, Nutzungsbedingungen, gekündigtes Frame-Abo, Funde 59-61
 
 Behoben:
 
 - 59: Kindersperre-Code: Felder rechts abgeschnitten
 - 60: Fernbedienung: nach „Neueste beenden“ noch „Läuft gerade: Neueste Fotos“
+- 61: Frame-Seite: hinzugefügtes Album erst verzögert in der Liste
 
 ## 0.0.19 (2026-11-29)
 

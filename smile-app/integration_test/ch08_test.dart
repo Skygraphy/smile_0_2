@@ -810,7 +810,7 @@ void main() {
       }
 
       c.clearMessages();
-      c.step('Album auf dem Frame', 'Bei Zeigt auf Sommerurlaub 2026 tippen.',
+      c.step('Album auf dem Frame', 'Bei Diese Alben laufen hier auf Sommerurlaub 2026 tippen.',
           'Unten öffnet sich: Jetzt zeigen, Album öffnen und Vom Frame entfernen.',
           explain: 'Jedes Album des Frames hat diese drei Möglichkeiten.');
       await albumRow('Sommerurlaub 2026');
@@ -887,7 +887,7 @@ void main() {
 
       c.clearMessages();
       c.step('Vom Frame entfernen', 'Wieder Sommerurlaub 2026, Vom Frame entfernen, dann Entfernen.',
-          'Bei Zeigt steht nur noch Geburtstage (Läuft gerade); der Frame zeigt wieder Geburtstage.',
+          'Bei Diese Alben laufen hier steht nur noch Geburtstage (Läuft gerade); der Frame zeigt wieder Geburtstage.',
           explain: 'Das Album selbst bleibt, nur der Frame zeigt es nicht mehr.');
       await albumRow('Sommerurlaub 2026');
       await c.tap('Vom Frame entfernen');
@@ -924,20 +924,24 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Weihnachten dazu', 'Album hinzufügen, dann Weihnachten.', 'Bei Zeigt stehen Geburtstage und Weihnachten.',
+      c.step('Weihnachten dazu', 'Album hinzufügen, dann Weihnachten.', 'Bei Diese Alben laufen hier stehen Geburtstage und Weihnachten.',
           explain: 'Der Frame zeigt es ab sofort mit.');
       await addAlbum();
       await tapExact('Weihnachten');
       c.screen('Frame-Seite');
+      // At once in the list, not only after the next reload (2026-12-08).
+      await c.check('Weihnachten sofort in der Liste', () => c.waitFor('Weihnachten', seconds: 2));
       await c.check('Server: Weihnachten dazu', () => eventually(() async => (await assigned()).contains(seed.albums['Weihnachten'])));
       await c.snap();
 
       c.clearMessages();
-      c.step('Sommerurlaub wieder dazu', 'Album hinzufügen, dann Sommerurlaub 2026.', 'Bei Zeigt stehen alle drei Alben.',
+      c.step('Sommerurlaub wieder dazu', 'Album hinzufügen, dann Sommerurlaub 2026.', 'Bei Diese Alben laufen hier stehen alle drei Alben.',
           explain: 'Jetzt zeigt der Frame alle Alben von Familie Berger.');
       await addAlbum();
       await tapExact('Sommerurlaub 2026');
       c.screen('Frame-Seite');
+      await c.check('Sommerurlaub sofort in der Liste', () async =>
+          await c.waitFor('Sommerurlaub 2026', seconds: 2) && await c.waitFor('Weihnachten', seconds: 1));
       await c.check('Server: drei Alben', () => eventually(() async => (await assigned()).length == 3));
       await c.snap();
 
@@ -953,7 +957,7 @@ void main() {
       await c.check('Hinweis zu', () => c.gone('Es gibt keine weiteren Alben', seconds: 3));
 
       c.clearMessages();
-      c.step('Weihnachten wieder weg', 'Weihnachten, Vom Frame entfernen, Entfernen.', 'Bei Zeigt stehen Sommerurlaub 2026 und Geburtstage.',
+      c.step('Weihnachten wieder weg', 'Weihnachten, Vom Frame entfernen, Entfernen.', 'Bei Diese Alben laufen hier stehen Sommerurlaub 2026 und Geburtstage.',
           kind: 'Abzweigung', explain: 'Wie zu Beginn.');
       await albumRow('Weihnachten');
       await c.tap('Vom Frame entfernen');

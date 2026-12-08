@@ -478,5 +478,13 @@
     "detail": "Der Knopf sprang sofort zurück, die Überschrift und die Album-Markierung erst, wenn der Frame sich meldete. Jetzt zeigen alle drei sofort dasselbe.",
     "status": "behoben",
     "version": "0.0.21"
+  },
+  {
+    "no": 61,
+    "chapter": "ch08",
+    "title": "Frame-Seite: hinzugefügtes Album erst verzögert in der Liste",
+    "detail": "Nach Album hinzufügen erschien das Album bei „Diese Alben laufen hier“ erst beim nächsten Neuladen. Jetzt steht es sofort da.",
+    "status": "behoben",
+    "version": "0.0.21"
   }
 ]

@@ -124,6 +124,8 @@ void main() {
           await press('Merken');
           await c.check('Server: ein Lieblingsbild mehr', () => eventually(() async =>
               (await TestBackend.select('frame_favorites', 'select=media_item_id')).length == before + 1));
+          // The bar may have hidden itself meanwhile: shown again for the picture.
+          await c.check('Knopf heißt Gemerkt', () => bar('Gemerkt'));
         });
         await own('Am Tablet selbst: Lieblingsbilder', 'Am Tablet Lieblingsbilder antippen.',
             'Der Frame spielt eine Runde mit den Lieblingsbildern; das eben gemerkte Foto ist dabei.',
@@ -137,6 +139,7 @@ void main() {
           await press('Gemerkt');
           await c.check('Server: ein Lieblingsbild weniger', () => eventually(() async =>
               (await TestBackend.select('frame_favorites', 'select=media_item_id')).length == before - 1));
+          await c.check('Knopf heißt wieder Merken', () => bar('Merken'));
         }, kind: 'Abzweigung');
         await own('Am Tablet selbst: Album', 'Am Tablet Album antippen.', 'Album wählen mit Sommerurlaub 2026 und Geburtstage.',
             'Alle Alben, die der Frame hat.', () async {

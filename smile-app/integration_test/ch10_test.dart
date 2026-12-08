@@ -326,7 +326,8 @@ void main() {
       await tray.cancelAll();
       c.clearMessages();
       c.step('Foto gelöscht', 'Nichts tun: Lena löscht Annas Foto aus Wanderungen 2026.',
-          'Mitteilung: Foto gelöscht, Lena Huber hat dein Foto aus Wanderungen 2026 gelöscht.',
+          'Mitteilung: Foto gelöscht, Lena Huber hat dein Foto aus Wanderungen 2026 gelöscht. Auf der Startseite steht bei '
+              'Wanderungen 2026 wieder Noch keine Fotos.',
           explain: 'Lena verwaltet das Album und darf Fotos anderer löschen. Wessen Foto es war, erfährt es.');
       const deleted = 'Lena Huber hat dein Foto aus Wanderungen 2026 gelöscht.';
       final mark5 = pushes.length;
@@ -335,6 +336,8 @@ void main() {
       await c.check('Push', () => arrives(deleted, from: mark5));
       await c.check('Mitteilung oben', () => eventually(() async => (await shown()).contains('Foto gelöscht: $deleted')));
       await c.check('Punkt', () => eventually(dot));
+      await c.check('Startseite: Wanderungen 2026 wieder leer', () => eventually(() =>
+          find.textContaining('Noch keine Fotos').evaluate().length >= 2, seconds: 20));
       await c.snap();
 
       c.clearMessages();

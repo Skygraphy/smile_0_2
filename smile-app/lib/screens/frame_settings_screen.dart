@@ -95,6 +95,7 @@ class _FrameSettingsScreenState extends State<FrameSettingsScreen> with SyncRelo
       setState(() {
         if (_saving == 0 && _saves == saves) _frame = results[0] as SmileFrame;
         _assignments = results[1] as List<FrameChannelAssignment>;
+        _justAdded.removeWhere((a) => _assignments!.any((b) => b.channelId == a.channelId));
         _errorMessage = null;
       });
     } catch (e) {
@@ -193,10 +194,23 @@ class _FrameSettingsScreenState extends State<FrameSettingsScreen> with SyncRelo
 
   String get _shownName => frameNameOf(_frame.id, _frame.name);
 
-  /// Albums still on the Frame -- one just taken off is gone at once.
-  List<FrameChannelAssignment>? get _visibleAssignments => _assignments
-      ?.where((a) => !LocalChanges.instance.flag(LocalChanges.frameAlbumRemoved(_frame.id, a.channelId)))
-      .toList();
+  /// Albums just added here, shown at once (on top, like the server's
+  /// order) until the server's list has them (testsuite 2026-12-08: the
+  /// list showed a new album only one step later).
+  final List<FrameChannelAssignment> _justAdded = [];
+
+  /// Albums still on the Frame -- one just taken off is gone at once, one
+  /// just added is there at once.
+  List<FrameChannelAssignment>? get _visibleAssignments {
+    final server = _assignments;
+    if (server == null) return null;
+    final ids = {for (final a in server) a.channelId};
+    return [
+      for (final a in _justAdded.reversed)
+        if (!ids.contains(a.channelId)) a,
+      ...server.where((a) => !LocalChanges.instance.flag(LocalChanges.frameAlbumRemoved(_frame.id, a.channelId))),
+    ];
+  }
 
   Future<void> _addAlbum() async {
     final t = SmileTexts.of(context);
@@ -233,7 +247,11 @@ class _FrameSettingsScreenState extends State<FrameSettingsScreen> with SyncRelo
       ),
     );
     if (picked == null) return;
+    final added = FrameChannelAssignment(channelId: picked.channelId, channelName: picked.channelName);
+    setState(() => _justAdded.add(added));
     await _run(() => widget.frameService.assignChannel(frameId: _frame.id, channelId: picked.channelId));
+    // Failed: it is not on the Frame, so it goes again (the error is shown).
+    if (mounted && _errorMessage != null) setState(() => _justAdded.remove(added));
   }
 
   String _formatDateTime(DateTime? dt) {
