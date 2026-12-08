@@ -12,22 +12,22 @@
   const alt = body.dataset.alt;
   const T = {
     de: {
-      nav: [['so', "So geht's"], ['app', 'Die App'], ['frame', 'Der Frame'], ['preise', 'Preise'], ['fragen', 'Fragen']],
+      nav: [['so', "So geht's"], ['app', 'Die App'], ['frame', 'Der Frame'], ['preise', 'Preise'], ['hilfe', 'Hilfe']],
       other: 'English', otherHref: alt || base + 'en/', menu: 'Menü', signIn: 'Anmelden', admin: 'Verwaltung',
       about: 'Familienfotos teilen – und auf jedem Tablet als Bilderrahmen zeigen.',
       cols: [
-        ['Smile', [["So geht's", home + '#so'], ['Preise', home + '#preise'], ['Fragen', home + '#fragen'], ['Smile für Android', 'https://play.google.com/store/apps/details?id=com.smile.smile_app']]],
+        ['Smile', [["So geht's", home + '#so'], ['Hilfe und Anleitungen', base + 'hilfe/'], ['Preise', home + '#preise'], ['Fragen', home + '#fragen'], ['Smile für Android', 'https://play.google.com/store/apps/details?id=com.smile.smile_app']]],
         ['Rechtliches', [['Impressum', base + 'impressum.html'], ['Datenschutz', base + 'datenschutz.html'], ['Nutzungsbedingungen', base + 'nutzungsbedingungen.html'], ['Konto löschen', base + 'konto-loeschen.html']]],
         ['Kontakt', [['admin@skygraphy.com', 'mailto:admin@skygraphy.com'], ['Verwaltung', base + 'verwaltung.html'], ['English', base + 'en/']]],
       ],
       base: ['© 2026 Skygraphy Copter Technologies e.U. · Waldgasse 13, 3400 Klosterneuburg', 'Fotos auf dieser Seite: gemeinfrei (CC0), Namen erfunden. Preise inkl. MwSt.'],
     },
     en: {
-      nav: [['so', 'How it works'], ['app', 'The app'], ['frame', 'The Frame'], ['preise', 'Pricing'], ['fragen', 'FAQ']],
+      nav: [['so', 'How it works'], ['app', 'The app'], ['frame', 'The Frame'], ['preise', 'Pricing'], ['hilfe', 'Help']],
       other: 'Deutsch', otherHref: alt || base, menu: 'Menu', signIn: 'Sign in', admin: 'Admin',
       about: 'Share family photos – and show them on any tablet as a photo frame.',
       cols: [
-        ['Smile', [['How it works', home + '#so'], ['Pricing', home + '#preise'], ['FAQ', home + '#fragen'], ['Smile for Android', 'https://play.google.com/store/apps/details?id=com.smile.smile_app']]],
+        ['Smile', [['How it works', home + '#so'], ['Help (German)', base + 'hilfe/'], ['Pricing', home + '#preise'], ['FAQ', home + '#fragen'], ['Smile for Android', 'https://play.google.com/store/apps/details?id=com.smile.smile_app']]],
         ['Legal', [['Legal notice', base + 'en/legal-notice.html'], ['Privacy', base + 'en/privacy.html'], ['Terms of use', base + 'en/terms.html'], ['Delete account', base + 'en/delete-account.html']]],
         ['Contact', [['admin@skygraphy.com', 'mailto:admin@skygraphy.com'], ['Admin', base + 'verwaltung.html'], ['Deutsch', base]]],
       ],
@@ -38,8 +38,10 @@
   const person = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
   const burger = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const navLinks = T.nav.map(([id, label]) =>
-    `<a href="${page === 'home' ? '#' + id : home + '#' + id}">${esc(label)}</a>`).join('');
+  // "Hilfe" is its own section (docs/hilfe, 2026-12-08), the rest are parts of the home page.
+  const navLinks = T.nav.map(([id, label]) => id === 'hilfe'
+    ? `<a href="${base}hilfe/"${page === 'help' ? ' aria-current="page"' : ''}>${esc(label)}</a>`
+    : `<a href="${page === 'home' ? '#' + id : home + '#' + id}">${esc(label)}</a>`).join('');
 
   // Signed in to the Verwaltung on this browser: the icon shows the initial.
   let who = '';
