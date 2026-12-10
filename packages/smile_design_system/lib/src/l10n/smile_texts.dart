@@ -4553,7 +4553,7 @@ abstract class SmileTexts {
   /// No description provided for @preferredFrameHint.
   ///
   /// In de, this message translates to:
-  /// **'Ein Tipp auf das Frame-Symbol im Album zeigt es dort sofort.'**
+  /// **'Im Album zeigt ⋮ → Auf Frame zeigen es dort sofort.'**
   String get preferredFrameHint;
 
   /// No description provided for @captionEdit.
@@ -7398,6 +7398,30 @@ abstract class SmileTexts {
   /// In de, this message translates to:
   /// **'{space} · {people}'**
   String albumHeaderLine(String space, String people);
+
+  /// No description provided for @menuSectionAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Album'**
+  String get menuSectionAlbum;
+
+  /// No description provided for @menuSectionFrame.
+  ///
+  /// In de, this message translates to:
+  /// **'Frame'**
+  String get menuSectionFrame;
+
+  /// No description provided for @menuSectionPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos'**
+  String get menuSectionPhotos;
+
+  /// No description provided for @showOnNamedFrame.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf Frame „{frame}“ zeigen'**
+  String showOnNamedFrame(String frame);
 }
 
 class _SmileTextsDelegate extends LocalizationsDelegate<SmileTexts> {

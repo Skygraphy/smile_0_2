@@ -2703,7 +2703,7 @@ class SmileTextsDe extends SmileTexts {
 
   @override
   String get preferredFrameHint =>
-      'Ein Tipp auf das Frame-Symbol im Album zeigt es dort sofort.';
+      'Im Album zeigt ⋮ → Auf Frame zeigen es dort sofort.';
 
   @override
   String get captionEdit => 'Titel bearbeiten';
@@ -4543,5 +4543,19 @@ class SmileTextsDe extends SmileTexts {
   @override
   String albumHeaderLine(String space, String people) {
     return '$space · $people';
+  }
+
+  @override
+  String get menuSectionAlbum => 'Album';
+
+  @override
+  String get menuSectionFrame => 'Frame';
+
+  @override
+  String get menuSectionPhotos => 'Fotos';
+
+  @override
+  String showOnNamedFrame(String frame) {
+    return 'Auf Frame „$frame“ zeigen';
   }
 }

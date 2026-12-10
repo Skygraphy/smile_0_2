@@ -34,7 +34,6 @@ const _smileName = 'Mit deinem Smile-Namen und deiner Karte findet dich jeder, d
 const _quickCapture = 'Das Kamera-Symbol oben: Foto machen und gleich in ein Album schicken.';
 const _newAlbum = 'Neue Alben legst du über ⋮ → Neues Album an.';
 const _newsIcon = 'Wird das Symbol oben Coral, wartet eine Einladung oder Anfrage auf dich.';
-const _frameButton = 'Ein Tipp auf das Frame-Symbol zeigt dieses Album sofort am Frame. Lang drücken öffnet die Fernbedienung.';
 const _slideshow = 'Mit dem Diashow-Symbol läuft das Album als Diashow auf diesem Handy, mit eigenen Einstellungen.';
 const _selectPhotos = 'Lang auf ein Foto drücken: mehrere auswählen, ausblenden oder löschen.';
 const _captionLater = 'Hier kannst du nachträglich einen Titel setzen oder ändern.';
@@ -300,21 +299,12 @@ void main() {
 
       // ================================================================ Im Album
       c.clearMessages();
-      c.step('Im Album: Frame-Symbol', 'Geburtstage öffnen.',
-          'Die Sprechblase zeigt auf das Frame-Symbol oben: Ein Tipp auf das Frame-Symbol zeigt dieses Album sofort am Frame. '
-              'Lang drücken öffnet die Fernbedienung.',
-          explain: 'Den bekommt nur, wer einen Frame hat. Heute gab es noch keinen Tipp.');
-      await openAlbum();
-      await tip(_frameButton);
-      await c.snap();
-      await understood('frameButton');
-
-      c.clearMessages();
-      c.step('Am nächsten Tag: Diashow', 'Am nächsten Tag Geburtstage.',
+      // 2026-12-10: the Frame symbol moved into the ⋮ menu (Abschnitt Frame),
+      // so the album's first tip is the slideshow.
+      c.step('Im Album: Diashow', 'Geburtstage öffnen.',
           'Die Sprechblase zeigt auf das Diashow-Symbol: Mit dem Diashow-Symbol läuft das Album als Diashow auf diesem Handy.',
-          explain: 'Der nächste Tipp dieser Seite.');
-      c.screen('Album');
-      await nextDay();
+          explain: 'Der erste Tipp dieser Seite. Heute gab es noch keinen Tipp.');
+      await openAlbum();
       await tip(_slideshow);
       await c.snap();
 

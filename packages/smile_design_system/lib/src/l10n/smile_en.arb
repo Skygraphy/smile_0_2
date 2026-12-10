@@ -742,7 +742,7 @@
   "showOnFrameButton": "Show",
   "preferredFrame": "Preferred Frame",
   "preferredFrameAsk": "Ask every time",
-  "preferredFrameHint": "A tap on the Frame icon in an album shows it there right away.",
+  "preferredFrameHint": "In an album, ⋮ → Show on Frame shows it there right away.",
   "captionEdit": "Edit caption",
   "captionShort": "Caption",
   "showCaptions": "Show captions",
@@ -1226,5 +1226,9 @@
   "albumVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
   "albumEmptyCount": "No photos yet",
   "albumFrameOtherSpace": "Belongs to the Space {space}. Only its admin can put it on a Frame – for example by sharing it with your Space.",
-  "albumHeaderLine": "{space} · {people}"
+  "albumHeaderLine": "{space} · {people}",
+  "menuSectionAlbum": "Album",
+  "menuSectionFrame": "Frame",
+  "menuSectionPhotos": "Photos",
+  "showOnNamedFrame": "Show on Frame “{frame}”"
 }

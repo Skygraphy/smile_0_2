@@ -75,7 +75,6 @@ class ChannelFeedScreen extends StatefulWidget implements FeedbackScreenLabel {
 
 class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
   // Tips point at these (2026-10-18).
-  final _frameButtonKey = GlobalKey();
   final _slideshowKey = GlobalKey();
   bool _tipOffered = false;
 
@@ -86,7 +85,6 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
     _tipOffered = true;
     final hasReady = (_items ?? const <MediaItem>[]).any((i) => i.isReady);
     Tips.offerFirst(context, [
-      if (_frames.isNotEmpty || _albumFrames.isNotEmpty) (TipId.frameButton, _frameButtonKey),
       if (hasReady) (TipId.slideshow, _slideshowKey),
       if (hasReady) (TipId.selectPhotos, null),
     ]);
@@ -413,6 +411,38 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
         child: Row(children: [Icon(icon, size: 20), const SizedBox(width: SmileSpacing.m), Text(label)]),
       );
 
+  /// A section heading in the ⋮ menu (2026-12-10: Album / Frame / Fotos).
+  List<PopupMenuEntry<VoidCallback>> _menuSection(String label, {bool first = false}) => [
+        if (!first) const PopupMenuDivider(height: 9),
+        PopupMenuItem<VoidCallback>(
+          enabled: false,
+          height: 28,
+          child: Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.9,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ];
+
+  Future<void> _invitePerson() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AlbumInfoScreen(
+          channelId: widget.channelId,
+          channelName: _channelName,
+          startInvite: true,
+          onRenamed: (name) => setState(() => _channelName = name),
+        ),
+      ),
+    );
+    _loadCover();
+  }
+
   /// One tap on the Frame symbol (2026-10-18): this album on the preferred
   /// Frame right away -- put on it first if needed --, with "Rückgängig".
   Future<void> _showOnPreferredFrame() async {
@@ -537,27 +567,26 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
   /// "Tippen für Infos und Personen", which never fitted. Own Space: coral icon.
   int? _memberCount;
   bool _ownSpace = false;
+
+  /// May invite people into this album (its Admin / creator).
+  bool _canInvite = false;
   Future<void> _loadHeader() async {
     try {
-      final results = await Future.wait<dynamic>([
-        supabase.from('channel_members').select('user_id').eq('channel_id', widget.channelId),
-        // spaces RLS: the Spaces the caller manages (Admin/Co-Admin).
-        supabase.from('spaces').select('id'),
-        supabase.from('channels').select('space_id').eq('id', widget.channelId).maybeSingle(),
-      ]);
-      final count = (results[0] as List).length;
-      final managed = {for (final r in (results[1] as List).cast<Map<String, dynamic>>()) r['id'] as String};
-      final spaceId = (results[2] as Map<String, dynamic>?)?['space_id'] as String?;
+      // The same list as the album's info page (all members, even in another
+      // Space, where the caller's own table access sees only part of them).
+      final roster = await widget.membershipService.listChannelMembers(widget.channelId);
       if (mounted) {
         setState(() {
-          _memberCount = count;
-          _ownSpace = spaceId != null && managed.contains(spaceId);
+          _memberCount = roster.members.length;
+          _ownSpace = roster.callerManagesSpace;
+          _canInvite = roster.callerIsSco;
         });
       }
     } catch (_) {
       // Then the old hint stays.
     }
   }
+
 
   /// Pull-to-refresh's own handler: also re-checks membership status, not
   /// just the feed itself -- nothing else notices when the channel's SCO
@@ -1582,27 +1611,29 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
                     // The album as a slideshow, like on a Frame (2026-10-11).
                     if ((_items ?? const <MediaItem>[]).any((i) => i.isReady))
                       IconButton(key: _slideshowKey, icon: const Icon(SmileIcons.slideshow), tooltip: t.playSlideshow, onPressed: _playSlideshow),
-                    // One tap: on the preferred Frame; long press: its remote (2026-10-18).
-                    if (_frames.isNotEmpty || _albumFrames.isNotEmpty)
-                      GestureDetector(
-                        onLongPress: _frames.isNotEmpty ? _openFrame : null,
-                        child: IconButton(
-                          key: _frameButtonKey,
-                          icon: const Icon(SmileIcons.frame),
-                          tooltip: t.showOnMyFrame,
-                          onPressed: _showOnPreferredFrame,
-                        ),
-                      ),
                     // ⋮ like on every page (2026-10-16).
                     PopupMenuButton<VoidCallback>(
                       icon: const Icon(SmileIcons.more),
                       tooltip: t.moreOptions,
                       onSelected: (action) => action(),
+                      // In sections (2026-12-10): the Frame symbol moved in
+                      // here, so the album's name and its line have room.
                       itemBuilder: (context) => [
+                        ..._menuSection(t.menuSectionAlbum, first: true),
                         _menuItem(SmileIcons.album, t.albumInfo, _openInfo),
-                        if ((_items ?? const <MediaItem>[]).any((i) => i.isReady))
-                          _menuItem(SmileIcons.slideshow, t.playSlideshow, _playSlideshow),
-                        if (_frames.isNotEmpty) _menuItem(SmileIcons.frame, t.openRemote, _openFrame),
+                        if (_canInvite) _menuItem(SmileIcons.invite, t.inviteToAlbum, _invitePerson),
+                        if (_frames.isNotEmpty || _albumFrames.isNotEmpty) ...[
+                          ..._menuSection(t.menuSectionFrame),
+                          _menuItem(
+                            SmileIcons.frame,
+                            _albumFrames.length == 1
+                                ? t.showOnNamedFrame(frameNameOf(_albumFrames.single.frameId, _albumFrames.single.frameName))
+                                : t.showOnMyFrame,
+                            _showOnPreferredFrame,
+                          ),
+                          if (_frames.isNotEmpty) _menuItem(SmileIcons.controls, t.openRemote, _openFrame),
+                        ],
+                        ..._menuSection(t.menuSectionPhotos),
                         _menuItem(SmileIcons.hide, t.showHiddenMenu, _toggleHiddenView),
                         // The whole album into the gallery (2026-11-05).
                         _menuItem(SmileIcons.saveToPhone, t.saveAlbum, _saveAlbum),

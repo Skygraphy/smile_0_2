@@ -1315,7 +1315,7 @@
   "showOnFrameButton": "Zeigen",
   "preferredFrame": "Bevorzugter Frame",
   "preferredFrameAsk": "Jedes Mal fragen",
-  "preferredFrameHint": "Ein Tipp auf das Frame-Symbol im Album zeigt es dort sofort.",
+  "preferredFrameHint": "Im Album zeigt ⋮ → Auf Frame zeigen es dort sofort.",
   "captionEdit": "Titel bearbeiten",
   "captionShort": "Titel",
   "showCaptions": "Titel anzeigen",
@@ -1922,5 +1922,10 @@
   "albumFrameOtherSpace": "Gehört zum Space {space}. Auf einen Frame bringen kann es nur dessen Admin – zum Beispiel, indem er es mit deinem Space teilt.",
   "@albumFrameOtherSpace": { "placeholders": { "space": { "type": "String" } } },
   "albumHeaderLine": "{space} · {people}",
-  "@albumHeaderLine": { "placeholders": { "space": { "type": "String" }, "people": { "type": "String" } } }
+  "@albumHeaderLine": { "placeholders": { "space": { "type": "String" }, "people": { "type": "String" } } },
+  "menuSectionAlbum": "Album",
+  "menuSectionFrame": "Frame",
+  "menuSectionPhotos": "Fotos",
+  "showOnNamedFrame": "Auf Frame „{frame}“ zeigen",
+  "@showOnNamedFrame": { "placeholders": { "frame": { "type": "String" } } }
 }

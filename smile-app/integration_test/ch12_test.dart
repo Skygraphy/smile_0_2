@@ -170,7 +170,7 @@ void main() {
       c.clearMessages();
       c.step('Bevorzugter Frame', 'Drei Punkte, Einstellungen, bei Bevorzugter Frame auf Jedes Mal fragen, dann Wohnzimmer.',
           'Bei Bevorzugter Frame steht jetzt Wohnzimmer.',
-          explain: 'Dann zeigt ein Tipp auf das Frame-Symbol im Album das Album sofort auf diesem Frame, ohne zu fragen.');
+          explain: 'Dann zeigt im Album ⋮ → Auf Frame zeigen das Album sofort auf diesem Frame, ohne zu fragen.');
       await openSettings();
       await scrollTo(find.text('Jedes Mal fragen'));
       await c.tap('Jedes Mal fragen');
