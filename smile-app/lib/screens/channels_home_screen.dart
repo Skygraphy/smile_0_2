@@ -390,6 +390,13 @@ class _ChannelsHomeScreenState extends State<ChannelsHomeScreen> with SyncReload
   }
 
   Widget _body(List<ChannelWithActivity>? channels) {
+    // The Space is only worth naming when there is more than one.
+    final manySpaces = {
+          for (final c in channels ?? const <ChannelWithActivity>[])
+            if (c.spaces.isNotEmpty) c.spaces.first.id,
+          ..._managerSpaces,
+        }.length >
+        1;
     return channels == null
           ? const Center(child: CircularProgressIndicator())
           : channels.isEmpty
@@ -413,10 +420,17 @@ class _ChannelsHomeScreenState extends State<ChannelsHomeScreen> with SyncReload
                             size: 52,
                           ),
                           title: albumNameOf(channel.channelId, channel.channelName),
-                          // Role icon first: pencil = Member (may post),
-                          // binoculars = Viewer (sees it via a share); then
-                          // the newest post, WhatsApp chat-list style.
-                          subtitleIcon: channel.isMember ? SmileRole.member.icon : SmileRole.viewer.icon,
+                          // 2026-12-10: in more than one Space, the line starts
+                          // with the album's Space (Space icon); binoculars
+                          // only where the caller just watches (a share).
+                          // The pencil for Members is gone: nearly every
+                          // album had it, so it said nothing.
+                          subtitleIcon: !channel.isMember
+                              ? SmileRole.viewer.icon
+                              : (manySpaces && channel.spaces.isNotEmpty ? SmileIcons.space : null),
+                          subtitleLead: manySpaces && channel.spaces.isNotEmpty
+                              ? spaceNameOf(channel.spaces.first.id, channel.spaces.first.name)
+                              : null,
                           subtitle: _lastPostLine(context, channel),
                           trailing: _ActivityMeta(
                             time: _relativeTime(channel.lastActivityAt),

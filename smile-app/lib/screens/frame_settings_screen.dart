@@ -6,6 +6,7 @@ import '../services/offline_http_client.dart';
 import '../widgets/empty_album_guard.dart';
 import '../widgets/friendly_error.dart';
 
+import '../main.dart' show supabase;
 import '../services/frame_service.dart';
 import '../services/channel_picker_service.dart';
 import '../widgets/album_covers.dart';
@@ -214,9 +215,26 @@ class _FrameSettingsScreenState extends State<FrameSettingsScreen> with SyncRelo
 
   Future<void> _addAlbum() async {
     final t = SmileTexts.of(context);
-    final choices = await widget.frameService.listUnassignedChannelsInSpace(spaceId: widget.spaceId, frameId: _frame.id);
+    final results = await Future.wait<Object>([
+      widget.frameService.listUnassignedChannelsInSpace(spaceId: widget.spaceId, frameId: _frame.id),
+      // Albums of other Spaces the caller belongs to: shown greyed, with why
+      // they can't go on this Frame (2026-12-10: Ernst looked for 'Julian',
+      // an album of someone else's Space, and found nothing).
+      ChannelPickerService().listMyChannelsWithActivity().then<Object>((v) => v, onError: (Object _) => const <ChannelWithActivity>[]),
+      supabase.from('spaces').select('id').then<Object>((v) => v, onError: (Object _) => const <dynamic>[]),
+    ]);
     if (!mounted) return;
-    if (choices.isEmpty) {
+    final choices = results[0] as List<AssignableChannel>;
+    final managed = {for (final row in (results[2] as List).cast<Map<String, dynamic>>()) row['id'] as String};
+    final here = {
+      ...choices.map((c) => c.channelId),
+      ...?_visibleAssignments?.map((a) => a.channelId),
+    };
+    final elsewhere = [
+      for (final c in results[1] as List<ChannelWithActivity>)
+        if (c.isMember && c.spaces.isNotEmpty && c.spaces.first.id != widget.spaceId && !here.contains(c.channelId)) c,
+    ];
+    if (choices.isEmpty && elsewhere.isEmpty) {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
@@ -241,6 +259,34 @@ class _FrameSettingsScreenState extends State<FrameSettingsScreen> with SyncRelo
                   const SizedBox(width: SmileSpacing.m),
                   Expanded(child: Text(album.channelName)),
                 ],
+              ),
+            ),
+          for (final album in elsewhere)
+            Opacity(
+              opacity: 0.5,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    albumCover(album.channelId, album.channelName, _covers, size: 32),
+                    const SizedBox(width: SmileSpacing.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(albumNameOf(album.channelId, album.channelName)),
+                          const SizedBox(height: 2),
+                          Text(
+                            (managed.contains(album.spaces.first.id) ? t.frameAlbumOwnOtherSpace : t.frameAlbumOtherSpace)(
+                                spaceNameOf(album.spaces.first.id, album.spaces.first.name)),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],

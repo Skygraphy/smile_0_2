@@ -4481,4 +4481,14 @@ class SmileTextsDe extends SmileTexts {
 
   @override
   String get reportThanks => 'Danke! Wir sehen uns das an.';
+
+  @override
+  String frameAlbumOtherSpace(String space) {
+    return 'Gehört zum Space $space – nur dessen Admin kann es auf einen Frame bringen.';
+  }
+
+  @override
+  String frameAlbumOwnOtherSpace(String space) {
+    return 'Gehört zu deinem Space $space. Teile es dort über „Mit anderem Space teilen“, dann kannst du es hier hinzufügen.';
+  }
 }

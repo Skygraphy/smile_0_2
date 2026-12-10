@@ -1904,5 +1904,9 @@
   "reportReasonOther": "Etwas anderes",
   "reportMessageHint": "Möchtest du etwas dazu sagen? (freiwillig)",
   "reportSend": "Melden",
-  "reportThanks": "Danke! Wir sehen uns das an."
+  "reportThanks": "Danke! Wir sehen uns das an.",
+  "frameAlbumOtherSpace": "Gehört zum Space {space} – nur dessen Admin kann es auf einen Frame bringen.",
+  "@frameAlbumOtherSpace": { "placeholders": { "space": { "type": "String" } } },
+  "frameAlbumOwnOtherSpace": "Gehört zu deinem Space {space}. Teile es dort über „Mit anderem Space teilen“, dann kannst du es hier hinzufügen.",
+  "@frameAlbumOwnOtherSpace": { "placeholders": { "space": { "type": "String" } } }
 }

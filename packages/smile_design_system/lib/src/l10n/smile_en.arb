@@ -1214,5 +1214,7 @@
   "reportReasonOther": "Something else",
   "reportMessageHint": "Anything you want to add? (optional)",
   "reportSend": "Report",
-  "reportThanks": "Thank you! We'll look into it."
+  "reportThanks": "Thank you! We'll look into it.",
+  "frameAlbumOtherSpace": "Belongs to the Space {space} – only its admin can put it on a Frame.",
+  "frameAlbumOwnOtherSpace": "Belongs to your Space {space}. Share it there with “Share with another Space”, then you can add it here."
 }

@@ -39,6 +39,7 @@ class SmileObjectTile extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.subtitleIcon,
+    this.subtitleLead,
     this.subtitleMaxLines = 1,
     this.subtitleHighlight = false,
     this.trailing,
@@ -50,6 +51,10 @@ class SmileObjectTile extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? subtitleIcon;
+
+  /// A short context shown in front of the subtitle, a little brighter and
+  /// set off by a dot (the album's Space: "Familie · Du: Foto", 2026-12-10).
+  final String? subtitleLead;
   final int subtitleMaxLines;
 
   /// Coral context line for a state that matters right now (e.g. the album
@@ -94,8 +99,15 @@ class SmileObjectTile extends StatelessWidget {
                             const SizedBox(width: SmileSpacing.xs),
                           ],
                           Expanded(
-                            child: Text(
-                              sub,
+                            child: Text.rich(
+                              TextSpan(children: [
+                                if (subtitleLead case final lead? when lead.isNotEmpty)
+                                  TextSpan(
+                                    text: '$lead · ',
+                                    style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.82), fontWeight: FontWeight.w500),
+                                  ),
+                                TextSpan(text: sub),
+                              ]),
                               maxLines: subtitleMaxLines,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(

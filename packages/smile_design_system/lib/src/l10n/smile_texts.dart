@@ -7326,6 +7326,18 @@ abstract class SmileTexts {
   /// In de, this message translates to:
   /// **'Danke! Wir sehen uns das an.'**
   String get reportThanks;
+
+  /// No description provided for @frameAlbumOtherSpace.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehört zum Space {space} – nur dessen Admin kann es auf einen Frame bringen.'**
+  String frameAlbumOtherSpace(String space);
+
+  /// No description provided for @frameAlbumOwnOtherSpace.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehört zu deinem Space {space}. Teile es dort über „Mit anderem Space teilen“, dann kannst du es hier hinzufügen.'**
+  String frameAlbumOwnOtherSpace(String space);
 }
 
 class _SmileTextsDelegate extends LocalizationsDelegate<SmileTexts> {
