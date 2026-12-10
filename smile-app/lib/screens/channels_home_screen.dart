@@ -425,9 +425,17 @@ class _ChannelsHomeScreenState extends State<ChannelsHomeScreen> with SyncReload
                           // only where the caller just watches (a share).
                           // The pencil for Members is gone: nearly every
                           // album had it, so it said nothing.
+                          // Own Space (Admin/Co-Admin): filled coral icon,
+                          // others' Spaces the grey outline (2026-12-10).
                           subtitleIcon: !channel.isMember
                               ? SmileRole.viewer.icon
-                              : (manySpaces && channel.spaces.isNotEmpty ? SmileIcons.space : null),
+                              : (manySpaces && channel.spaces.isNotEmpty
+                                  ? (_managerSpaces.contains(channel.spaces.first.id) ? SmileIcons.spaceFilled : SmileIcons.space)
+                                  : null),
+                          subtitleLeadMine: channel.isMember &&
+                              manySpaces &&
+                              channel.spaces.isNotEmpty &&
+                              _managerSpaces.contains(channel.spaces.first.id),
                           subtitleLead: manySpaces && channel.spaces.isNotEmpty
                               ? spaceNameOf(channel.spaces.first.id, channel.spaces.first.name)
                               : null,

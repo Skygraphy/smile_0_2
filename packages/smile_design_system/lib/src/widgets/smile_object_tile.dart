@@ -40,6 +40,7 @@ class SmileObjectTile extends StatelessWidget {
     this.subtitle,
     this.subtitleIcon,
     this.subtitleLead,
+    this.subtitleLeadMine = false,
     this.subtitleMaxLines = 1,
     this.subtitleHighlight = false,
     this.trailing,
@@ -55,6 +56,10 @@ class SmileObjectTile extends StatelessWidget {
   /// A short context shown in front of the subtitle, a little brighter and
   /// set off by a dot (the album's Space: "Familie · Du: Foto", 2026-12-10).
   final String? subtitleLead;
+
+  /// The lead names something of the viewer's own (their Space, 2026-12-10):
+  /// coral icon, brighter name.
+  final bool subtitleLeadMine;
   final int subtitleMaxLines;
 
   /// Coral context line for a state that matters right now (e.g. the album
@@ -95,7 +100,7 @@ class SmileObjectTile extends StatelessWidget {
                       child: Row(
                         children: [
                           if (subtitleIcon != null) ...[
-                            Icon(subtitleIcon, size: SmileIconSize.badge, color: subColor),
+                            Icon(subtitleIcon, size: SmileIconSize.badge, color: subtitleLeadMine ? theme.colorScheme.primary : subColor),
                             const SizedBox(width: SmileSpacing.xs),
                           ],
                           Expanded(
@@ -104,7 +109,10 @@ class SmileObjectTile extends StatelessWidget {
                                 if (subtitleLead case final lead? when lead.isNotEmpty)
                                   TextSpan(
                                     text: '$lead · ',
-                                    style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.82), fontWeight: FontWeight.w500),
+                                    style: TextStyle(
+                                      color: theme.colorScheme.onSurface.withValues(alpha: subtitleLeadMine ? 1 : 0.82),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 TextSpan(text: sub),
                               ]),
