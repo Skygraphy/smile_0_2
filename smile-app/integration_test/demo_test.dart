@@ -276,6 +276,10 @@ void main() {
 
       // ================================================================ Bedienstufe am Tablet
       await frames.updateSettings(frameId: frame.id, changes: FrameControlLevels.update(FrameControlLevels.preset(4)));
+      // A landscape photo from another album that no other store picture shows
+      // (picture 1 is the family at the sea).
+      await frames.sendCommand(frameId: frame.id, command: 'show', mediaItemId: ids['geburtstag_torte_kerzen']!);
+      await tester.pump(const Duration(seconds: 4));
       await frameShows(4);
       await home();
 
