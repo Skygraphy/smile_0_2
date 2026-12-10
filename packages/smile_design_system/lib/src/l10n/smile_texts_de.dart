@@ -4509,4 +4509,39 @@ class SmileTextsDe extends SmileTexts {
   @override
   String get frameUpdateNeeded =>
       'Update nötig · Smile im Play Store aktualisieren';
+
+  @override
+  String albumPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos',
+      one: '1 Foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String albumVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Videos',
+      one: '1 Video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get albumEmptyCount => 'Noch keine Fotos';
+
+  @override
+  String albumFrameOtherSpace(String space) {
+    return 'Gehört zum Space $space. Auf einen Frame bringen kann es nur dessen Admin – zum Beispiel, indem er es mit deinem Space teilt.';
+  }
+
+  @override
+  String albumHeaderLine(String space, String people) {
+    return '$space · $people';
+  }
 }

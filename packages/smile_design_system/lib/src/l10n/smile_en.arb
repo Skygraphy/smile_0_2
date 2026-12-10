@@ -1221,5 +1221,10 @@
   "updateRequiredBody": "This version is too old for photos and albums to keep arriving properly. The update only takes a moment.",
   "updateRequiredButton": "Update now",
   "updateRequiredNote": "Your photos and albums stay just as they are.",
-  "frameUpdateNeeded": "Update needed · update Smile in the Play Store"
+  "frameUpdateNeeded": "Update needed · update Smile in the Play Store",
+  "albumPhotoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "albumVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "albumEmptyCount": "No photos yet",
+  "albumFrameOtherSpace": "Belongs to the Space {space}. Only its admin can put it on a Frame – for example by sharing it with your Space.",
+  "albumHeaderLine": "{space} · {people}"
 }

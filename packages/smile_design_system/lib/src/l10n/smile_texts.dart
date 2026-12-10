@@ -7368,6 +7368,36 @@ abstract class SmileTexts {
   /// In de, this message translates to:
   /// **'Update nötig · Smile im Play Store aktualisieren'**
   String get frameUpdateNeeded;
+
+  /// No description provided for @albumPhotoCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Foto} other{{count} Fotos}}'**
+  String albumPhotoCount(int count);
+
+  /// No description provided for @albumVideoCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Video} other{{count} Videos}}'**
+  String albumVideoCount(int count);
+
+  /// No description provided for @albumEmptyCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Fotos'**
+  String get albumEmptyCount;
+
+  /// No description provided for @albumFrameOtherSpace.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehört zum Space {space}. Auf einen Frame bringen kann es nur dessen Admin – zum Beispiel, indem er es mit deinem Space teilt.'**
+  String albumFrameOtherSpace(String space);
+
+  /// No description provided for @albumHeaderLine.
+  ///
+  /// In de, this message translates to:
+  /// **'{space} · {people}'**
+  String albumHeaderLine(String space, String people);
 }
 
 class _SmileTextsDelegate extends LocalizationsDelegate<SmileTexts> {

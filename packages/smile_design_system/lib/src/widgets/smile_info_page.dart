@@ -21,6 +21,8 @@ class SmileInfoHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.subtitleIcon,
+    this.subtitleMine = false,
+    this.secondLine,
     this.onRename,
     this.renameTooltip,
     this.leading,
@@ -33,6 +35,12 @@ class SmileInfoHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? subtitleIcon;
+
+  /// Something of the viewer's own (their Space, 2026-12-10): coral icon.
+  final bool subtitleMine;
+
+  /// A further quiet line below (e.g. "14 Fotos · 1 Video").
+  final String? secondLine;
   final VoidCallback? onRename;
   final String? renameTooltip;
 
@@ -70,7 +78,7 @@ class SmileInfoHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (subtitleIcon != null) ...[
-                  Icon(subtitleIcon, size: SmileIconSize.badge, color: muted),
+                  Icon(subtitleIcon, size: SmileIconSize.badge, color: subtitleMine ? theme.colorScheme.primary : muted),
                   const SizedBox(width: SmileSpacing.xs),
                 ],
                 Flexible(
@@ -78,6 +86,10 @@ class SmileInfoHeader extends StatelessWidget {
                 ),
               ],
             ),
+          ],
+          if (secondLine case final line? when line.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(line, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
           ],
         ],
       ),

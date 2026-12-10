@@ -89,6 +89,9 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
   /// Space -- everyone else can only be proposed (migrations/0111).
   Set<String>? _anchored;
   Map<String, ChannelWithActivity> _covers = const {};
+
+  /// Photos and videos in the album, the caller's hidden ones left out (2026-12-10).
+  ({int photos, int videos})? _counts;
   late String _name = widget.channelName;
   String? _errorMessage;
 
@@ -122,6 +125,7 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
     unawaited(loadAlbumCovers().then((c) {
       if (mounted) setState(() => _covers = c);
     }));
+    unawaited(_loadCounts());
     try {
       final roster = await widget.membershipService.listChannelMembers(widget.channelId);
       if (roster.callerIsSco && !roster.callerManagesSpace) {
@@ -860,6 +864,31 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
     );
   }
 
+  Future<void> _loadCounts() async {
+    try {
+      final userId = supabase.auth.currentUser?.id;
+      final results = await Future.wait<dynamic>([
+        supabase.from('media_items').select('id, media_type').eq('channel_id', widget.channelId).eq('processing_status', 'ready'),
+        if (userId != null) supabase.from('media_item_hides').select('media_item_id').eq('user_id', userId),
+      ]);
+      final hidden = results.length > 1
+          ? {for (final r in (results[1] as List).cast<Map<String, dynamic>>()) r['media_item_id'] as String}
+          : const <String>{};
+      var photos = 0, videos = 0;
+      for (final r in (results[0] as List).cast<Map<String, dynamic>>()) {
+        if (hidden.contains(r['id'])) continue;
+        if (r['media_type'] == 'video') {
+          videos++;
+        } else {
+          photos++;
+        }
+      }
+      if (mounted) setState(() => _counts = (photos: photos, videos: videos));
+    } catch (_) {
+      // Without it the line just stays away.
+    }
+  }
+
   Widget _buildBody(BuildContext context, SmileTexts t, ChannelRoster roster, String? currentUserId) {
     final isManager = roster.callerIsSco;
     final isMember = roster.members.any((m) => m.userId == currentUserId);
@@ -885,11 +914,21 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
             child: albumCover(widget.channelId, _shownName, _covers, size: 80),
           ),
           title: _shownName,
-          subtitleIcon: SmileIcons.space,
+          // Own Space (Admin/Co-Admin): filled coral icon, like the album list.
+          subtitleIcon: roster.callerManagesSpace ? SmileIcons.spaceFilled : SmileIcons.space,
+          subtitleMine: roster.callerManagesSpace,
           subtitle: [
             if (homeSpace != null) t.albumInSpace(homeSpace),
             t.personCount(roster.members.length),
           ].join(' · '),
+          secondLine: switch (_counts) {
+            null => null,
+            (photos: 0, videos: 0) => t.albumEmptyCount,
+            final c => [
+                if (c.photos > 0) t.albumPhotoCount(c.photos),
+                if (c.videos > 0) t.albumVideoCount(c.videos),
+              ].join(' · '),
+          },
           onRename: isManager ? _rename : null,
           renameTooltip: t.renameAlbum,
         ),
@@ -913,8 +952,35 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
             SmileQuickAction(icon: SmileIcons.invite, label: t.inviteToAlbum, onTap: _inviteMember),
             if (roster.callerManagesSpace) SmileQuickAction(icon: SmileIcons.share, label: t.actionShare, onTap: _inviteShare),
           ]),
-        // One tap onto a Frame (2026-10-14).
-        if (_visibleFrames.isNotEmpty || _addableFrames.isNotEmpty || _managesFrames)
+        // One tap onto a Frame (2026-10-14). An album none of the caller's
+        // Frames may show (another Space, not shared in) gets the reason
+        // instead of a button that only explains (2026-12-10).
+        if (_visibleFrames.isEmpty && _addableFrames.isEmpty && _managesFrames && homeSpace != null && !roster.callerManagesSpace)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(SmileSpacing.l, SmileSpacing.m, SmileSpacing.l, 0),
+            child: Container(
+              padding: const EdgeInsets.all(SmileSpacing.m),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(SmileRadius.m),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(SmileIcons.frame, size: 20, color: muted),
+                  const SizedBox(width: SmileSpacing.s),
+                  Expanded(
+                    child: SmileNamedText(
+                      t.albumFrameOtherSpace(homeSpace),
+                      names: [homeSpace],
+                      style: TextStyle(color: muted, fontSize: 13.5, height: 1.45),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (_visibleFrames.isNotEmpty || _addableFrames.isNotEmpty || _managesFrames)
           Padding(
             padding: const EdgeInsets.fromLTRB(SmileSpacing.l, SmileSpacing.m, SmileSpacing.l, 0),
             child: SizedBox(

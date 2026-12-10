@@ -498,10 +498,65 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
     _loadFrames();
   }
 
+  Widget _headerLine(SmileTexts t) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final space = _covers[widget.channelId]?.spaces.firstOrNull;
+    final count = _memberCount;
+    final style = TextStyle(fontSize: 12, color: muted);
+    if (space == null || count == null) {
+      return Text(t.albumTapForInfo, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    }
+    return Row(
+      children: [
+        Icon(
+          _ownSpace ? SmileIcons.spaceFilled : SmileIcons.space,
+          size: 13,
+          color: _ownSpace ? Theme.of(context).colorScheme.primary : muted,
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            t.albumHeaderLine(spaceNameOf(space.id, space.name), t.personCount(count)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+
   void _loadCover() {
     unawaited(loadAlbumCovers().then((covers) {
       if (mounted) setState(() => _covers = covers);
     }));
+    unawaited(_loadHeader());
+  }
+
+  /// Under the album's name (2026-12-10): "Bergoma · 3 Personen" instead of
+  /// "Tippen für Infos und Personen", which never fitted. Own Space: coral icon.
+  int? _memberCount;
+  bool _ownSpace = false;
+  Future<void> _loadHeader() async {
+    try {
+      final results = await Future.wait<dynamic>([
+        supabase.from('channel_members').select('user_id').eq('channel_id', widget.channelId),
+        // spaces RLS: the Spaces the caller manages (Admin/Co-Admin).
+        supabase.from('spaces').select('id'),
+        supabase.from('channels').select('space_id').eq('id', widget.channelId).maybeSingle(),
+      ]);
+      final count = (results[0] as List).length;
+      final managed = {for (final r in (results[1] as List).cast<Map<String, dynamic>>()) r['id'] as String};
+      final spaceId = (results[2] as Map<String, dynamic>?)?['space_id'] as String?;
+      if (mounted) {
+        setState(() {
+          _memberCount = count;
+          _ownSpace = spaceId != null && managed.contains(spaceId);
+        });
+      }
+    } catch (_) {
+      // Then the old hint stays.
+    }
   }
 
   /// Pull-to-refresh's own handler: also re-checks membership status, not
@@ -1514,12 +1569,7 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   SmileFitText(_shownName),
-                                  Text(
-                                    t.albumTapForInfo,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                  ),
+                                  _headerLine(t),
                                 ],
                               ),
                             ),

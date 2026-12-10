@@ -1913,5 +1913,14 @@
   "updateRequiredBody": "Diese Version ist zu alt, damit Fotos und Alben weiter richtig ankommen. Das Update dauert nur einen Moment.",
   "updateRequiredButton": "Jetzt aktualisieren",
   "updateRequiredNote": "Deine Fotos und Alben bleiben, wie sie sind.",
-  "frameUpdateNeeded": "Update nötig · Smile im Play Store aktualisieren"
+  "frameUpdateNeeded": "Update nötig · Smile im Play Store aktualisieren",
+  "albumPhotoCount": "{count, plural, =1{1 Foto} other{{count} Fotos}}",
+  "@albumPhotoCount": { "placeholders": { "count": { "type": "int" } } },
+  "albumVideoCount": "{count, plural, =1{1 Video} other{{count} Videos}}",
+  "@albumVideoCount": { "placeholders": { "count": { "type": "int" } } },
+  "albumEmptyCount": "Noch keine Fotos",
+  "albumFrameOtherSpace": "Gehört zum Space {space}. Auf einen Frame bringen kann es nur dessen Admin – zum Beispiel, indem er es mit deinem Space teilt.",
+  "@albumFrameOtherSpace": { "placeholders": { "space": { "type": "String" } } },
+  "albumHeaderLine": "{space} · {people}",
+  "@albumHeaderLine": { "placeholders": { "space": { "type": "String" }, "people": { "type": "String" } } }
 }
