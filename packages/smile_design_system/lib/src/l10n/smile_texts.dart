@@ -2201,7 +2201,7 @@ abstract class SmileTexts {
   /// No description provided for @postVideos.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =1{Video} other{{count} Videos}}'**
+  /// **'{count, plural, =1{1 Video} other{{count} Videos}}'**
   String postVideos(int count);
 
   /// No description provided for @lastPostBy.

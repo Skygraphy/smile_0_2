@@ -748,7 +748,7 @@
       }
     }
   },
-  "postVideos": "{count, plural, =1{Video} other{{count} Videos}}",
+  "postVideos": "{count, plural, =1{1 Video} other{{count} Videos}}",
   "@postVideos": {
     "placeholders": {
       "count": {

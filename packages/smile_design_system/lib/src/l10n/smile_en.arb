@@ -350,7 +350,7 @@
   "frameNoPhotos": "No photos yet",
   "chooseAlbum": "Choose album",
   "postPhotos": "{count, plural, =1{photo} other{{count} photos}}",
-  "postVideos": "{count, plural, =1{video} other{{count} videos}}",
+  "postVideos": "{count, plural, =1{1 video} other{{count} videos}}",
   "lastPostBy": "{name}: {what}",
   "someone": "Someone",
   "noPostsYet": "No photos yet",

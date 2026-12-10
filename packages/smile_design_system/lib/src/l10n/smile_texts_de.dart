@@ -1321,7 +1321,7 @@ class SmileTextsDe extends SmileTexts {
       count,
       locale: localeName,
       other: '$count Videos',
-      one: 'Video',
+      one: '1 Video',
     );
     return '$_temp0';
   }
