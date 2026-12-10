@@ -5,6 +5,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'services/update_gate.dart';
 import 'services/album_sounds.dart';
 import 'services/test_media.dart';
 import 'services/tips.dart';
@@ -344,7 +345,8 @@ class SmileApp extends StatelessWidget {
       // The whole app inside one boundary: "Screenshot melden" pictures it.
       builder: (context, child) => RepaintBoundary(
         key: ScreenReport.boundaryKey,
-        child: OfflineHintOverlay(child: child ?? const SizedBox.shrink()),
+        // Too old for the server (migrations/0119): "Es gibt ein neues Smile".
+        child: UpdateGateOverlay(child: OfflineHintOverlay(child: child ?? const SizedBox.shrink())),
       ),
       navigatorObservers: [ScreenReport.observer],
       home: AuthGate(),

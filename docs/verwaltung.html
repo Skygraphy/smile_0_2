@@ -80,6 +80,14 @@ tr.sub td { background: var(--bg); white-space: normal; padding: 10px 14px; }
 .hist { display: grid; gap: 6px; font-size: 13.5px; }
 .hist div { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .num { text-align: right; }
+/* App versions (2026-12-10): which Smile phones and Frames run */
+.vhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.vhead h3 { margin: 0; font-size: 16px; }
+.vhead span { color: var(--muted); font-size: 14px; }
+.vhead b { color: var(--fg); margin-left: 6px; }
+.ver { font-variant-numeric: tabular-nums; border: 1px solid var(--line); border-radius: 7px; padding: 1px 7px; font-size: 12.5px; white-space: nowrap; }
+.ver.cur { border-color: rgba(91,196,138,.45); color: #5BC48A; }
+.ver.old { border-color: rgba(255,111,94,.5); color: var(--coral); }
 
 /* Meldungen: one list, each report folds open below its row */
 .mbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; max-width: 860px; }
@@ -231,9 +239,10 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
   <!-- Benutzer: every Smile account (Super-Admin only, read-only) -->
   <div id="tab-u" class="hidden">
     <div class="stats" id="u-stats"></div>
+    <section class="card" id="u-ver"></section>
     <div class="obar"><input id="u-q" type="search" placeholder="Name, E-Mail oder @Smile-Name suchen"></div>
     <section class="card"><div class="tbl"><table>
-      <thead><tr><th>Person</th><th>Dabei seit</th><th>Zuletzt angemeldet</th><th class="num">Spaces</th><th class="num">Alben</th><th class="num">Gesendet</th><th class="num">Frames</th><th></th></tr></thead>
+      <thead><tr><th>Person</th><th>Dabei seit</th><th>Zuletzt angemeldet</th><th class="num">Spaces</th><th class="num">Alben</th><th class="num">Gesendet</th><th class="num">Frames</th><th>App</th><th></th></tr></thead>
       <tbody id="u-rows"></tbody>
     </table></div><div class="msg" id="u-msg"></div></section>
   </div>
@@ -741,12 +750,52 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
   // --- Benutzer (Super-Admin) -------------------------------------------------
   let users = [];
   async function loadUsers() {
-    ({ users } = await callFn('admin-overview', { action: 'users' }));
+    ({ users, versions } = await callFn('admin-overview', { action: 'users' }));
+    renderVersions();
     const week = Date.now() - 7 * 864e5, month = Date.now() - 30 * 864e5;
     statBoxes($('u-stats'), [[users.length, 'Konten'], [users.filter((u) => Date.parse(u.created_at) > month).length, 'neu in 30 Tagen'],
       [users.filter((u) => u.last_sign_in_at && Date.parse(u.last_sign_in_at) > week).length, 'aktiv in 7 Tagen'],
       [users.filter((u) => u.spaces > 0).length, 'verwalten einen Space'], [users.filter((u) => u.frames > 0).length, 'mit Frame']]);
     renderUsers();
+  }
+  // Which Smile runs where (2026-12-10). Phones report from 0.0.22 on; older
+  // ones count as "meldet noch nichts". Green = newest seen, coral = below the minimum.
+  let versions = null;
+  const vparts = (v) => String(v).split('+')[0].split('.').map((x) => parseInt(x, 10) || 0);
+  const vcmp = (a, b) => { const x = vparts(a), y = vparts(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+  let newest = null;
+  function verChip(v) {
+    const c = document.createElement('span'); c.className = 'ver';
+    if (v === newest) c.classList.add('cur');
+    else if (versions && versions.min && vcmp(v, versions.min) < 0) c.classList.add('old');
+    c.textContent = v; return c;
+  }
+  function renderVersions() {
+    const box = $('u-ver'); box.innerHTML = '';
+    if (!versions) { box.hidden = true; return; }
+    const known = [...new Set([...Object.keys(versions.phones), ...Object.keys(versions.frames)].filter(Boolean))].sort((a, b) => vcmp(b, a));
+    newest = known[0] || null;
+    const head = document.createElement('div'); head.className = 'vhead';
+    head.innerHTML = '<h3>App-Versionen</h3><span>Älteste erlaubte Version<b></b></span>';
+    head.querySelector('b').textContent = versions.min || 'keine';
+    const wrap = document.createElement('div'); wrap.className = 'tbl';
+    const t = document.createElement('table');
+    t.innerHTML = '<thead><tr><th>Version</th><th class="num">Handys</th><th class="num">Frames</th><th></th></tr></thead>';
+    const b = document.createElement('tbody');
+    const row = (label, v) => {
+      const tr = document.createElement('tr');
+      const c = document.createElement('td');
+      if (v) c.append(verChip(v)); else { c.className = 'm'; c.textContent = label; }
+      const note = document.createElement('td'); note.className = 'm small';
+      if (v && v === newest) note.textContent = 'neueste';
+      else if (v && versions.min && vcmp(v, versions.min) < 0) note.textContent = 'zu alt';
+      else if (!v) note.textContent = 'Handys bis 0.0.21 melden keine Nummer';
+      tr.append(c, td(String(versions.phones[v || ''] || 0), 'num'), td(String(versions.frames[v || ''] || 0), 'num'), note);
+      b.append(tr);
+    };
+    for (const v of known) row(v, v);
+    if (versions.phones[''] || versions.frames['']) row('meldet noch nichts', '');
+    t.append(b); wrap.append(t); box.append(head, wrap); box.hidden = false;
   }
   function renderUsers() {
     const q = $('u-q').value.trim().toLowerCase().replace(/^@/, '');
@@ -757,6 +806,11 @@ a.button { display: inline-block; text-decoration: none; font-weight: 700; borde
       tr.append(person(u.name, u.email, u.handle ? '@' + u.handle : null));
       tr.append(td(date(u.created_at), 'm'), td(u.last_sign_in_at ? date(u.last_sign_in_at) : 'nie', 'm'));
       for (const k of ['spaces', 'albums', 'sent', 'frames']) tr.append(td(String(u[k]), 'num'));
+      const app = document.createElement('td'); app.style.whiteSpace = 'nowrap';
+      const apps = (u.apps || []).filter(Boolean).sort((a, b) => vcmp(b, a));
+      if (apps.length) apps.forEach((v, i) => { if (i) app.append(' '); app.append(verChip(v)); });
+      else { app.className = 'm'; app.textContent = '–'; }
+      tr.append(app);
       const r = document.createElement('td');
       if (u.admin_role) { const rs = document.createElement('span'); rs.className = 'role' + (u.admin_role === 'super_admin' ? '' : ' n'); rs.textContent = u.admin_role === 'super_admin' ? 'Super-Admin' : 'Admin'; r.append(rs); }
       tr.append(r); body.append(tr);

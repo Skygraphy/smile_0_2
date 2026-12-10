@@ -1216,5 +1216,10 @@
   "reportSend": "Report",
   "reportThanks": "Thank you! We'll look into it.",
   "frameAlbumOtherSpace": "Belongs to the Space {space} – only its admin can put it on a Frame.",
-  "frameAlbumOwnOtherSpace": "Belongs to your Space {space}. Share it there with “Share with another Space”, then you can add it here."
+  "frameAlbumOwnOtherSpace": "Belongs to your Space {space}. Share it there with “Share with another Space”, then you can add it here.",
+  "updateRequiredTitle": "There's a new Smile",
+  "updateRequiredBody": "This version is too old for photos and albums to keep arriving properly. The update only takes a moment.",
+  "updateRequiredButton": "Update now",
+  "updateRequiredNote": "Your photos and albums stay just as they are.",
+  "frameUpdateNeeded": "Update needed · update Smile in the Play Store"
 }

@@ -35,6 +35,9 @@ Deno.test("admin_overview: users and plans for the Super-Admin only", async () =
     assertEquals([ou.name, ou.email, ou.spaces, ou.admin_role], ["Olga Owner", owner.email, 1, null]);
     // deno-lint-ignore no-explicit-any
     assertEquals((users.body.users as any[]).find((u) => u.id === boss.id).admin_role, "super_admin");
+    // App versions (migrations/0118/0119, 2026-12-10): a summary and, per person, their phones' versions.
+    assert(users.body.versions && typeof users.body.versions.phones === "object" && typeof users.body.versions.frames === "object", JSON.stringify(users.body.versions));
+    assert(Array.isArray(ou.apps), "apps per person");
 
     const plans = await invoke("admin-overview", b.accessToken, { action: "plans" });
     assertEquals(plans.status, 200, JSON.stringify(plans.body));

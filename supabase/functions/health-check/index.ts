@@ -17,6 +17,7 @@ import { checkPushAccess } from "../_shared/fcm.ts";
 import { pushNotificationToUsers } from "../_shared/push-users.ts";
 import type { Notice, PushTexts } from "../_shared/push-texts.ts";
 import { spaceManagerIds } from "../_shared/space-access.ts";
+import { isOlderThan } from "../_shared/app-version.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -138,12 +139,29 @@ Deno.serve(async (req) => {
   // 5. Frames offline for over 24 hours -> the Space's managers too
   const { data: frames } = await supabaseAdmin
     .from("frames")
-    .select("id, name, space_id, last_seen_at, created_at, spaces(name, deleted_at)")
+    .select("id, name, space_id, last_seen_at, created_at, current_app_version, spaces(name, deleted_at)")
     .eq("lifecycle_state", "active");
+  // 5a. A Frame older than the minimum Smile version (migrations/0119,
+  // 2026-12-10): it keeps showing what it has, its managers hear so.
+  const { data: config } = await supabaseAdmin.from("app_config").select("min_app_version").maybeSingle();
+  const minVersion = (config?.min_app_version as string | null) ?? null;
   for (const f of frames ?? []) {
     // deno-lint-ignore no-explicit-any
     const space = f.spaces as any;
     if (!space || space.deleted_at) continue;
+    if (isOlderThan(f.current_app_version as string | null, minVersion)) {
+      const managers = await spaceManagerIds(supabaseAdmin, f.space_id as string);
+      problems.set(`frame_outdated:${f.id}`, {
+        title: `Frame ${f.name} braucht ein Update`,
+        body: `Bitte auf dem Tablet von ${space.name} Smile im Play Store aktualisieren (läuft: ${f.current_app_version}, nötig: ${minVersion}).`,
+        recipients: [...new Set([...managers, ...ops])],
+        data: { type: "frame_changed", space_id: f.space_id as string, space_name: space.name as string, frame_name: f.name as string },
+        solvedTitle: "Frame aktualisiert",
+        solvedBody: `Der Frame ${f.name} in ${space.name} läuft wieder mit einem aktuellen Smile.`,
+        notice: { key: "frameNeedsUpdate", params: { frame: f.name, space: space.name } },
+        solvedNotice: { key: "frameUpdated", params: { frame: f.name, space: space.name } },
+      });
+    }
     const lastSeen = new Date((f.last_seen_at ?? f.created_at) as string).getTime();
     if (now - lastSeen < FRAME_OFFLINE_AFTER) continue;
     const hours = Math.floor((now - lastSeen) / HOUR);

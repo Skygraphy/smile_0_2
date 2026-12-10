@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../main.dart';
 
@@ -34,9 +35,24 @@ class PushService {
     if (userId == null) return;
     final token = await getToken();
     if (token == null) return;
+    // Which Smile this phone runs (migrations/0118, 2026-12-10): shows when
+    // an old version is really gone before the server drops anything it needs.
+    String? version;
+    int? build;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      version = info.version;
+      build = int.tryParse(info.buildNumber);
+    } catch (_) {}
     try {
       await supabase.from('user_push_tokens').upsert(
-        {'user_id': userId, 'fcm_token': token, 'updated_at': DateTime.now().toUtc().toIso8601String()},
+        {
+          'user_id': userId,
+          'fcm_token': token,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+          'app_version': ?version,
+          'app_build': ?build,
+        },
         onConflict: 'user_id,fcm_token',
       );
     } catch (_) {

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -14,6 +15,32 @@ import 'frame_credentials_store.dart';
 /// mechanism (remote_commands, policy enforcement, compliance-state
 /// history) this used to also carry; what's left is purely informational,
 /// shown to the Space owner in the Smile app's Frame settings.
+/// "Update nötig" on the Frame: set from each heartbeat's answer.
+class FrameUpdateHint {
+  FrameUpdateHint._();
+
+  static final ValueNotifier<bool> needed = ValueNotifier(false);
+
+  static void set(String? version, String? minimum) {
+    if (version == null) return;
+    if (minimum == null || minimum.isEmpty) {
+      needed.value = false;
+      return;
+    }
+    List<int> parts(String v) => v.split('+').first.split('.').map((x) => int.tryParse(x) ?? 0).toList();
+    final a = parts(version), b = parts(minimum);
+    var older = false;
+    for (var i = 0; i < (a.length > b.length ? a.length : b.length); i++) {
+      final d = (i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0);
+      if (d != 0) {
+        older = d < 0;
+        break;
+      }
+    }
+    needed.value = older;
+  }
+}
+
 class HeartbeatService {
   HeartbeatService({http.Client? httpClient, FrameCredentialsStore? credentialsStore})
       : _httpClient = httpClient ?? http.Client(),
@@ -71,7 +98,7 @@ class HeartbeatService {
     final deviceModel = await _resolveDeviceModel();
 
     try {
-      await _httpClient.post(
+      final response = await _httpClient.post(
         Uri.parse(BackendConfig.functionUrl('submit-heartbeat')),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
@@ -83,6 +110,12 @@ class HeartbeatService {
           'device_model': ?deviceModel,
         }),
       ).timeout(BackendConfig.requestTimeout);
+      // The oldest Smile that may still run (migrations/0119, 2026-12-10):
+      // below it the slideshow shows a small "Update nötig".
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        if (body is Map) FrameUpdateHint.set(appVersion, body['min_app_version'] as String?);
+      }
     } catch (_) {
       // Offline -- try again next round; the periodic sync loop already
       // covers real connectivity, this is a best-effort side channel.

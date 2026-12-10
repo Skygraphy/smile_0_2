@@ -1908,5 +1908,10 @@
   "frameAlbumOtherSpace": "Gehört zum Space {space} – nur dessen Admin kann es auf einen Frame bringen.",
   "@frameAlbumOtherSpace": { "placeholders": { "space": { "type": "String" } } },
   "frameAlbumOwnOtherSpace": "Gehört zu deinem Space {space}. Teile es dort über „Mit anderem Space teilen“, dann kannst du es hier hinzufügen.",
-  "@frameAlbumOwnOtherSpace": { "placeholders": { "space": { "type": "String" } } }
+  "@frameAlbumOwnOtherSpace": { "placeholders": { "space": { "type": "String" } } },
+  "updateRequiredTitle": "Es gibt ein neues Smile",
+  "updateRequiredBody": "Diese Version ist zu alt, damit Fotos und Alben weiter richtig ankommen. Das Update dauert nur einen Moment.",
+  "updateRequiredButton": "Jetzt aktualisieren",
+  "updateRequiredNote": "Deine Fotos und Alben bleiben, wie sie sind.",
+  "frameUpdateNeeded": "Update nötig · Smile im Play Store aktualisieren"
 }

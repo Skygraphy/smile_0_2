@@ -74,5 +74,9 @@ Deno.serve(async (req) => {
     })
     .eq("id", claims.frame_id);
 
-  return jsonResponse({ status: "ok" });
+  // The oldest Smile that may still run (migrations/0119, 2026-12-10): a
+  // Frame below it shows a small "Update nötig" hint. Additive field, older
+  // Frames ignore it.
+  const { data: config } = await supabase.from("app_config").select("min_app_version").maybeSingle();
+  return jsonResponse({ status: "ok", min_app_version: config?.min_app_version ?? null });
 });

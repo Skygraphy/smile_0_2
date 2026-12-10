@@ -272,6 +272,15 @@ const de = {
     title: "Frame wieder online",
     body: `Der Frame ${p.frame} in ${p.space} ist wieder online.`,
   }),
+  // The Frame runs a Smile older than app_config.min_app_version (0119).
+  frameNeedsUpdate: (p: { frame: string; space: string }): Notice => ({
+    title: `Frame ${p.frame} braucht ein Update`,
+    body: `Bitte auf dem Tablet von ${p.space} Smile im Play Store aktualisieren. Bis dahin zeigt er nur die Fotos, die er schon hat.`,
+  }),
+  frameUpdated: (p: { frame: string; space: string }): Notice => ({
+    title: "Frame aktualisiert",
+    body: `Der Frame ${p.frame} in ${p.space} läuft wieder mit einem aktuellen Smile.`,
+  }),
   spaceStorageHigh: (p: { space: string; percent: number; limitGb: number }): Notice => ({
     title: `${p.space}: ${p.percent} % belegt`,
     body: p.percent >= 100

@@ -213,6 +213,8 @@ export const en: PushTexts = {
     body: `The Frame ${p.frame} in ${p.space} hasn't checked in for ${p.hours} hours (Wi-Fi, power or tablet off?).`,
   }),
   frameOnlineAgain: (p) => ({ title: "Frame back online", body: `The Frame ${p.frame} in ${p.space} is back online.` }),
+  frameNeedsUpdate: (p) => ({ title: `Frame ${p.frame} needs an update`, body: `Please update Smile in the Play Store on the tablet of ${p.space}. Until then it only shows the photos it already has.` }),
+  frameUpdated: (p) => ({ title: "Frame updated", body: `The Frame ${p.frame} in ${p.space} runs an up-to-date Smile again.` }),
   spaceStorageHigh: (p) => ({
     title: `${p.space}: ${p.percent} % used`,
     body: p.percent >= 100

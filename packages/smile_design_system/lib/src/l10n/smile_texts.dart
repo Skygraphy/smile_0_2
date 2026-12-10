@@ -7338,6 +7338,36 @@ abstract class SmileTexts {
   /// In de, this message translates to:
   /// **'Gehört zu deinem Space {space}. Teile es dort über „Mit anderem Space teilen“, dann kannst du es hier hinzufügen.'**
   String frameAlbumOwnOtherSpace(String space);
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Es gibt ein neues Smile'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Version ist zu alt, damit Fotos und Alben weiter richtig ankommen. Das Update dauert nur einen Moment.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt aktualisieren'**
+  String get updateRequiredButton;
+
+  /// No description provided for @updateRequiredNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Fotos und Alben bleiben, wie sie sind.'**
+  String get updateRequiredNote;
+
+  /// No description provided for @frameUpdateNeeded.
+  ///
+  /// In de, this message translates to:
+  /// **'Update nötig · Smile im Play Store aktualisieren'**
+  String get frameUpdateNeeded;
 }
 
 class _SmileTextsDelegate extends LocalizationsDelegate<SmileTexts> {

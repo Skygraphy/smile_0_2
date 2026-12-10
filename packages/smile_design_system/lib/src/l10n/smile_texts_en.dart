@@ -4457,4 +4457,22 @@ class SmileTextsEn extends SmileTexts {
   String frameAlbumOwnOtherSpace(String space) {
     return 'Belongs to your Space $space. Share it there with “Share with another Space”, then you can add it here.';
   }
+
+  @override
+  String get updateRequiredTitle => 'There\'s a new Smile';
+
+  @override
+  String get updateRequiredBody =>
+      'This version is too old for photos and albums to keep arriving properly. The update only takes a moment.';
+
+  @override
+  String get updateRequiredButton => 'Update now';
+
+  @override
+  String get updateRequiredNote =>
+      'Your photos and albums stay just as they are.';
+
+  @override
+  String get frameUpdateNeeded =>
+      'Update needed · update Smile in the Play Store';
 }

@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
 
   try {
     if (body.action === "users") {
-      const [users, profiles, spaces, coOwners, members, media, frames, admins] = await Promise.all([
+      const [users, profiles, spaces, coOwners, members, media, frames, admins, tokens, activeFrames, config] = await Promise.all([
         authUsers(admin),
         all(admin, "profiles", "user_id, display_name, handle, language"),
         all(admin, "spaces", "id, owner_id"),
@@ -82,7 +82,25 @@ Deno.serve(async (req) => {
         all(admin, "media_items", "sender_id"),
         all(admin, "frames", "space_id"),
         all(admin, "admin_users", "user_id, role"),
+        // Which Smile each phone and Frame runs (migrations/0118/0119, 2026-12-10).
+        all(admin, "user_push_tokens", "user_id, app_version, updated_at"),
+        all(admin, "frames", "current_app_version, lifecycle_state"),
+        admin.from("app_config").select("min_app_version").maybeSingle().then((r) => r.data),
       ]);
+      // Phones seen in the last 60 days count; an old token of a reinstalled app would not.
+      const recent = tokens.filter((t) => Date.now() - Date.parse(t.updated_at) < 60 * 86400 * 1000);
+      const appsOf = new Map<string, (string | null)[]>();
+      for (const t of recent) (appsOf.get(t.user_id) ?? appsOf.set(t.user_id, []).get(t.user_id)!).push(t.app_version ?? null);
+      const tally = (vs: (string | null)[]) => {
+        const m: Record<string, number> = {};
+        for (const v of vs) m[v ?? ""] = (m[v ?? ""] ?? 0) + 1;
+        return m;
+      };
+      const versions = {
+        min: (config?.min_app_version as string | null) ?? null,
+        phones: tally(recent.map((t) => t.app_version ?? null)),
+        frames: tally(activeFrames.filter((x) => x.lifecycle_state === "active").map((x) => x.current_app_version ?? null)),
+      };
       const prof = new Map(profiles.map((p) => [p.user_id, p]));
       const framesPerSpace = count(frames, "space_id");
       const managed = new Map<string, Set<string>>();
@@ -110,10 +128,11 @@ Deno.serve(async (req) => {
           sent: sent.get(u.id) ?? 0,
           frames: fr,
           admin_role: role.get(u.id) ?? null,
+          apps: appsOf.get(u.id) ?? [],
         };
       });
       list.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
-      return jsonResponse({ users: list });
+      return jsonResponse({ users: list, versions });
     }
 
     if (body.action === "plans") {

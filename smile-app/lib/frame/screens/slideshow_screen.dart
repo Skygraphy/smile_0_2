@@ -1588,6 +1588,41 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
       child: Stack(
         children: [
           Positioned.fill(child: _buildScreen(context)),
+          // Smile too old for the server (migrations/0119, 2026-12-10): the
+          // photos keep running, a small hint says why nothing new comes.
+          ValueListenableBuilder<bool>(
+            valueListenable: FrameUpdateHint.needed,
+            builder: (context, needed, _) => !needed || _quiet
+                ? const SizedBox.shrink()
+                : Positioned(
+                    left: 20,
+                    bottom: 20,
+                    child: IgnorePointer(
+                      child: Material(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(99),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                SmileTexts.of(context).frameUpdateNeeded,
+                                style: const TextStyle(color: Colors.white, fontSize: 14),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
           // At night the screen stays dark; otherwise always visible.
           if (watcher != null && !_quiet)
             Positioned(
