@@ -28,6 +28,7 @@ const storageWarnGb = Number(Deno.env.get("HEALTH_STORAGE_WARN_GB") ?? "5");
 const HOUR = 3600 * 1000;
 const REMIND_AFTER = 24 * HOUR;
 const FRAME_OFFLINE_AFTER = 24 * HOUR;
+const ADMIN_AWAY_DAYS = 60;
 
 /** A text from the push catalog, written per recipient language (2026-11-10). */
 interface CatalogNotice {
@@ -45,6 +46,8 @@ interface Problem {
   // For people who aren't Ernst (a Space's managers): their language.
   notice?: CatalogNotice;
   solvedNotice?: CatalogNotice;
+  /** How long until "weiterhin" (default daily). */
+  remindAfter?: number;
 }
 
 function localized(n: CatalogNotice) {
@@ -178,6 +181,55 @@ Deno.serve(async (req) => {
     });
   }
 
+  // 5a2. A Space admin who hasn't opened Smile for ADMIN_AWAY_DAYS (e.g.
+  // the app was uninstalled; migrations/0122, 2026-12-11): the Co-Admins
+  // hear once -- or, without any, everyone in the Space's albums -- and
+  // again when the admin is back. Only Spaces with someone else in them.
+  {
+    const cutoff = new Date(now - ADMIN_AWAY_DAYS * 24 * HOUR).toISOString();
+    const { data: away } = await supabaseAdmin
+      .from("profiles")
+      .select("user_id, display_name, last_seen_at")
+      .lt("last_seen_at", cutoff);
+    const awayIds = (away ?? []).map((p) => p.user_id as string);
+    if (awayIds.length) {
+      const { data: spaces } = await supabaseAdmin
+        .from("spaces")
+        .select("id, name, owner_id")
+        .in("owner_id", awayIds)
+        .is("deleted_at", null);
+      for (const s of spaces ?? []) {
+        const admin = (away ?? []).find((p) => p.user_id === s.owner_id)!;
+        const { data: coOwners } = await supabaseAdmin.from("space_co_owners").select("user_id").eq("space_id", s.id);
+        let recipients = (coOwners ?? []).map((c) => c.user_id as string);
+        const coAdmin = recipients.length > 0;
+        if (!coAdmin) {
+          const { data: channels } = await supabaseAdmin.from("channels").select("id").eq("space_id", s.id).is("deleted_at", null);
+          const ids = (channels ?? []).map((c) => c.id as string);
+          const { data: members } = ids.length
+            ? await supabaseAdmin.from("channel_members").select("user_id").in("channel_id", ids)
+            : { data: [] };
+          recipients = (members ?? []).map((m) => m.user_id as string);
+        }
+        recipients = [...new Set(recipients)].filter((u) => u !== s.owner_id);
+        if (!recipients.length) continue;
+        const name = (admin.display_name as string | null) ?? "Der Admin";
+        const days = Math.floor((now - new Date(admin.last_seen_at as string).getTime()) / (24 * HOUR));
+        problems.set(`admin_away:${s.id}`, {
+          title: `${name} ist nicht mehr erreichbar`,
+          body: `${name}, Admin von ${s.name}, war seit ${days} Tagen nicht mehr in Smile.`,
+          recipients,
+          data: { type: "space_renamed", space_id: s.id as string, space_name: s.name as string },
+          solvedTitle: `${name} ist wieder da`,
+          solvedBody: `${name} verwaltet ${s.name} wieder.`,
+          notice: { key: "adminAway", params: { name, space: s.name, days: ADMIN_AWAY_DAYS, coAdmin } },
+          solvedNotice: { key: "adminBack", params: { name, space: s.name } },
+          remindAfter: 30 * 24 * HOUR,
+        });
+      }
+    }
+  }
+
   // 5b. A Space's storage at 80 % of its plan or more (2026-11-11,
   // migrations/0102): its managers hear so. At 100 % create-upload refuses.
   {
@@ -278,7 +330,7 @@ Deno.serve(async (req) => {
       });
       await pushNotificationToUsers(supabaseAdmin, p.recipients, p.notice ? localized(p.notice) : { title: p.title, body: p.body }, p.data);
       announced++;
-    } else if (now - new Date(existing.last_notified_at as string).getTime() >= REMIND_AFTER) {
+    } else if (now - new Date(existing.last_notified_at as string).getTime() >= (p.remindAfter ?? REMIND_AFTER)) {
       await supabaseAdmin.from("health_alerts").update({ body: p.body, last_notified_at: nowIso }).eq("key", key);
       const notice = p.notice;
       await pushNotificationToUsers(

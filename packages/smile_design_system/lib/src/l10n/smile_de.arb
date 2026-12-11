@@ -980,6 +980,7 @@
   "withdrawLink": "Zurückziehen",
   "linkWithdrawn": "Link zurückgezogen",
   "codeRevoked": "Diese Einladung gilt nicht mehr. Bitte um eine neue.",
+  "noCoAdminHint": "Noch kein Co-Admin. Bist du einmal nicht erreichbar, kann niemand einladen, Anfragen bestätigen oder die Frames verwalten.",
   "sendLink": "Link schicken",
   "sendLinkHint": "WhatsApp, SMS, E-Mail … auch für alle ohne Smile",
   "showQrCodeHint": "Die Person steht neben dir",

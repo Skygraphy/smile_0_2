@@ -465,6 +465,7 @@
   "withdrawLink": "Withdraw",
   "linkWithdrawn": "Link withdrawn",
   "codeRevoked": "This invitation is no longer valid. Ask for a new one.",
+  "noCoAdminHint": "No co-admin yet. If you can't be reached some day, nobody can invite, confirm requests or manage the Frames.",
   "sendLink": "Send a link",
   "sendLinkHint": "WhatsApp, SMS, email … also for people without Smile",
   "showQrCodeHint": "The person is right next to you",

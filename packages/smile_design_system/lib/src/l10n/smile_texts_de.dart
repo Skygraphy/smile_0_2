@@ -1757,6 +1757,10 @@ class SmileTextsDe extends SmileTexts {
       'Diese Einladung gilt nicht mehr. Bitte um eine neue.';
 
   @override
+  String get noCoAdminHint =>
+      'Noch kein Co-Admin. Bist du einmal nicht erreichbar, kann niemand einladen, Anfragen bestätigen oder die Frames verwalten.';
+
+  @override
   String get sendLink => 'Link schicken';
 
   @override

@@ -281,6 +281,17 @@ const de = {
     title: "Frame aktualisiert",
     body: `Der Frame ${p.frame} in ${p.space} läuft wieder mit einem aktuellen Smile.`,
   }),
+  // A Space admin who hasn't opened Smile for a long time (0122, 2026-12-11).
+  adminAway: (p: { name: string; space: string; days: number; coAdmin: boolean }): Notice => ({
+    title: `${p.name} ist nicht mehr erreichbar`,
+    body: p.coAdmin
+      ? `${p.name}, Admin von ${p.space}, war seit ${p.days} Tagen nicht mehr in Smile. Du verwaltest den Space weiter – frag am besten nach, ob alles in Ordnung ist.`
+      : `${p.name}, Admin von ${p.space}, war seit ${p.days} Tagen nicht mehr in Smile. Fotos und Frames laufen weiter, aber niemand kann einladen oder Anfragen bestätigen. Bitte ${p.name}, Smile wieder zu öffnen.`,
+  }),
+  adminBack: (p: { name: string; space: string }): Notice => ({
+    title: `${p.name} ist wieder da`,
+    body: `${p.name} verwaltet ${p.space} wieder.`,
+  }),
   spaceStorageHigh: (p: { space: string; percent: number; limitGb: number }): Notice => ({
     title: `${p.space}: ${p.percent} % belegt`,
     body: p.percent >= 100

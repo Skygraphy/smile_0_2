@@ -215,6 +215,13 @@ export const en: PushTexts = {
   frameOnlineAgain: (p) => ({ title: "Frame back online", body: `The Frame ${p.frame} in ${p.space} is back online.` }),
   frameNeedsUpdate: (p) => ({ title: `Frame ${p.frame} needs an update`, body: `Please update Smile in the Play Store on the tablet of ${p.space}. Until then it only shows the photos it already has.` }),
   frameUpdated: (p) => ({ title: "Frame updated", body: `The Frame ${p.frame} in ${p.space} runs an up-to-date Smile again.` }),
+  adminAway: (p) => ({
+    title: `${p.name} can't be reached`,
+    body: p.coAdmin
+      ? `${p.name}, admin of ${p.space}, hasn't opened Smile for ${p.days} days. You keep managing the Space – best ask if everything's all right.`
+      : `${p.name}, admin of ${p.space}, hasn't opened Smile for ${p.days} days. Photos and Frames keep working, but nobody can invite or confirm requests. Ask ${p.name} to open Smile again.`,
+  }),
+  adminBack: (p) => ({ title: `${p.name} is back`, body: `${p.name} manages ${p.space} again.` }),
   spaceStorageHigh: (p) => ({
     title: `${p.space}: ${p.percent} % used`,
     body: p.percent >= 100

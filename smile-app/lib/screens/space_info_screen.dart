@@ -763,6 +763,9 @@ class _SpaceInfoScreenState extends State<SpaceInfoScreen> with SyncReload {
                 title: admins.founderUserId == currentUserId ? t.you : admins.founderLabel,
                 trailing: const SmileRoleBadge(role: SmileRole.admin),
               ),
+              // Without a Co-Admin everything hangs on the admin (2026-12-11).
+              if (isAdmin && admins.coOwners.isEmpty && admins.pendingInvites.isEmpty)
+                SmileSectionHint(icon: SmileIcons.coAdmin, text: t.noCoAdminHint),
               for (final coAdmin in admins.coOwners)
                 Builder(builder: (context) {
                   final isSelf = coAdmin.userId == currentUserId;

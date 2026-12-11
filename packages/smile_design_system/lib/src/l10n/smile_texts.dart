@@ -2888,6 +2888,12 @@ abstract class SmileTexts {
   /// **'Diese Einladung gilt nicht mehr. Bitte um eine neue.'**
   String get codeRevoked;
 
+  /// No description provided for @noCoAdminHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Co-Admin. Bist du einmal nicht erreichbar, kann niemand einladen, Anfragen bestätigen oder die Frames verwalten.'**
+  String get noCoAdminHint;
+
   /// No description provided for @sendLink.
   ///
   /// In de, this message translates to:

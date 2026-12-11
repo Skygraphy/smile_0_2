@@ -1748,6 +1748,10 @@ class SmileTextsEn extends SmileTexts {
       'This invitation is no longer valid. Ask for a new one.';
 
   @override
+  String get noCoAdminHint =>
+      'No co-admin yet. If you can\'t be reached some day, nobody can invite, confirm requests or manage the Frames.';
+
+  @override
   String get sendLink => 'Send a link';
 
   @override
