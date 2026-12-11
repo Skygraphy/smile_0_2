@@ -17,6 +17,7 @@ import '../services/media_export.dart';
 import '../services/video_limit.dart';
 import '../services/media_service.dart';
 import '../services/membership_service.dart';
+import '../services/offline_http_client.dart';
 import '../services/sync_bus.dart';
 import 'package:smile_design_system/smile_design_system.dart';
 import '../services/channel_service.dart';
@@ -530,11 +531,13 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
 
   Widget _headerLine(SmileTexts t) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final space = _covers[widget.channelId]?.spaces.firstOrNull;
+    final cover = _covers[widget.channelId]?.spaces.firstOrNull;
+    final spaceName = cover != null ? spaceNameOf(cover.id, cover.name) : _spaceName;
     final count = _memberCount;
     final style = TextStyle(fontSize: 12, color: muted);
-    if (space == null || count == null) {
-      return Text(t.albumTapForInfo, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    if (spaceName == null || count == null) {
+      // Not known yet: an empty line of the same height, nothing that flashes.
+      return Text(' ', maxLines: 1, style: style);
     }
     return Row(
       children: [
@@ -546,7 +549,7 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
         const SizedBox(width: 4),
         Expanded(
           child: Text(
-            t.albumHeaderLine(spaceNameOf(space.id, space.name), t.personCount(count)),
+            t.albumHeaderLine(spaceName, t.personCount(count)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style,
@@ -570,22 +573,45 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
 
   /// May invite people into this album (its Admin / creator).
   bool _canInvite = false;
+  String? _spaceName;
+  /// The last header line per album, so reopening one shows it at once
+  /// (2026-12-11: "Tippen für Infos…" flashed up before "Bergoma · 4 Personen").
+  static final Map<String, ({int count, bool own, bool invite, String? space})> _headerCache = {};
+
+  void _applyHeader(({int count, bool own, bool invite, String? space}) h) {
+    if (!mounted) return;
+    setState(() {
+      _memberCount = h.count;
+      _ownSpace = h.own;
+      _canInvite = h.invite;
+      _spaceName = h.space;
+    });
+  }
+
   Future<void> _loadHeader() async {
-    try {
+    final cached = _headerCache[widget.channelId];
+    if (cached != null) _applyHeader(cached);
+    Future<void> load() async {
       // The same list as the album's info page (all members, even in another
       // Space, where the caller's own table access sees only part of them).
       final roster = await widget.membershipService.listChannelMembers(widget.channelId);
-      if (mounted) {
-        setState(() {
-          _memberCount = roster.members.length;
-          _ownSpace = roster.callerManagesSpace;
-          _canInvite = roster.callerIsSco;
-        });
-      }
+      final h = (count: roster.members.length, own: roster.callerManagesSpace, invite: roster.callerIsSco, space: roster.homeSpaceName);
+      _headerCache[widget.channelId] = h;
+      _applyHeader(h);
+    }
+    // What the phone kept from last time first, then the server.
+    if (cached == null) {
+      try {
+        await OfflineCachingClient.fromPhone(load);
+      } catch (_) {}
+    }
+    try {
+      await load();
     } catch (_) {
-      // Then the old hint stays.
+      // Then the line keeps what it has.
     }
   }
+
 
 
   /// Pull-to-refresh's own handler: also re-checks membership status, not
