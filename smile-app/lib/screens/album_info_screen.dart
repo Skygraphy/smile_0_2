@@ -505,8 +505,8 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
     widget.onRenamed?.call(name);
   }
 
-  /// Like WhatsApp (decided 2026-10-11): people one knows by name, a QR
-  /// code, a code to send, or email.
+  /// Three ways ("Einladen vereinfachen", 2026-12-11): search (known people
+  /// and contacts with Smile), a personal link to send, or a QR code.
   Future<void> _inviteMember() async {
     unawaited(Tips.markUsed(TipId.inviteWays));
     final t = SmileTexts.of(context);
@@ -523,21 +523,10 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
         person,
         () => widget.membershipService.inviteMember(channelId: widget.channelId, userId: person.userId),
       ),
-      onContacts: () => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => ContactsInviteScreen(
-          title: t.inviteToNamed(_shownName),
-          whyNot: (p) => inAlbum.contains(p.userId) ? t.alreadyInAlbum : null,
-          onPerson: (person) => _invitePerson(
-            person,
-            () => widget.membershipService.inviteMember(channelId: widget.channelId, userId: person.userId),
-          ),
-          message: () async => t.contactSmsMember(
-              _shownName, (await InviteService().createCode(InviteKind.albumMember, widget.channelId)).messageLink),
-        ),
-      )),
+      simple: true,
       onShowQr: () => _showCode(InviteKind.albumMember, t.inviteToNamed(_shownName), t.qrScanHint),
-      onShareCode: () => _shareCode(InviteKind.albumMember, (name, code) => t.inviteMessageMember(name, code)),
-      onEmail: _inviteMemberByEmail,
+      onShareCode: () =>
+          _shareCode(InviteKind.albumMember, (name, code) => t.inviteMessageMember(name, code), personal: true),
     );
   }
 
@@ -580,11 +569,12 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
       );
 
   /// "Einladungslink teilen": the code as a message (WhatsApp, SMS, ...);
-  /// whoever types it in still needs an admin's yes.
-  Future<void> _shareCode(InviteKind kind, String Function(String name, String code) message) async {
+  /// whoever types it in still needs an admin's yes -- unless [personal]
+  /// ("Link schicken", 2026-12-11): a link for one person, in at once.
+  Future<void> _shareCode(InviteKind kind, String Function(String name, String code) message, {bool personal = false}) async {
     final t = SmileTexts.of(context);
     try {
-      final code = await InviteService().createCode(kind, widget.channelId);
+      final code = await InviteService().createCode(kind, widget.channelId, personal: personal);
       // A link first (2026-10-17) -- it works with and without Smile -- and
       // the code as a fallback.
       await SharePlus.instance.share(
@@ -610,25 +600,6 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
       if (!mounted) return;
       setState(() => _errorMessage = e is ChannelRequestException ? e.message : t.actionFailed(errorReasonIn(t, e)));
     }
-  }
-
-  Future<void> _inviteMemberByEmail() async {
-    final t = SmileTexts.of(context);
-    final email = await showDialog<String>(
-      context: context,
-      builder: (context) => EmailDialog(
-        title: t.inviteToAlbum,
-        explanation: t.inviteToAlbumHint,
-        confirmLabel: t.actionInvite,
-      ),
-    );
-    if (email == null || email.trim().isEmpty) return;
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    await _run(() async {
-      final status = await widget.membershipService.inviteMember(channelId: widget.channelId, email: email.trim());
-      if (status == 'proposed') messenger.showSnackBar(SnackBar(content: Text(t.proposedTo(email.trim()))));
-    });
   }
 
   Future<void> _inviteShareByEmail() async {

@@ -1670,6 +1670,33 @@ class SmileTextsEn extends SmileTexts {
   String get codeExpired => 'The code has expired. Ask for a new one.';
 
   @override
+  String get codeUsed =>
+      'This invitation has already been used. Each invitation is for one person only – ask for your own.';
+
+  @override
+  String get sendLink => 'Send a link';
+
+  @override
+  String get sendLinkHint =>
+      'WhatsApp, SMS, email … also for people without Smile';
+
+  @override
+  String get showQrCodeHint => 'The person is right next to you';
+
+  @override
+  String get searchNameHandleOrContact => 'Name, @Smile name or contact';
+
+  @override
+  String get fromYourContacts => 'from your contacts';
+
+  @override
+  String get findContactsWithSmile => 'Find contacts with Smile';
+
+  @override
+  String get findContactsWithSmileHint =>
+      'Contacts who already have Smile then show up above';
+
+  @override
   String get codeQrOnly =>
       'You can only become co-admin by scanning the QR code in person.';
 
@@ -3090,22 +3117,23 @@ class SmileTextsEn extends SmileTexts {
 
   @override
   String get tipInvite03 =>
-      'You can send an invite link via WhatsApp or text message.';
+      'With “Send a link” you invite by WhatsApp, SMS or email – also people without Smile.';
 
   @override
   String get tipInvite04 =>
-      'A typed code goes to the admin as a request – they decide.';
+      'A link you send is for one person only: whoever opens it first is in the album right away.';
 
   @override
   String get tipInvite05 =>
-      'With “From contacts” you find people from your phone book who already have Smile.';
+      'Contacts who already have Smile show up right in the search when you invite.';
 
   @override
   String get tipInvite06 =>
-      'Contacts who don\'t have Smile yet get an invitation by text message or WhatsApp.';
+      'Someone without Smile installs it through your link and is in the album right after.';
 
   @override
-  String get tipInvite07 => 'An invite code is valid for 24 hours.';
+  String get tipInvite07 =>
+      'A QR code is valid for 24 hours, a link you send for 7 days.';
 
   @override
   String get tipInvite08 => 'A new code makes the old one invalid right away.';

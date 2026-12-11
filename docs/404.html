@@ -58,7 +58,7 @@
   <!-- Expired / unknown -->
   <section id="expired" class="card hidden">
     <h1 data-i18n="expiredTitle">Diese Einladung gilt nicht mehr</h1>
-    <p data-i18n="expiredText">Einladungen gelten 24 Stunden. Bitte die Person, dir eine neue zu schicken.</p>
+    <p data-i18n="expiredText">Bitte die Person, dir eine neue zu schicken.</p>
     <a class="btn alt" data-store="android" href="#" data-i18n="android">Smile für Android</a>
   </section>
 
@@ -91,7 +91,8 @@
       inviteTitle: 'Du wurdest zu Smile eingeladen', inviteText: 'Öffne die Einladung in Smile – oder hol dir Smile zuerst.',
       openInSmile: 'In Smile öffnen',
       afterInstall: 'Nach der Installation bist du automatisch dabei. Falls nicht: In Smile auf ⋮ → Einladung scannen → Code eintippen und diesen Code eingeben:',
-      expiredTitle: 'Diese Einladung gilt nicht mehr', expiredText: 'Einladungen gelten 24 Stunden. Bitte die Person, dir eine neue zu schicken.',
+      expiredTitle: 'Diese Einladung gilt nicht mehr', expiredText: 'Bitte die Person, dir eine neue zu schicken.',
+      usedTitle: 'Diese Einladung wurde schon verwendet', usedText: 'Jede Einladung gilt nur für eine Person. Bitte die Person, dir eine eigene zu schicken.',
       personText: 'Öffne diesen Link in Smile, um die Person in ein Album einzuladen.',
       someone: 'Jemand',
       coAdmin: (who) => [who + ' lädt dich als Co-Admin von ', ' ein'],
@@ -111,7 +112,8 @@
       inviteTitle: "You've been invited to Smile", inviteText: 'Open the invitation in Smile – or get Smile first.',
       openInSmile: 'Open in Smile',
       afterInstall: "After installing you're in automatically. If not: in Smile tap ⋮ → Scan invitation → Type code and enter this code:",
-      expiredTitle: 'This invitation is no longer valid', expiredText: 'Invitations are valid for 24 hours. Ask the person to send you a new one.',
+      expiredTitle: 'This invitation is no longer valid', expiredText: 'Ask the person to send you a new one.',
+      usedTitle: 'This invitation has already been used', usedText: 'Each invitation is for one person only. Ask the person to send you your own.',
       personText: 'Open this link in Smile to invite the person to an album.',
       someone: 'Someone',
       coAdmin: (who) => [who + ' invites you as co-admin of ', ''],
@@ -148,7 +150,11 @@
     document.getElementById('open-app').href = location.href;
     show('invite');
     fetch(PREVIEW + '?code=' + code).then((r) => r.json()).then((d) => {
-      if (d.status === 'expired' || d.status === 'invalid') {
+      if (d.status === 'used') {
+        document.querySelector('#expired [data-i18n="expiredTitle"]').textContent = TEXTS.usedTitle;
+        document.querySelector('#expired [data-i18n="expiredText"]').textContent = TEXTS.usedText;
+      }
+      if (d.status === 'expired' || d.status === 'invalid' || d.status === 'used') {
         document.getElementById('invite').classList.add('hidden');
         show('expired');
         return;

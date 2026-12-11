@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_contacts/flutter_contacts.dart' show PermissionStatus;
 import 'package:smile_design_system/smile_design_system.dart';
 
+import '../services/contacts_match.dart';
 import '../services/invite_service.dart';
 import '../services/profile_service.dart';
 
@@ -17,6 +19,11 @@ import '../services/profile_service.dart';
 /// as does a stranger found by their exact Smile name. Known people match
 /// by name or by a part of their @name. [onShareCode] null: no "Einladungslink teilen" (Co-Admin is
 /// in person only).
+///
+/// [simple] ("Einladen vereinfachen", 2026-12-11, album members): three
+/// ways only -- search (contacts who have Smile appear in the list too),
+/// "Link schicken" ([onShareCode]: a personal link, for everyone without
+/// Smile as well) and "QR-Code zeigen". No contacts screen, no email.
 Future<void> showInviteSheet(
   BuildContext context, {
   required String title,
@@ -27,7 +34,8 @@ Future<void> showInviteSheet(
   VoidCallback? onContacts,
   required VoidCallback onShowQr,
   VoidCallback? onShareCode,
-  required VoidCallback onEmail,
+  VoidCallback? onEmail,
+  bool simple = false,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -35,6 +43,7 @@ Future<void> showInviteSheet(
     showDragHandle: true,
     builder: (sheetContext) => _InviteSheet(
       title: title,
+      simple: simple,
       people: people,
       subtitle: subtitle,
       whyNot: whyNot,
@@ -59,10 +68,12 @@ Future<void> showInviteSheet(
               Navigator.of(sheetContext).pop();
               onShareCode();
             },
-      onEmail: () {
-        Navigator.of(sheetContext).pop();
-        onEmail();
-      },
+      onEmail: onEmail == null
+          ? null
+          : () {
+              Navigator.of(sheetContext).pop();
+              onEmail();
+            },
     ),
   );
 }
@@ -70,6 +81,7 @@ Future<void> showInviteSheet(
 class _InviteSheet extends StatefulWidget {
   const _InviteSheet({
     required this.title,
+    required this.simple,
     required this.people,
     required this.subtitle,
     required this.whyNot,
@@ -81,6 +93,7 @@ class _InviteSheet extends StatefulWidget {
   });
 
   final String title;
+  final bool simple;
   final Future<List<KnownPerson>> people;
   final String? Function(KnownPerson person)? subtitle;
   final String? Function(KnownPerson person)? whyNot;
@@ -88,7 +101,7 @@ class _InviteSheet extends StatefulWidget {
   final VoidCallback? onContacts;
   final VoidCallback onShowQr;
   final VoidCallback? onShareCode;
-  final VoidCallback onEmail;
+  final VoidCallback? onEmail;
 
   @override
   State<_InviteSheet> createState() => _InviteSheetState();
@@ -100,6 +113,48 @@ class _InviteSheetState extends State<_InviteSheet> {
   /// Found by the exact Smile name (the query without "@").
   KnownPerson? _byHandle;
   String? _byHandleFor;
+
+  /// [_InviteSheet.simple]: contacts who have Smile, once the phone book
+  /// may be read (null: not allowed yet / still loading).
+  List<KnownPerson>? _contactPeople;
+  bool _contactsAllowed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.simple) unawaited(_loadContacts(ask: false));
+  }
+
+  Future<void> _loadContacts({required bool ask}) async {
+    final fromContacts = SmileTexts.of(context).fromYourContacts;
+    try {
+      var status = await ContactsMatch.permission();
+      if (ask && status != PermissionStatus.granted && status != PermissionStatus.limited) {
+        status = await ContactsMatch.askPermission();
+      }
+      final allowed = status == PermissionStatus.granted || status == PermissionStatus.limited;
+      if (!mounted) return;
+      setState(() => _contactsAllowed = allowed);
+      if (!allowed) return;
+      final contacts = await ContactsMatch.load();
+      final seen = <String>{};
+      final people = <KnownPerson>[
+        for (final c in contacts)
+          if (c.smile case final p? when seen.add(p.userId))
+            KnownPerson(
+              userId: p.userId,
+              name: p.name,
+              avatarUrl: p.avatarUrl,
+              context: fromContacts,
+              managesASpace: p.managesASpace,
+              handle: p.handle,
+            ),
+      ];
+      if (mounted) setState(() => _contactPeople = people);
+    } catch (_) {
+      // No phone book: the search works with the known people alone.
+    }
+  }
 
   @override
   void dispose() {
@@ -159,7 +214,7 @@ class _InviteSheetState extends State<_InviteSheet> {
                 onChanged: _onQuery,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(SmileIcons.search),
-                  hintText: t.searchNameOrHandle,
+                  hintText: widget.simple ? t.searchNameHandleOrContact : t.searchNameOrHandle,
                   isDense: true,
                   filled: true,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(SmileRadius.m), borderSide: BorderSide.none),
@@ -176,7 +231,13 @@ class _InviteSheetState extends State<_InviteSheet> {
                       child: Center(child: CircularProgressIndicator()),
                     );
                   }
-                  final all = snapshot.data ?? const <KnownPerson>[];
+                  final known0 = snapshot.data ?? const <KnownPerson>[];
+                  final knownIds = {for (final p in known0) p.userId};
+                  final all = [
+                    ...known0,
+                    for (final p in _contactPeople ?? const <KnownPerson>[])
+                      if (!knownIds.contains(p.userId)) p,
+                  ];
                   final handleQuery = normalizeHandle(_query);
                   final byHandle = _byHandleFor == handleQuery ? _byHandle : null;
                   bool matches(KnownPerson p) =>
@@ -229,7 +290,19 @@ class _InviteSheetState extends State<_InviteSheet> {
             // While searching, the people found get the room (Fund 40,
             // 2026-10-26: with the keyboard open the found person was cut
             // off under these rows).
-            if (_query.isEmpty) ...[
+            if (_query.isEmpty && widget.simple) ...[
+              if (!_contactsAllowed)
+                SmileActionRow(
+                  icon: SmileIcons.contacts,
+                  label: t.findContactsWithSmile,
+                  hint: t.findContactsWithSmileHint,
+                  onTap: () => _loadContacts(ask: true),
+                ),
+              const Divider(height: SmileSpacing.l),
+              if (widget.onShareCode != null)
+                SmileActionRow(icon: SmileIcons.shareOut, label: t.sendLink, hint: t.sendLinkHint, onTap: widget.onShareCode!),
+              SmileActionRow(icon: SmileIcons.inviteCode, label: t.showQrCode, hint: t.showQrCodeHint, onTap: widget.onShowQr),
+            ] else if (_query.isEmpty) ...[
               const Divider(height: SmileSpacing.l),
               // The phone book, like WhatsApp (2026-10-17).
               if (widget.onContacts != null)
@@ -237,7 +310,8 @@ class _InviteSheetState extends State<_InviteSheet> {
               SmileActionRow(icon: SmileIcons.inviteCode, label: t.showQrCode, onTap: widget.onShowQr),
               if (widget.onShareCode != null)
                 SmileActionRow(icon: SmileIcons.shareOut, label: t.shareInviteLink, onTap: widget.onShareCode!),
-              SmileActionRow(icon: SmileIcons.email, label: t.inviteByEmail, onTap: widget.onEmail),
+              if (widget.onEmail != null)
+                SmileActionRow(icon: SmileIcons.email, label: t.inviteByEmail, onTap: widget.onEmail!),
             ],
             const SizedBox(height: SmileSpacing.m),
           ],

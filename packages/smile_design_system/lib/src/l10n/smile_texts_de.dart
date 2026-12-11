@@ -1679,6 +1679,32 @@ class SmileTextsDe extends SmileTexts {
       'Der Code ist abgelaufen. Lass dir einen neuen zeigen.';
 
   @override
+  String get codeUsed =>
+      'Diese Einladung wurde schon verwendet. Jede Einladung gilt nur für eine Person – bitte um eine eigene.';
+
+  @override
+  String get sendLink => 'Link schicken';
+
+  @override
+  String get sendLinkHint => 'WhatsApp, SMS, E-Mail … auch für alle ohne Smile';
+
+  @override
+  String get showQrCodeHint => 'Die Person steht neben dir';
+
+  @override
+  String get searchNameHandleOrContact => 'Name, @Smile-Name oder Kontakt';
+
+  @override
+  String get fromYourContacts => 'aus deinen Kontakten';
+
+  @override
+  String get findContactsWithSmile => 'Kontakte mit Smile finden';
+
+  @override
+  String get findContactsWithSmileHint =>
+      'Wer aus deinen Kontakten schon Smile hat, erscheint dann oben';
+
+  @override
   String get codeQrOnly =>
       'Co-Admin wirst du nur, indem du den QR-Code vor Ort scannst.';
 
@@ -3109,22 +3135,23 @@ class SmileTextsDe extends SmileTexts {
 
   @override
   String get tipInvite03 =>
-      'Einen Einladungslink kannst du per WhatsApp oder SMS verschicken.';
+      'Mit „Link schicken“ lädst du per WhatsApp, SMS oder E-Mail ein – auch Leute ohne Smile.';
 
   @override
   String get tipInvite04 =>
-      'Ein abgetippter Code geht als Anfrage an den Admin – der entscheidet.';
+      'Ein geschickter Link gilt für genau eine Person: Wer ihn zuerst öffnet, ist gleich im Album.';
 
   @override
   String get tipInvite05 =>
-      'Über „Aus Kontakten“ findest du Leute aus deinem Telefonbuch, die schon Smile haben.';
+      'Kontakte, die schon Smile haben, findest du direkt in der Suche beim Einladen.';
 
   @override
   String get tipInvite06 =>
-      'Wer Smile noch nicht hat, bekommt aus deinen Kontakten eine Einladung per SMS oder WhatsApp.';
+      'Wer Smile noch nicht hat, installiert es über deinen Link und ist danach gleich im Album.';
 
   @override
-  String get tipInvite07 => 'Ein Einladungscode gilt 24 Stunden.';
+  String get tipInvite07 =>
+      'Ein QR-Code gilt 24 Stunden, ein geschickter Link 7 Tage.';
 
   @override
   String get tipInvite08 => 'Ein neuer Code macht den alten sofort ungültig.';

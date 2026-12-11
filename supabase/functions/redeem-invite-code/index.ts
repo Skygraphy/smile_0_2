@@ -53,6 +53,22 @@ Deno.serve(async (req) => {
   if (!invite || invite.revoked_at) return jsonResponse({ error: "invalid_code" }, 404);
   if (new Date(invite.expires_at) < new Date()) return jsonResponse({ error: "expired_code" }, 410);
 
+  // A personal link (migrations/0120, 2026-12-11): for one person only.
+  // The first to redeem it claims it; the same person may redeem it again
+  // (e.g. after reinstalling), anyone else reads "schon verwendet".
+  if (invite.single_use) {
+    if (invite.used_by && invite.used_by !== userId) return jsonResponse({ error: "used_code" }, 410);
+    if (!invite.used_by) {
+      const { data: claimed } = await admin
+        .from("invite_codes")
+        .update({ used_by: userId, used_at: now() })
+        .eq("id", invite.id)
+        .is("used_by", null)
+        .select("id");
+      if (!claimed?.length) return jsonResponse({ error: "used_code" }, 410);
+    }
+  }
+
   if (invite.kind === "space_co_owner") return await coOwner(admin, invite.target_id, userId, body.via);
   if (invite.kind === "album_creator") return await albumCreator(admin, invite.target_id, userId, body.via);
   if (invite.kind === "frame_admin") return await frameAdmin(admin, invite.target_id, userId, body.via);
@@ -62,7 +78,10 @@ Deno.serve(async (req) => {
     .eq("id", invite.target_id)
     .maybeSingle();
   if (!channel || channel.deleted_at) return jsonResponse({ error: "invalid_code" }, 404);
-  if (invite.kind === "album_member") return await albumMember(admin, channel, userId, body.via, invite.created_by);
+  // A personal link counts like a QR code shown in person: in at once.
+  if (invite.kind === "album_member") {
+    return await albumMember(admin, channel, userId, invite.single_use ? "qr" : body.via, invite.created_by);
+  }
   return await albumShare(admin, channel, userId, body.via, body.space_id);
 });
 

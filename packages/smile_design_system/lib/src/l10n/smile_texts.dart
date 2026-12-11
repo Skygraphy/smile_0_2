@@ -2780,6 +2780,54 @@ abstract class SmileTexts {
   /// **'Der Code ist abgelaufen. Lass dir einen neuen zeigen.'**
   String get codeExpired;
 
+  /// No description provided for @codeUsed.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Einladung wurde schon verwendet. Jede Einladung gilt nur für eine Person – bitte um eine eigene.'**
+  String get codeUsed;
+
+  /// No description provided for @sendLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link schicken'**
+  String get sendLink;
+
+  /// No description provided for @sendLinkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'WhatsApp, SMS, E-Mail … auch für alle ohne Smile'**
+  String get sendLinkHint;
+
+  /// No description provided for @showQrCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Person steht neben dir'**
+  String get showQrCodeHint;
+
+  /// No description provided for @searchNameHandleOrContact.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, @Smile-Name oder Kontakt'**
+  String get searchNameHandleOrContact;
+
+  /// No description provided for @fromYourContacts.
+  ///
+  /// In de, this message translates to:
+  /// **'aus deinen Kontakten'**
+  String get fromYourContacts;
+
+  /// No description provided for @findContactsWithSmile.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte mit Smile finden'**
+  String get findContactsWithSmile;
+
+  /// No description provided for @findContactsWithSmileHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer aus deinen Kontakten schon Smile hat, erscheint dann oben'**
+  String get findContactsWithSmileHint;
+
   /// No description provided for @codeQrOnly.
   ///
   /// In de, this message translates to:
@@ -5189,31 +5237,31 @@ abstract class SmileTexts {
   /// No description provided for @tipInvite03.
   ///
   /// In de, this message translates to:
-  /// **'Einen Einladungslink kannst du per WhatsApp oder SMS verschicken.'**
+  /// **'Mit „Link schicken“ lädst du per WhatsApp, SMS oder E-Mail ein – auch Leute ohne Smile.'**
   String get tipInvite03;
 
   /// No description provided for @tipInvite04.
   ///
   /// In de, this message translates to:
-  /// **'Ein abgetippter Code geht als Anfrage an den Admin – der entscheidet.'**
+  /// **'Ein geschickter Link gilt für genau eine Person: Wer ihn zuerst öffnet, ist gleich im Album.'**
   String get tipInvite04;
 
   /// No description provided for @tipInvite05.
   ///
   /// In de, this message translates to:
-  /// **'Über „Aus Kontakten“ findest du Leute aus deinem Telefonbuch, die schon Smile haben.'**
+  /// **'Kontakte, die schon Smile haben, findest du direkt in der Suche beim Einladen.'**
   String get tipInvite05;
 
   /// No description provided for @tipInvite06.
   ///
   /// In de, this message translates to:
-  /// **'Wer Smile noch nicht hat, bekommt aus deinen Kontakten eine Einladung per SMS oder WhatsApp.'**
+  /// **'Wer Smile noch nicht hat, installiert es über deinen Link und ist danach gleich im Album.'**
   String get tipInvite06;
 
   /// No description provided for @tipInvite07.
   ///
   /// In de, this message translates to:
-  /// **'Ein Einladungscode gilt 24 Stunden.'**
+  /// **'Ein QR-Code gilt 24 Stunden, ein geschickter Link 7 Tage.'**
   String get tipInvite07;
 
   /// No description provided for @tipInvite08.

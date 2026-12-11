@@ -149,11 +149,14 @@ class InviteService {
   }
 
   /// The active code for this target (the same again until [renew]).
-  Future<InviteCode> createCode(InviteKind kind, String targetId, {bool renew = false}) async {
+  /// [personal] ("Link schicken", 2026-12-11, album members only): a new
+  /// code for one person, valid 7 days, in at once (migrations/0120).
+  Future<InviteCode> createCode(InviteKind kind, String targetId, {bool renew = false, bool personal = false}) async {
     final response = await invokeEdge('create-invite-code', body: {
       'kind': kind.wire,
       'target_id': targetId,
       if (renew) 'renew': true,
+      if (personal) 'personal': true,
     });
     final data = response.data as Map<String, dynamic>;
     if (data['error'] != null) throw InviteException(data['error'] as String);

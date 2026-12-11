@@ -36,11 +36,13 @@ Deno.serve(async (req) => {
 
   const { data: invite } = await supabase
     .from("invite_codes")
-    .select("kind, target_id, created_by, expires_at, revoked_at")
+    .select("kind, target_id, created_by, expires_at, revoked_at, single_use, used_by")
     .eq("code", code)
     .maybeSingle();
   if (!invite || invite.revoked_at) return jsonResponse({ status: "invalid" });
   if (new Date(invite.expires_at).getTime() < Date.now()) return jsonResponse({ status: "expired" });
+  // A personal link (migrations/0120) someone has already used.
+  if (invite.single_use && invite.used_by) return jsonResponse({ status: "used" });
 
   const [{ data: profile }, target] = await Promise.all([
     supabase.from("profiles").select("display_name").eq("user_id", invite.created_by).maybeSingle(),

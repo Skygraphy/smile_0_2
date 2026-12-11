@@ -23,6 +23,9 @@ interface RequestBody {
   kind: Kind;
   target_id: string;
   renew?: boolean;
+  /** "Link schicken" (migrations/0120, 2026-12-11): a new code for one
+   * person, valid 7 days, in at once -- album_member only. */
+  personal?: boolean;
 }
 
 function newCode(): string {
@@ -95,9 +98,33 @@ Deno.serve(async (req) => {
       .eq("kind", body.kind)
       .eq("target_id", body.target_id)
       .eq("created_by", userId)
+      .eq("single_use", false)
       .is("revoked_at", null)
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false });
+
+  const personal = body.personal === true && body.kind === "album_member";
+  if (personal) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const { data: created, error } = await admin
+        .from("invite_codes")
+        .insert({
+          code: newCode(),
+          kind: body.kind,
+          target_id: body.target_id,
+          created_by: userId,
+          single_use: true,
+          expires_at: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
+        })
+        .select("code, expires_at")
+        .single();
+      if (!error && created) return jsonResponse({ code: created.code, expires_at: created.expires_at, target_name: targetName, personal: true });
+      if (!error?.message.includes("invite_codes_code_key")) {
+        return jsonResponse({ error: "create_failed", detail: error?.message }, 500);
+      }
+    }
+    return jsonResponse({ error: "create_failed" }, 500);
+  }
 
   if (!body.renew) {
     const { data: existing } = await active().limit(1).maybeSingle();
@@ -109,6 +136,7 @@ Deno.serve(async (req) => {
       .eq("kind", body.kind)
       .eq("target_id", body.target_id)
       .eq("created_by", userId)
+      .eq("single_use", false)
       .is("revoked_at", null);
   }
 
