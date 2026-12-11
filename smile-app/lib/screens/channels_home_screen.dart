@@ -328,7 +328,8 @@ class _ChannelsHomeScreenState extends State<ChannelsHomeScreen> with SyncReload
   }
 
 
-  /// "Roman: 4 Fotos", "Du: Video", "Anna: 2 Fotos, 1 Video".
+  /// "Roman: 4 Fotos", "Du: 1 Video", "Anna: 2 Fotos, 1 Video" (in words,
+  /// read out by screen readers; shown as icons via [_lastPostCounts]).
   String _lastPostLine(BuildContext context, ChannelWithActivity channel) {
     final t = SmileTexts.of(context);
     final post = channel.lastPost;
@@ -339,6 +340,25 @@ class _ChannelsHomeScreenState extends State<ChannelsHomeScreen> with SyncReload
       if (post.videos > 0) t.postVideos(post.videos),
     ].join(', ');
     return t.lastPostBy(who, what);
+  }
+
+  /// "Du: " in front of the icon counts (2026-12-11); the plain line when
+  /// nothing was sent yet.
+  String _lastPostLead(BuildContext context, ChannelWithActivity channel) {
+    final t = SmileTexts.of(context);
+    final post = channel.lastPost;
+    if (post == null) return t.noPostsYet;
+    final who = post.senderId == supabase.auth.currentUser?.id ? t.you : (post.senderName ?? t.someone);
+    return '${t.lastPostBy(who, '').trimRight()} ';
+  }
+
+  List<(IconData, int)>? _lastPostCounts(ChannelWithActivity channel) {
+    final post = channel.lastPost;
+    if (post == null) return null;
+    return [
+      if (post.photos > 0) (SmileIcons.picture, post.photos),
+      if (post.videos > 0) (SmileIcons.recordVideo, post.videos),
+    ];
   }
 
   String _relativeTime(DateTime time) {
@@ -439,7 +459,9 @@ class _ChannelsHomeScreenState extends State<ChannelsHomeScreen> with SyncReload
                           subtitleLead: manySpaces && channel.spaces.isNotEmpty
                               ? spaceNameOf(channel.spaces.first.id, channel.spaces.first.name)
                               : null,
-                          subtitle: _lastPostLine(context, channel),
+                          subtitle: _lastPostLead(context, channel),
+                          subtitleCounts: _lastPostCounts(channel),
+                          subtitleSemantics: _lastPostLine(context, channel),
                           trailing: _ActivityMeta(
                             time: _relativeTime(channel.lastActivityAt),
                             unread: channel.unreadCount,

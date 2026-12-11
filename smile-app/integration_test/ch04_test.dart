@@ -153,7 +153,7 @@ void main() {
 
       // ---------------------------------------------------------------- Ansehen
       c.step('Ausgangslage', 'Smile ist geöffnet, Anna ist angemeldet.',
-          'Die Startseite: Geburtstage mit Du: 4 Fotos, 2 Videos, Sommerurlaub 2026 mit Du: Foto, Weihnachten noch leer.',
+          'Die Startseite: Geburtstage mit Du: Bild-Symbol 4, Kamera-Symbol 2, Sommerurlaub 2026 mit Du: Bild-Symbol 1, Weihnachten noch leer.',
           explain: 'So endet Kapitel 3.');
       c.screen('Startseite');
       await c.check('Sieben im Server', () async => (await TestBackend.select('media_items', 'select=id')).length == 7);

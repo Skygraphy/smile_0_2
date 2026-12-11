@@ -43,6 +43,8 @@ class SmileObjectTile extends StatelessWidget {
     this.subtitleLeadMine = false,
     this.subtitleMaxLines = 1,
     this.subtitleHighlight = false,
+    this.subtitleCounts,
+    this.subtitleSemantics,
     this.trailing,
     this.onTap,
     this.onLongPress,
@@ -65,6 +67,14 @@ class SmileObjectTile extends StatelessWidget {
   /// Coral context line for a state that matters right now (e.g. the album
   /// a Frame is showing: "Läuft gerade").
   final bool subtitleHighlight;
+
+  /// Small icon + number pairs after the subtitle ("Du: [Bild] 35 [Kamera] 4",
+  /// 2026-12-11) instead of the words Fotos/Videos.
+  final List<(IconData, int)>? subtitleCounts;
+
+  /// What a screen reader says for the subtitle line when [subtitleCounts]
+  /// replaces words with icons ("Du: 35 Fotos, 4 Videos").
+  final String? subtitleSemantics;
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -115,7 +125,19 @@ class SmileObjectTile extends StatelessWidget {
                                     ),
                                   ),
                                 TextSpan(text: sub),
+                                for (final (i, (icon, count)) in (subtitleCounts ?? const <(IconData, int)>[]).indexed) ...[
+                                  if (i > 0) const TextSpan(text: '  '),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(right: 3),
+                                      child: Icon(icon, size: 15, color: subColor),
+                                    ),
+                                  ),
+                                  TextSpan(text: '$count'),
+                                ],
                               ]),
+                              semanticsLabel: subtitleSemantics,
                               maxLines: subtitleMaxLines,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
