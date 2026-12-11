@@ -50,7 +50,13 @@ Deno.serve(async (req) => {
 
   const admin: Admin = createClient(supabaseUrl, serviceRoleKey);
   const { data: invite } = await admin.from("invite_codes").select("*").eq("code", code).maybeSingle();
-  if (!invite || invite.revoked_at) return jsonResponse({ error: "invalid_code" }, 404);
+  if (!invite) return jsonResponse({ error: "invalid_code" }, 404);
+  // A sent link someone withdrew (migrations/0121): "gilt nicht mehr".
+  if (invite.revoked_at) {
+    return invite.single_use || invite.group_link
+      ? jsonResponse({ error: "revoked_code" }, 410)
+      : jsonResponse({ error: "invalid_code" }, 404);
+  }
   if (new Date(invite.expires_at) < new Date()) return jsonResponse({ error: "expired_code" }, 410);
 
   // A personal link (migrations/0120, 2026-12-11): for one person only.
@@ -80,13 +86,23 @@ Deno.serve(async (req) => {
   if (!channel || channel.deleted_at) return jsonResponse({ error: "invalid_code" }, 404);
   // A personal link counts like a QR code shown in person: in at once.
   if (invite.kind === "album_member") {
-    return await albumMember(admin, channel, userId, invite.single_use ? "qr" : body.via, invite.created_by);
+    // A group link always asks; the manager confirms (migrations/0121).
+    const via = invite.single_use ? "qr" : invite.group_link ? "typed" : body.via;
+    return await albumMember(admin, channel, userId, via, invite.created_by, invite.group_link ? invite.id : null);
   }
   return await albumShare(admin, channel, userId, body.via, body.space_id);
 });
 
 // deno-lint-ignore no-explicit-any
-async function albumMember(admin: Admin, channel: any, userId: string, via: string, codeBy: string | null): Promise<Response> {
+async function albumMember(
+  admin: Admin,
+  // deno-lint-ignore no-explicit-any
+  channel: any,
+  userId: string,
+  via: string,
+  codeBy: string | null,
+  codeId: string | null = null,
+): Promise<Response> {
   const result = { kind: "album_member", channel_id: channel.id, channel_name: channel.name };
   const { data: member } = await admin
     .from("channel_members")
@@ -146,7 +162,7 @@ async function albumMember(admin: Admin, channel: any, userId: string, via: stri
   if (!pending) {
     const { error } = await admin
       .from("channel_membership_requests")
-      .insert({ channel_id: channel.id, user_id: userId, direction: "request" });
+      .insert({ channel_id: channel.id, user_id: userId, direction: "request", ...(codeId ? { invite_code_id: codeId } : {}) });
     if (error) return jsonResponse({ error: "redeem_failed", detail: error.message }, 500);
   }
   return jsonResponse({ status: "requested", ...result });

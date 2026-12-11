@@ -149,6 +149,7 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
           InviteException(code: 'invalid_code') => t.codeInvalid,
           InviteException(code: 'expired_code') => t.codeExpired,
           InviteException(code: 'used_code') => t.codeUsed,
+          InviteException(code: 'revoked_code') => t.codeRevoked,
           InviteException(code: 'qr_only') => t.codeQrOnly,
           InviteException(code: 'no_space') => t.codeNoSpace,
           _ => t.actionFailed(errorReason(context, e)),

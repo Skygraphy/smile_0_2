@@ -22,6 +22,7 @@ import '../services/invite_service.dart';
 import 'contacts_invite_screen.dart';
 import 'invite_code_screen.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import '../services/avatar_upload.dart';
 import '../services/channel_picker_service.dart';
 import '../services/object_picture_service.dart';
@@ -84,6 +85,8 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
   /// Frames it could be put on ("Auf Frame zeigen", 2026-10-11).
   List<({String frameId, String frameName, String? avatarPath, String spaceName})> _possibleFrames = const [];
   bool _managesFrames = false;
+  /// Sent links that still count ("Offene Links", 2026-12-11).
+  List<OpenInviteLink> _links = const [];
 
   /// For an album creator (not Admin / Co-Admin): who is already in the
   /// Space -- everyone else can only be proposed (migrations/0111).
@@ -128,6 +131,7 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
     unawaited(_loadCounts());
     try {
       final roster = await widget.membershipService.listChannelMembers(widget.channelId);
+      if (roster.callerIsSco) unawaited(_loadLinks());
       if (roster.callerIsSco && !roster.callerManagesSpace) {
         unawaited(widget.membershipService.anchoredPeople(widget.channelId).then((a) {
           if (mounted) setState(() => _anchored = a);
@@ -525,8 +529,7 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
       ),
       simple: true,
       onShowQr: () => _showCode(InviteKind.albumMember, t.inviteToNamed(_shownName), t.qrScanHint),
-      onShareCode: () =>
-          _shareCode(InviteKind.albumMember, (name, code) => t.inviteMessageMember(name, code), personal: true),
+      onShareCode: _sendLink,
     );
   }
 
@@ -561,6 +564,45 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
     );
   }
 
+  /// "Link schicken" (2026-12-11): first for whom -- one person (in at
+  /// once) or a group like the family chat (each one confirmed).
+  Future<void> _sendLink() async {
+    final t = SmileTexts.of(context);
+    final group = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(SmileSpacing.l, 0, SmileSpacing.l, SmileSpacing.s),
+              child: Text(t.linkForWhom, style: Theme.of(context).textTheme.titleMedium),
+            ),
+            SmileActionRow(
+              icon: SmileIcons.person,
+              label: t.linkForOne,
+              hint: t.linkForOneHint,
+              onTap: () => Navigator.of(context).pop(false),
+            ),
+            SmileActionRow(
+              icon: SmileIcons.group,
+              label: t.linkForGroup,
+              hint: t.linkForGroupHint,
+              onTap: () => Navigator.of(context).pop(true),
+            ),
+            const SizedBox(height: SmileSpacing.m),
+          ],
+        ),
+      ),
+    );
+    if (group == null || !mounted) return;
+    await _shareCode(InviteKind.albumMember, (name, code) => t.inviteMessageMember(name, code),
+        personal: true, group: group);
+    unawaited(_loadLinks());
+  }
+
   /// "QR-Code zeigen": in person, in at once.
   Future<void> _showCode(InviteKind kind, String title, String hint) => Navigator.of(context).push(
         MaterialPageRoute(
@@ -571,10 +613,11 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
   /// "Einladungslink teilen": the code as a message (WhatsApp, SMS, ...);
   /// whoever types it in still needs an admin's yes -- unless [personal]
   /// ("Link schicken", 2026-12-11): a link for one person, in at once.
-  Future<void> _shareCode(InviteKind kind, String Function(String name, String code) message, {bool personal = false}) async {
+  Future<void> _shareCode(InviteKind kind, String Function(String name, String code) message,
+      {bool personal = false, bool group = false}) async {
     final t = SmileTexts.of(context);
     try {
-      final code = await InviteService().createCode(kind, widget.channelId, personal: personal);
+      final code = await InviteService().createCode(kind, widget.channelId, personal: personal, group: group);
       // A link first (2026-10-17) -- it works with and without Smile -- and
       // the code as a fallback.
       await SharePlus.instance.share(
@@ -835,6 +878,60 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
     );
   }
 
+  /// "Offene Links" (2026-12-11): best effort -- without it the section
+  /// just doesn't show.
+  Future<void> _loadLinks() async {
+    try {
+      final links = await InviteService().openLinks(widget.channelId);
+      if (mounted) setState(() => _links = links);
+    } catch (_) {}
+  }
+
+  Future<void> _withdrawLink(OpenInviteLink link) async {
+    final t = SmileTexts.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _links = [for (final l in _links) if (l.id != link.id) l]);
+    try {
+      await InviteService().withdrawLink(link.id);
+      messenger.showSnackBar(SnackBar(content: Text(t.linkWithdrawn)));
+    } catch (e) {
+      if (mounted) setState(() => _errorMessage = t.actionFailed(errorReasonIn(t, e)));
+    }
+    await _loadLinks();
+  }
+
+  Widget _openLinksSection(SmileTexts t) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return SmileInfoSection(
+      title: t.openLinks,
+      children: [
+        for (final link in _links)
+          SmileObjectTile(
+            leading: SizedBox(
+              width: 40,
+              child: Icon(link.group ? SmileIcons.group : SmileIcons.person,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+            title: link.group ? t.openLinkGroup : t.openLinkPersonal,
+            subtitle: [
+              if (link.group)
+                link.waiting > 0
+                    ? t.openLinkWaiting(link.waiting)
+                    : link.joined > 0
+                        ? t.openLinkJoined(link.joined)
+                        : t.openLinkNobodyYet
+              else
+                t.openLinkNotOpened,
+              t.openLinkUntil(DateFormat.MMMd(locale).format(link.expiresAt)),
+              if (!link.mine && link.createdByName != null) t.openLinkBy(link.createdByName!),
+            ].join(' · '),
+            subtitleMaxLines: 2,
+            trailing: TextButton(onPressed: () => _withdrawLink(link), child: Text(t.withdrawLink)),
+          ),
+      ],
+    );
+  }
+
   Future<void> _loadCounts() async {
     try {
       final userId = supabase.auth.currentUser?.id;
@@ -1014,6 +1111,9 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
             if (isManager) SmileActionRow(icon: SmileIcons.invite, label: t.inviteToAlbum, onTap: _inviteMember),
           ],
         ),
+
+        // --- Offene Links (2026-12-11) ----------------------------------
+        if (isManager && _links.isNotEmpty) _openLinksSection(t),
 
         // --- Shared with ------------------------------------------------
         if (isManager || roster.sharedSpaces.isNotEmpty)

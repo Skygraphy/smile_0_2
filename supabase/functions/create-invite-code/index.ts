@@ -26,6 +26,9 @@ interface RequestBody {
   /** "Link schicken" (migrations/0120, 2026-12-11): a new code for one
    * person, valid 7 days, in at once -- album_member only. */
   personal?: boolean;
+  /** With personal: a group link (migrations/0121, "Link für mehrere"):
+   * anyone may use it for 7 days, each person asks and a manager confirms. */
+  group?: boolean;
 }
 
 function newCode(): string {
@@ -113,12 +116,13 @@ Deno.serve(async (req) => {
           kind: body.kind,
           target_id: body.target_id,
           created_by: userId,
-          single_use: true,
+          single_use: body.group !== true,
+          group_link: body.group === true,
           expires_at: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
         })
         .select("code, expires_at")
         .single();
-      if (!error && created) return jsonResponse({ code: created.code, expires_at: created.expires_at, target_name: targetName, personal: true });
+      if (!error && created) return jsonResponse({ code: created.code, expires_at: created.expires_at, target_name: targetName, personal: true, group: body.group === true });
       if (!error?.message.includes("invite_codes_code_key")) {
         return jsonResponse({ error: "create_failed", detail: error?.message }, 500);
       }

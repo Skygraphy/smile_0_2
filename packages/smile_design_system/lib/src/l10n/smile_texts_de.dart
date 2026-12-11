@@ -1683,6 +1683,80 @@ class SmileTextsDe extends SmileTexts {
       'Diese Einladung wurde schon verwendet. Jede Einladung gilt nur für eine Person – bitte um eine eigene.';
 
   @override
+  String get linkForWhom => 'Link für wen?';
+
+  @override
+  String get linkForOne => 'Für eine Person';
+
+  @override
+  String get linkForOneHint =>
+      'Sie ist gleich im Album. Gilt 7 Tage und nur einmal.';
+
+  @override
+  String get linkForGroup => 'Für eine Gruppe';
+
+  @override
+  String get linkForGroupHint =>
+      'Zum Beispiel für den Familien-Chat. Alle können damit kommen, du bestätigst jede Person. Gilt 7 Tage.';
+
+  @override
+  String get openLinks => 'Offene Links';
+
+  @override
+  String get openLinkPersonal => 'Link für eine Person';
+
+  @override
+  String get openLinkGroup => 'Gruppenlink';
+
+  @override
+  String get openLinkNotOpened => 'noch nicht geöffnet';
+
+  @override
+  String openLinkWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warten auf dich',
+      one: '1 wartet auf dich',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openLinkJoined(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dabei',
+      one: '1 dabei',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openLinkNobodyYet => 'noch niemand';
+
+  @override
+  String openLinkUntil(String date) {
+    return 'gilt bis $date';
+  }
+
+  @override
+  String openLinkBy(String name) {
+    return 'von $name';
+  }
+
+  @override
+  String get withdrawLink => 'Zurückziehen';
+
+  @override
+  String get linkWithdrawn => 'Link zurückgezogen';
+
+  @override
+  String get codeRevoked =>
+      'Diese Einladung gilt nicht mehr. Bitte um eine neue.';
+
+  @override
   String get sendLink => 'Link schicken';
 
   @override
@@ -3139,7 +3213,7 @@ class SmileTextsDe extends SmileTexts {
 
   @override
   String get tipInvite04 =>
-      'Ein geschickter Link gilt für genau eine Person: Wer ihn zuerst öffnet, ist gleich im Album.';
+      'Einen Link gibt es für eine Person – sie ist gleich im Album – oder für eine Gruppe: Dann bestätigst du jede Person.';
 
   @override
   String get tipInvite05 =>

@@ -1674,6 +1674,80 @@ class SmileTextsEn extends SmileTexts {
       'This invitation has already been used. Each invitation is for one person only – ask for your own.';
 
   @override
+  String get linkForWhom => 'Link for whom?';
+
+  @override
+  String get linkForOne => 'For one person';
+
+  @override
+  String get linkForOneHint =>
+      'They\'re in the album right away. Valid for 7 days, once.';
+
+  @override
+  String get linkForGroup => 'For a group';
+
+  @override
+  String get linkForGroupHint =>
+      'For example the family chat. Anyone can come with it, you confirm each person. Valid for 7 days.';
+
+  @override
+  String get openLinks => 'Open links';
+
+  @override
+  String get openLinkPersonal => 'Link for one person';
+
+  @override
+  String get openLinkGroup => 'Group link';
+
+  @override
+  String get openLinkNotOpened => 'not opened yet';
+
+  @override
+  String openLinkWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waiting for you',
+      one: '1 waiting for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openLinkJoined(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count joined',
+      one: '1 joined',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openLinkNobodyYet => 'nobody yet';
+
+  @override
+  String openLinkUntil(String date) {
+    return 'valid until $date';
+  }
+
+  @override
+  String openLinkBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String get withdrawLink => 'Withdraw';
+
+  @override
+  String get linkWithdrawn => 'Link withdrawn';
+
+  @override
+  String get codeRevoked =>
+      'This invitation is no longer valid. Ask for a new one.';
+
+  @override
   String get sendLink => 'Send a link';
 
   @override
@@ -3121,7 +3195,7 @@ class SmileTextsEn extends SmileTexts {
 
   @override
   String get tipInvite04 =>
-      'A link you send is for one person only: whoever opens it first is in the album right away.';
+      'A link can be for one person – they\'re in right away – or for a group: then you confirm each person.';
 
   @override
   String get tipInvite05 =>

@@ -31,6 +31,9 @@ class SmileIcons {
   static const IconData person = IconData(0xe4c2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const IconData personFilled = IconData(0xe4c2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
 
+  /// Phosphor `users`: several people (a group link, 2026-12-11).
+  static const IconData group = IconData(0xe4d6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+
   // --- Roles and relations ---------------------------------------------
   /// Phosphor `key`.
   static const IconData admin = IconData(0xe2d6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);

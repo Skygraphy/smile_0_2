@@ -69,6 +69,27 @@ class InviteCode {
   String get messageLink => InviteLinks.forCode(code, inPerson: false);
 }
 
+/// A sent link that still counts ("Offene Links", 2026-12-11, invite-links).
+class OpenInviteLink {
+  const OpenInviteLink({
+    required this.id,
+    required this.group,
+    required this.expiresAt,
+    required this.mine,
+    this.createdByName,
+    this.waiting = 0,
+    this.joined = 0,
+  });
+
+  final String id;
+  final bool group;
+  final DateTime expiresAt;
+  final bool mine;
+  final String? createdByName;
+  final int waiting;
+  final int joined;
+}
+
 /// The outcome of redeeming a code (redeem-invite-code).
 class RedeemResult {
   const RedeemResult({
@@ -151,12 +172,16 @@ class InviteService {
   /// The active code for this target (the same again until [renew]).
   /// [personal] ("Link schicken", 2026-12-11, album members only): a new
   /// code for one person, valid 7 days, in at once (migrations/0120).
-  Future<InviteCode> createCode(InviteKind kind, String targetId, {bool renew = false, bool personal = false}) async {
+  /// [group] (with [personal], 2026-12-11): a link for many -- each person
+  /// asks and a manager confirms (migrations/0121).
+  Future<InviteCode> createCode(InviteKind kind, String targetId,
+      {bool renew = false, bool personal = false, bool group = false}) async {
     final response = await invokeEdge('create-invite-code', body: {
       'kind': kind.wire,
       'target_id': targetId,
       if (renew) 'renew': true,
       if (personal) 'personal': true,
+      if (personal && group) 'group': true,
     });
     final data = response.data as Map<String, dynamic>;
     if (data['error'] != null) throw InviteException(data['error'] as String);
@@ -165,6 +190,32 @@ class InviteService {
       expiresAt: DateTime.parse(data['expires_at'] as String),
       targetName: data['target_name'] as String? ?? '',
     );
+  }
+
+  /// The album's sent links that still count (managers only).
+  Future<List<OpenInviteLink>> openLinks(String channelId) async {
+    final response = await invokeEdge('invite-links', body: {'action': 'list', 'channel_id': channelId});
+    final data = response.data as Map<String, dynamic>;
+    if (data['error'] != null) throw InviteException(data['error'] as String);
+    return [
+      for (final r in (data['links'] as List).cast<Map<String, dynamic>>())
+        OpenInviteLink(
+          id: r['id'] as String,
+          group: r['group'] == true,
+          expiresAt: DateTime.parse(r['expires_at'] as String).toLocal(),
+          mine: r['mine'] == true,
+          createdByName: r['created_by_name'] as String?,
+          waiting: (r['waiting'] as num?)?.toInt() ?? 0,
+          joined: (r['joined'] as num?)?.toInt() ?? 0,
+        ),
+    ];
+  }
+
+  /// Withdraws a sent link: nobody new gets in with it; who is in stays.
+  Future<void> withdrawLink(String id) async {
+    final response = await invokeEdge('invite-links', body: {'action': 'revoke', 'code_id': id});
+    final data = response.data as Map<String, dynamic>;
+    if (data['error'] != null) throw InviteException(data['error'] as String);
   }
 
   /// [viaQr]: scanned in person (in at once); typed: the admins decide.

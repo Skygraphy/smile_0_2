@@ -2786,6 +2786,108 @@ abstract class SmileTexts {
   /// **'Diese Einladung wurde schon verwendet. Jede Einladung gilt nur für eine Person – bitte um eine eigene.'**
   String get codeUsed;
 
+  /// No description provided for @linkForWhom.
+  ///
+  /// In de, this message translates to:
+  /// **'Link für wen?'**
+  String get linkForWhom;
+
+  /// No description provided for @linkForOne.
+  ///
+  /// In de, this message translates to:
+  /// **'Für eine Person'**
+  String get linkForOne;
+
+  /// No description provided for @linkForOneHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sie ist gleich im Album. Gilt 7 Tage und nur einmal.'**
+  String get linkForOneHint;
+
+  /// No description provided for @linkForGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Für eine Gruppe'**
+  String get linkForGroup;
+
+  /// No description provided for @linkForGroupHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Beispiel für den Familien-Chat. Alle können damit kommen, du bestätigst jede Person. Gilt 7 Tage.'**
+  String get linkForGroupHint;
+
+  /// No description provided for @openLinks.
+  ///
+  /// In de, this message translates to:
+  /// **'Offene Links'**
+  String get openLinks;
+
+  /// No description provided for @openLinkPersonal.
+  ///
+  /// In de, this message translates to:
+  /// **'Link für eine Person'**
+  String get openLinkPersonal;
+
+  /// No description provided for @openLinkGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppenlink'**
+  String get openLinkGroup;
+
+  /// No description provided for @openLinkNotOpened.
+  ///
+  /// In de, this message translates to:
+  /// **'noch nicht geöffnet'**
+  String get openLinkNotOpened;
+
+  /// No description provided for @openLinkWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 wartet auf dich} other{{count} warten auf dich}}'**
+  String openLinkWaiting(int count);
+
+  /// No description provided for @openLinkJoined.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 dabei} other{{count} dabei}}'**
+  String openLinkJoined(int count);
+
+  /// No description provided for @openLinkNobodyYet.
+  ///
+  /// In de, this message translates to:
+  /// **'noch niemand'**
+  String get openLinkNobodyYet;
+
+  /// No description provided for @openLinkUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'gilt bis {date}'**
+  String openLinkUntil(String date);
+
+  /// No description provided for @openLinkBy.
+  ///
+  /// In de, this message translates to:
+  /// **'von {name}'**
+  String openLinkBy(String name);
+
+  /// No description provided for @withdrawLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurückziehen'**
+  String get withdrawLink;
+
+  /// No description provided for @linkWithdrawn.
+  ///
+  /// In de, this message translates to:
+  /// **'Link zurückgezogen'**
+  String get linkWithdrawn;
+
+  /// No description provided for @codeRevoked.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Einladung gilt nicht mehr. Bitte um eine neue.'**
+  String get codeRevoked;
+
   /// No description provided for @sendLink.
   ///
   /// In de, this message translates to:
@@ -5243,7 +5345,7 @@ abstract class SmileTexts {
   /// No description provided for @tipInvite04.
   ///
   /// In de, this message translates to:
-  /// **'Ein geschickter Link gilt für genau eine Person: Wer ihn zuerst öffnet, ist gleich im Album.'**
+  /// **'Einen Link gibt es für eine Person – sie ist gleich im Album – oder für eine Gruppe: Dann bestätigst du jede Person.'**
   String get tipInvite04;
 
   /// No description provided for @tipInvite05.
