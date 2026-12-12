@@ -387,16 +387,18 @@ void main() {
 
       // ================================================================ Ton
       c.clearMessages();
-      c.step('Ton bei Videos aus', 'Auf die Kachel Ton bei Videos tippen.', 'Die Kachel zeigt Aus.',
-          explain: 'Dasselbe wie Ton an/aus auf der Frames-Seite.');
+      c.step('Ton bei Videos aus', 'Auf die Zeile Ton bei Videos tippen.', 'Der Schalter steht auf aus.',
+          explain: 'Derselbe Schalter wie auf der Frames-Seite und am Frame.');
       await scrollTo(c.find_('Ton bei Videos'));
       await c.tap('Ton bei Videos');
+      await c.check('Schalter aus', () => c.switchShows('Ton bei Videos', false));
       await c.check('Server: Ton aus', () => saved('video_sound', false));
       await c.snap();
 
       c.clearMessages();
-      c.step('Ton bei Videos an', 'Noch einmal antippen.', 'Wieder An.', kind: 'Abzweigung', explain: 'Und wieder mit Ton.');
+      c.step('Ton bei Videos an', 'Noch einmal antippen.', 'Der Schalter steht wieder auf an.', kind: 'Abzweigung', explain: 'Und wieder mit Ton.');
       await c.tap('Ton bei Videos');
+      await c.check('Schalter an', () => c.switchShows('Ton bei Videos', true));
       await c.check('Server: Ton an', () => saved('video_sound', true));
       await c.snap();
 

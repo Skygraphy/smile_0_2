@@ -402,9 +402,9 @@ void main() {
       await c.hideKeyboard();
       await c.snap();
 
-      c.step('Zweites Album anlegen', 'Unter den Alben Album anlegen antippen, Geburtstage eingeben und Anlegen antippen (hier absichtlich zweimal schnell).',
+      c.step('Zweites Album anlegen', 'Noch einmal oben Album anlegen antippen, Geburtstage eingeben und Anlegen antippen (hier absichtlich zweimal schnell).',
           'Unter 2 Alben stehen Urlaub 2026 und Geburtstage.',
-          explain: 'Derselbe Weg über die Zeile unter den Alben. Der doppelte Tipp darf kein zweites Album Geburtstage anlegen.');
+          explain: 'Nachsalzen: Der doppelte Tipp auf Anlegen darf kein zweites Album Geburtstage anlegen.');
       await c.tap('Album anlegen');
       c.screen('Album anlegen');
       await c.waitFor('Anlegen', seconds: 3);

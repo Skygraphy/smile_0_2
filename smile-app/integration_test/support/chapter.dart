@@ -261,6 +261,33 @@ class Chapter {
     }, skipOffstage: true);
   }
 
+  /// The position of the switch next to [label] (the nearest one around
+  /// it, e.g. in the same row), or null if there is none (2026-12-12:
+  /// "Ton bei Videos" shows its state as a switch, not as words).
+  bool? switchBy(String label) {
+    final hits = find_(label).hitTestable().evaluate();
+    if (hits.isEmpty) return null;
+    bool? value;
+    hits.last.visitAncestorElements((ancestor) {
+      final found = find
+          .descendant(of: find.byElementPredicate((e) => identical(e, ancestor)), matching: find.byType(Switch))
+          .evaluate();
+      if (found.isEmpty) return true;
+      value = (found.first.widget as Switch).value;
+      return false;
+    });
+    return value;
+  }
+
+  /// Waits until the switch next to [label] shows [on].
+  Future<bool> switchShows(String label, bool on, {double seconds = 5}) async {
+    for (var i = 0; i < seconds * 10; i++) {
+      if (switchBy(label) == on) return true;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    return false;
+  }
+
   /// The text [what] is on screen and shown in full, not cut off with "…"
   /// (0.0.13: subtitles next to buttons wrap into a second line).
   bool fullyShown(String what) {
@@ -378,9 +405,29 @@ class Chapter {
   Future<void> tap(String what, {double seconds = 10, bool last = false, bool twice = false}) async {
     if (!await waitFor(what, seconds: seconds)) throw TestFailure('Nicht gefunden: $what');
     final f = last ? find_(what).last : find_(what).first;
+    await _scrollIntoView(f);
     await tester.tap(f, warnIfMissed: false);
     if (twice) await tester.tap(f, warnIfMissed: false);
     _taps.add([_screen, what.replaceFirst('~', '')]);
+    await settle();
+  }
+
+  /// A target below or above the screen edge (a tablet, a longer page) is
+  /// scrolled just far enough in first (2026-12-12); one already on screen
+  /// stays where it is, so the pictures don't shift.
+  Future<void> _scrollIntoView(Finder f) async {
+    final element = f.evaluate().first;
+    final box = element.renderObject;
+    if (box is! RenderBox || !box.hasSize) return;
+    final view = tester.view;
+    final height = view.physicalSize.height / view.devicePixelRatio;
+    final center = box.localToGlobal(box.size.center(Offset.zero)).dy;
+    if (center >= 0 && center <= height) return;
+    if (Scrollable.maybeOf(element) == null) return;
+    await Scrollable.ensureVisible(element,
+        alignmentPolicy: center > height
+            ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+            : ScrollPositionAlignmentPolicy.keepVisibleAtStart);
     await settle();
   }
 

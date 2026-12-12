@@ -94,7 +94,7 @@ void main() {
 
       // ================================================================ Fernbedienung
       c.step('Ausgangslage', 'Smile ist geöffnet, unten auf Frames (einmal auf Spaces und zurück).',
-          'Die Frames-Seite: Wohnzimmer mit grünem Punkt, darunter Läuft gerade Geburtstage, Ton an und Album wechseln.',
+          'Die Frames-Seite: Wohnzimmer mit grünem Punkt, darunter Läuft gerade Geburtstage, Ton bei Videos (Schalter an) und Album wechseln.',
           explain: 'So endet Kapitel 6, dazu läuft auch Sommerurlaub 2026 auf dem Frame mit.');
       await c.check('Läuft gerade Geburtstage', () => c.waitFor('Geburtstage', seconds: 10));
       // The tabs at the bottom, from the Frames page.
@@ -131,17 +131,17 @@ void main() {
       await frameShows(3);
 
       c.clearMessages();
-      c.step('Ton aus', 'Bei Wohnzimmer auf Ton an tippen.', 'Der Knopf heißt jetzt Ton aus.', kind: 'Abzweigung',
+      c.step('Ton aus', 'Bei Wohnzimmer auf Ton bei Videos tippen.', 'Der Schalter steht jetzt auf aus.', kind: 'Abzweigung',
           explain: 'Videos laufen am Frame dann ohne Ton.');
-      await c.tap('Ton an');
-      await c.check('Ton aus', () => c.waitFor('Ton aus', seconds: 5));
+      await c.tap('Ton bei Videos');
+      await c.check('Schalter aus', () => c.switchShows('Ton bei Videos', false));
       await c.check('Server: Ton aus', () => eventually(() async => (await frameRow())['video_sound'] == false));
       await c.snap();
 
       c.clearMessages();
-      c.step('Ton wieder an', 'Auf Ton aus tippen.', 'Wieder Ton an.', kind: 'Abzweigung', explain: 'Und wieder mit Ton.');
-      await c.tap('Ton aus');
-      await c.check('Ton an', () => c.waitFor('Ton an', seconds: 5));
+      c.step('Ton wieder an', 'Noch einmal auf Ton bei Videos tippen.', 'Der Schalter steht wieder auf an.', kind: 'Abzweigung', explain: 'Und wieder mit Ton.');
+      await c.tap('Ton bei Videos');
+      await c.check('Schalter an', () => c.switchShows('Ton bei Videos', true));
       await c.check('Server: Ton an', () => eventually(() async => (await frameRow())['video_sound'] == true));
       await c.snap();
 

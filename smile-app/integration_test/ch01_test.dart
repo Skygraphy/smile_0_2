@@ -421,7 +421,7 @@ void main() {
     await c.snap();
 
     c.step('Einstellungen', 'Drei Punkte, dann Einstellungen antippen.',
-        'Oben Annas Profilbild und ihr Name, darunter Smile-Name, Meine Karte, Videos senden, Tipps und Konto.',
+        'Oben Annas Profilbild und ihr Name, darunter Smile-Namen wählen mit Stift, dann Meine Karte, Videos senden, Tipps und Konto.',
         explain: 'Die Einstellungen laden Annas Profil vom Server. Die Testsuite prüft am Bildschirm, dass das zuletzt gewählte Bild zu sehen ist und kein altes.');
     await c.tap('Weitere Optionen');
     c.screen('Menü');
@@ -610,7 +610,7 @@ void main() {
     await c.snap();
 
     c.step('Smile-Namen speichern', 'Smile-Namen wählen antippen, anna.berger eingeben und Speichern antippen.',
-        'Zurück in den Einstellungen steht unter Smile-Name jetzt @anna.berger.',
+        'Zurück in den Einstellungen steht unter Annas Namen jetzt @anna.berger mit Stift.',
         explain: 'Der Smile-Name wird gespeichert. Ab jetzt kann man Anna unter @anna.berger finden und einladen.');
     await c.tap('Smile-Namen wählen');
     c.screen('Smile-Name');
@@ -794,7 +794,7 @@ void main() {
     c.screen('Menü');
     await c.tap('Einstellungen');
     c.screen('Einstellungen');
-    await c.waitFor('Smile-Name', seconds: 10);
+    await c.waitFor('Meine Karte', seconds: 10);
     await c.back();
     c.screen('Startseite (leer)');
     await c.check('Startseite', () => c.waitFor('Willkommen bei Smile', seconds: 10));

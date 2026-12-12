@@ -28,6 +28,8 @@ und alle automatischen Prüfungen müssen grün sein.
 | `dev.sh` | Geräte-Helfer (`source`, `DEV=<adb-serial>`): `clear_app`, `tips_off`, `push_fixtures`, `demo_mode`, `login`, `tap_el`, `tap_last`, `tap_at`, `wait_el`, `go_back`, `type_text`, `shot` |
 | `chapter.sh` | Kapitel-Rekorder: `begin_chapter`, `screen`, `step`, `check`, `snap`, `mask_id`, `sql_value`, `screen_color_near`; Gerätesperre |
 | `chNN.sh` | ein Kapitel, von seinem Startzustand an; schreibt `out/chNN/` |
+| `run.sh chNN` | ein Kapitel in der einen Test-App (`integration_test/all_test.dart`, alle Kapitel in einer App; das Kapitel steht in `files/testsuite_chapter`); baut und installiert nur, wenn sich etwas geändert hat; Handy und Tablet werden gleichzeitig vorbereitet |
+| `quick.sh [chNN …]` | Schnell-Lauf: alle oder die genannten Kapitel, nur grün oder rot, Fehlversuche bis zu zweimal wiederholt (`out/<ch>_fail_<n>`); keine Web-App, keine Durchsicht |
 | `coverage.json` | was ein Kapitel sieht, aber ein späteres prüft (gelb), und feste Namen für wechselnde Beschriftungen |
 | `coverage.js` | baut die Abdeckungskarte aus allen Kapiteln |
 | `findings.json` | die Funde mit Status |

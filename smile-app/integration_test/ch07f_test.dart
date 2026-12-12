@@ -215,15 +215,15 @@ void main() {
         Future<void> toVideo() async {
           for (var i = 0; i < 10; i++) {
             await bar('Weiter');
-            if (c.find_('Ton aus').hitTestable().evaluate().isNotEmpty) return;
+            if (c.find_('Ton bei Videos').hitTestable().evaluate().isNotEmpty) return;
             await tester.tap(c.find_('Weiter').hitTestable().last, warnIfMissed: false);
             c.logTap('Weiter');
             await c.letLoad(seconds: 1.5);
           }
         }
-        await own('Am Tablet selbst: Ton aus', 'Am Tablet Album, Geburtstage, mit Weiter zu einem Video, dann in der Mitte Ton aus.',
+        await own('Am Tablet selbst: Ton aus', 'Am Tablet Album, Geburtstage, mit Weiter zu einem Video, dann in der Mitte auf Ton bei Videos (Schalter an).',
             'Die Frage Nur bei diesem Video oder Bei allen Videos.',
-            'Während ein Video läuft, steht in der Mitte ein großer Ton-Knopf: für dieses Video oder für alle.', () async {
+            'Während ein Video läuft, steht in der Mitte ein großer Ton-Knopf mit Schalter, wie in der App: für dieses Video oder für alle.', () async {
           await press('Album');
           c.screen('Frame: Album wählen');
           await c.waitFor('Album wählen', seconds: 5);
@@ -232,8 +232,9 @@ void main() {
           await c.settle();
           c.screen('Frame: Diashow');
           await toVideo();
-          await tester.tap(c.find_('Ton aus').last, warnIfMissed: false);
-          c.logTap('Ton aus');
+          await c.check('Schalter an', () => c.switchShows('Ton bei Videos', true));
+          await tester.tap(c.find_('Ton bei Videos').last, warnIfMissed: false);
+          c.logTap('Ton bei Videos');
           await c.settle();
           c.screen('Frame: Ton');
           await c.check('Frage', () async => await c.waitFor('Nur bei diesem Video', seconds: 5) && await c.waitFor('Bei allen Videos', seconds: 1));
@@ -245,13 +246,14 @@ void main() {
           await c.settle();
           c.screen('Frame: Diashow');
           await c.check('Meldung', () => c.waitFor('Ton aus, nur bei diesem Video', seconds: 3));
+          await c.check('Schalter aus', () => c.switchShows('Ton bei Videos', false));
           await c.check('Server: Ton bleibt an', () async => (await wohnzimmer()).first['video_sound'] == true);
         });
-        await own('Am Tablet selbst: Ton für alle', 'Am Tablet Ton an antippen, dann Bei allen Videos.', 'Kurz Ab jetzt alle Videos mit Ton.',
+        await own('Am Tablet selbst: Ton für alle', 'Am Tablet noch einmal Ton bei Videos antippen, dann Bei allen Videos.', 'Kurz Ab jetzt alle Videos mit Ton.',
             'Bei allen Videos ändert die Einstellung des Frames, wie in der App unter Wiedergabe.', () async {
-          await bar('Ton an');
-          await tester.tap(c.find_('Ton an').last, warnIfMissed: false);
-          c.logTap('Ton an');
+          await bar('Ton bei Videos');
+          await tester.tap(c.find_('Ton bei Videos').last, warnIfMissed: false);
+          c.logTap('Ton bei Videos');
           await c.settle();
           c.screen('Frame: Ton');
           await c.waitFor('Bei allen Videos', seconds: 5);
@@ -260,6 +262,7 @@ void main() {
           await c.settle();
           c.screen('Frame: Diashow');
           await c.check('Meldung', () => c.waitFor('Ab jetzt alle Videos mit Ton', seconds: 3));
+          await c.check('Schalter an', () => c.switchShows('Ton bei Videos', true));
           await c.check('Server: Ton an', () async => (await wohnzimmer()).first['video_sound'] == true);
           // Back to Sommerurlaub, as before.
           await press('Album');

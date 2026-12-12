@@ -2,8 +2,10 @@
 # Runs a chapter inside the test app (integration_test, no flutter drive):
 #   DEV_S26=192.168.0.107:40549 ./run.sh ch01
 # Store pictures in English: DEMO_EN=1 ... ./run.sh demo
-# 1. builds the test app with the chapter, only when code changed,
-# 2. installs it, only when the build changed,
+# 1. builds the one test app with ALL chapters (integration_test/all_test.dart),
+#    only when code changed (2026-12-12: was one app per chapter),
+# 2. installs it, only when the build changed -- so normally once per device,
+#    and tells it which chapter to run (files/testsuite_chapter),
 # 3. fresh app data, test pictures in place, starts the app: the chapter
 #    runs by itself and writes screenshots + steps.json on the phone,
 # 4. waits for its done-signal and fetches everything into out/<chapter>.
@@ -26,14 +28,15 @@ cd ../../smile-app
 mkdir -p build/testsuite
 t0=$(date +%s)
 KEY=""
-# Builds integration_test/<target>_test.dart into build/testsuite/<target>.apk
-# when anything it depends on is newer than that apk.
+# The one test app with every chapter (integration_test/all_test.dart).
+APK="build/testsuite/all${DEMO_EN:+_en}.apk"
+# Builds it when anything it depends on is newer than the apk.
 build_target() {
-  local target="$1" out="$HERE/out/$1" apk="build/testsuite/$1${DEMO_EN:+_en}.apk"
+  local target="$1" out="$HERE/out/$1" apk="$APK"
   rm -rf "$out"; mkdir -p "$out"
   if [ ! -f "$apk" ] || [ -n "$(find lib integration_test ../packages/smile_design_system/lib pubspec.yaml -newer "$apk" -type f | head -1)" ]; then
     [ -n "$KEY" ] || KEY="$(npx supabase projects api-keys --project-ref "$SMILE_TEST_PROJECT_REF" -o json 2>/dev/null | node -e "const k=JSON.parse(require('fs').readFileSync(0));console.log(k.find(x=>x.type==='publishable').api_key)")"
-    flutter build apk --debug --target-platform android-arm64 -t "integration_test/${target}_test.dart" \
+    flutter build apk --debug --target-platform android-arm64 -t "integration_test/all_test.dart" \
       --dart-define=SMILE_TEST=true --dart-define=SMILE_APP_VERSION="$VER" ${DEMO_EN:+--dart-define=SMILE_DEMO_EN=true} \
       --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_PUBLISHABLE_KEY="$KEY" \
       --dart-define=SMILE_TEST_SERVICE_KEY="$SUPABASE_SERVICE_ROLE_KEY" > "$out/build.log" 2>&1 || { tail -20 "$out/build.log"; exit 1; }
@@ -47,16 +50,22 @@ t1=$(date +%s)
 # Installs (if changed) and prepares a device, then starts the app on it.
 prepare() {
   local target="$1"; DEV="$2"
-  local apk="build/testsuite/$target${DEMO_EN:+_en}.apk" sum mark
+  local apk="$APK" sum mark
   sum="$(md5sum "$apk" | cut -c1-32)"; mark="build/.installed_${DEV//[:.]/_}"
   if [ "$(cat "$mark" 2>/dev/null)" != "$sum" ]; then
     a install -r "$(cygpath -w "$apk")" >/dev/null && echo "$sum" > "$mark"
   fi
   clear_app; push_fixtures; demo_mode
+  # Which chapter the one test app runs (read in all_test.dart).
+  a shell "run-as $TEST_PKG sh -c 'echo $target > files/testsuite_chapter'"
 }
 launch() { DEV="$1"; a logcat -c; a shell am start -n "$TEST_PKG/com.smile.smile_app.MainActivity" >/dev/null; }
-prepare "$CH" "$DEV_PHONE"
-[ -n "$FRAME_PART" ] && prepare "$FRAME_PART" "$DEV_FRAME"
+# Both devices at the same time (2026-12-12); each in its own subshell, so
+# their DEV does not mix. Stops if either fails.
+( prepare "$CH" "$DEV_PHONE" ) & P1=$!
+P2=""; [ -n "$FRAME_PART" ] && { ( prepare "$FRAME_PART" "$DEV_FRAME" ) & P2=$!; }
+wait $P1
+[ -n "$P2" ] && wait $P2
 t2=$(date +%s)
 [ -n "$FRAME_PART" ] && launch "$DEV_FRAME"
 launch "$DEV_PHONE"
