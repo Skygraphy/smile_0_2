@@ -1,7 +1,7 @@
 // What an invite link is about, for the web page behind smileapp.app/i/CODE
 // (2026-10-17): who invites into which album (or Space). Public -- the page
 // is opened by people who don't have Smile yet; the code itself is the
-// secret (six characters, valid 24 hours), and nothing beyond these two
+// secret (six characters, valid 7 days), and nothing beyond these two
 // names is told.
 //
 // ?handle=name (2026-10-17): the web page behind smileapp.app/@name shows
@@ -36,10 +36,12 @@ Deno.serve(async (req) => {
 
   const { data: invite } = await supabase
     .from("invite_codes")
-    .select("kind, target_id, created_by, expires_at, revoked_at, single_use, used_by")
+    .select("kind, target_id, created_by, expires_at, revoked_at, single_use, used_by, group_link")
     .eq("code", code)
     .maybeSingle();
-  if (!invite || invite.revoked_at) return jsonResponse({ status: "invalid" });
+  if (!invite) return jsonResponse({ status: "invalid" });
+  // A link withdrawn in "Offene Links" (migrations/0120, 0121): said so.
+  if (invite.revoked_at) return jsonResponse({ status: invite.single_use || invite.group_link ? "revoked" : "invalid" });
   if (new Date(invite.expires_at).getTime() < Date.now()) return jsonResponse({ status: "expired" });
   // A personal link (migrations/0120) someone has already used.
   if (invite.single_use && invite.used_by) return jsonResponse({ status: "used" });

@@ -79,13 +79,20 @@ class _HomeShellState extends State<HomeShell> with SyncReload {
     // A card goes straight to the person -- no camera page in between
     // (2026-10-17: it made opening a card slow).
     if (mounted) {
-      await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => link.voucher != null
-            ? RedeemVoucherScreen(code: link.voucher)
-            : link.handle != null
-                ? PersonScreen(handle: link.handle!)
-                : ScanCodeScreen(initial: link),
-      ));
+      final navigator = Navigator.of(context);
+      if (link.voucher == null && link.handle == null) {
+        // An invite link: redeemed over the album list, no camera page
+        // behind the answer (2026-12-12 -- nothing was scanned).
+        await navigator.push(PageRouteBuilder<void>(
+          opaque: false,
+          barrierColor: Colors.black38,
+          pageBuilder: (_, _, _) => ScanCodeScreen(initial: link),
+        ));
+      } else {
+        await navigator.push(MaterialPageRoute(
+          builder: (_) => link.voucher != null ? RedeemVoucherScreen(code: link.voucher) : PersonScreen(handle: link.handle!),
+        ));
+      }
     }
     _takingInvite = false;
   }

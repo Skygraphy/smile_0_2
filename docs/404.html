@@ -93,6 +93,7 @@
       afterInstall: 'Nach der Installation bist du automatisch dabei. Falls nicht: In Smile auf ⋮ → Einladung scannen → Code eintippen und diesen Code eingeben:',
       expiredTitle: 'Diese Einladung gilt nicht mehr', expiredText: 'Bitte die Person, dir eine neue zu schicken.',
       usedTitle: 'Diese Einladung wurde schon verwendet', usedText: 'Jede Einladung gilt nur für eine Person. Bitte die Person, dir eine eigene zu schicken.',
+      revokedTitle: 'Diese Einladung wurde zurückgezogen', revokedText: 'Die Person, die dich eingeladen hat, hat den Link zurückgezogen. Bitte sie um einen neuen.',
       personText: 'Öffne diesen Link in Smile, um die Person in ein Album einzuladen.',
       someone: 'Jemand',
       coAdmin: (who) => [who + ' lädt dich als Co-Admin von ', ' ein'],
@@ -114,6 +115,7 @@
       afterInstall: "After installing you're in automatically. If not: in Smile tap ⋮ → Scan invitation → Type code and enter this code:",
       expiredTitle: 'This invitation is no longer valid', expiredText: 'Ask the person to send you a new one.',
       usedTitle: 'This invitation has already been used', usedText: 'Each invitation is for one person only. Ask the person to send you your own.',
+      revokedTitle: 'This invitation was withdrawn', revokedText: 'The person who invited you has withdrawn the link. Ask them for a new one.',
       personText: 'Open this link in Smile to invite the person to an album.',
       someone: 'Someone',
       coAdmin: (who) => [who + ' invites you as co-admin of ', ''],
@@ -154,7 +156,11 @@
         document.querySelector('#expired [data-i18n="expiredTitle"]').textContent = TEXTS.usedTitle;
         document.querySelector('#expired [data-i18n="expiredText"]').textContent = TEXTS.usedText;
       }
-      if (d.status === 'expired' || d.status === 'invalid' || d.status === 'used') {
+      if (d.status === 'revoked') {
+        document.querySelector('#expired [data-i18n="expiredTitle"]').textContent = TEXTS.revokedTitle;
+        document.querySelector('#expired [data-i18n="expiredText"]').textContent = TEXTS.revokedText;
+      }
+      if (d.status === 'expired' || d.status === 'invalid' || d.status === 'used' || d.status === 'revoked') {
         document.getElementById('invite').classList.add('hidden');
         show('expired');
         return;

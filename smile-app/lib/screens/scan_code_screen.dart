@@ -168,6 +168,11 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
 
   void _resume() {
     if (!mounted) return;
+    // Opened from a link: nothing to scan, back to where the person was.
+    if (_fromLink) {
+      Navigator.of(context).pop();
+      return;
+    }
     setState(() => _busy = false);
     if (!smileTestMode) unawaited(_scanner.start());
   }
@@ -218,9 +223,16 @@ class _ScanCodeScreenState extends State<ScanCodeScreen> {
     }
   }
 
+  bool get _fromLink => widget.initial != null && widget.initial!.handle == null;
+
   @override
   Widget build(BuildContext context) {
     final t = SmileTexts.of(context);
+    // From a link: only a quiet spinner over the album list, then the
+    // answer (2026-12-12).
+    if (_fromLink) {
+      return const Material(type: MaterialType.transparency, child: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       appBar: AppBar(title: SmileFitText(t.scanCode)),
       body: Column(

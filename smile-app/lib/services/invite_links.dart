@@ -154,8 +154,8 @@ class InviteLinks {
       if (raw == null) return;
       final parts = raw.split('|');
       final saved = DateTime.fromMillisecondsSinceEpoch(int.tryParse(parts.length > 2 ? parts[2] : '') ?? 0);
-      // An invite is valid 24 hours: older ones are useless.
-      if (DateTime.now().difference(saved) > const Duration(hours: 24)) {
+      // An invite link is valid 7 days (migrations/0120): older ones are useless.
+      if (DateTime.now().difference(saved) > const Duration(days: 7)) {
         await clear();
         return;
       }

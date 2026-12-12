@@ -57,8 +57,12 @@ Deno.test("group invite links: many ask, manager confirms, withdraw stops new on
     const { body: reqA } = await svc(`channel_membership_requests?channel_id=eq.${album}&user_id=eq.${a.id}&select=id`);
     await svc(`channel_membership_requests?id=eq.${(reqA as { id: string }[])[0].id}`, {
       method: "PATCH",
-      body: JSON.stringify({ status: "accepted", decided_at: new Date().toISOString() }),
+      // Only the status, as the app sends it: decided_at is set by the
+      // server (migrations/0123).
+      body: JSON.stringify({ status: "accepted" }),
     });
+    const { body: decidedA } = await svc(`channel_membership_requests?id=eq.${(reqA as { id: string }[])[0].id}&select=decided_at`);
+    assertEquals((decidedA as { decided_at: string | null }[])[0].decided_at !== null, true);
     list = await invoke("invite-links", adminT, { action: "list", channel_id: album });
     links = list.body.links;
     assertEquals([links.find((l) => l.group)!.waiting, links.find((l) => l.group)!.joined], [1, 1]);
@@ -68,6 +72,8 @@ Deno.test("group invite links: many ask, manager confirms, withdraw stops new on
     assertEquals((await invoke("invite-links", adminT, { action: "revoke", code_id: g.id })).body.status, "revoked");
     const refused = await invoke("redeem-invite-code", cT, { code: group.body.code, via: "typed" });
     assertEquals([refused.status, refused.body.error], [410, "revoked_code"]);
+    // The web page says "zurückgezogen", not just "gilt nicht mehr".
+    assertEquals((await invoke("invite-preview", cT, { code: group.body.code })).body.status, "revoked");
     const { body: memA } = await svc(`channel_members?channel_id=eq.${album}&user_id=eq.${a.id}&select=user_id`);
     assertEquals((memA as unknown[]).length, 1);
     const { body: reqB } = await svc(`channel_membership_requests?channel_id=eq.${album}&user_id=eq.${b.id}&select=status`);
