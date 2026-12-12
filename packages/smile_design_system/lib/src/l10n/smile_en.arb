@@ -252,7 +252,7 @@
   "battery": "Battery",
   "charging": "charging",
   "settings": "Settings",
-  "videoSound": "Videos with sound",
+  "videoSound": "Video sound",
   "videoSoundHint": "Off: videos play muted on this Frame.",
   "albumSwitch": "Allow switching albums",
   "albumSwitchHint": "Whoever stands in front of the Frame can switch between albums.",

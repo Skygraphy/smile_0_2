@@ -307,7 +307,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                   : const CircularProgressIndicator(),
             )
           : ListView(
-              padding: EdgeInsets.only(top: SmileSpacing.xl, bottom: SmileSpacing.xl + MediaQuery.paddingOf(context).bottom),
+              padding: SmileReadableWidth.padding(context, EdgeInsets.only(top: SmileSpacing.xl, bottom: SmileSpacing.xl + MediaQuery.paddingOf(context).bottom)),
               children: [
                 Center(
                   child: Stack(

@@ -246,6 +246,7 @@ class _NewsScreenState extends State<NewsScreen> with SyncReload {
         _history.isEmpty;
 
     return ListView(
+      padding: SmileReadableWidth.padding(context),
       children: [
         if (_errorMessage != null)
           Padding(

@@ -434,6 +434,7 @@ class _FrameSettingsScreenState extends State<FrameSettingsScreen> with SyncRelo
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
+                padding: SmileReadableWidth.padding(context),
                 children: [
                   SmileInfoHeader(
                     icon: SmileIcons.frame,

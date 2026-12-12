@@ -2104,9 +2104,21 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(14)),
-            // What a tap does: on -> "Ton aus", off -> "Ton an".
-            child: Text(on ? t.soundOff : t.soundOn,
-                style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w600)),
+            // The same words and switch as in the app (2026-12-12): it shows
+            // the state -- "Ton aus" meant the action here, the state there.
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(t.tileVideoSound, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w600)),
+                const SizedBox(width: 14),
+                IgnorePointer(
+                  child: Transform.scale(
+                    scale: 1.3,
+                    child: Switch(value: on, onChanged: (_) {}),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

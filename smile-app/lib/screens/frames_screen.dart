@@ -249,7 +249,7 @@ class _FramesScreenState extends State<FramesScreen> with SyncReload {
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(SmileSpacing.m),
+                padding: SmileReadableWidth.padding(context, const EdgeInsets.all(SmileSpacing.m)),
                 children: [
                   if (_errorMessage != null)
                     Padding(
@@ -411,8 +411,37 @@ class _FrameCard extends StatelessWidget {
               if (!off) const SizedBox(height: SmileSpacing.m),
               if (!off) Row(
                 children: [
-                  quick(sound ? SmileIcons.soundOn : SmileIcons.soundOff, sound ? t.soundOn : t.soundOff, onToggleSound,
-                      on: sound),
+                  // A switch showing the state, the same words everywhere
+                  // (2026-12-12: "Ton aus" was the state here, the action
+                  // on the Frame).
+                  Expanded(
+                    child: Material(
+                      color: scheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(SmileRadius.m),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(SmileRadius.m),
+                        onTap: onToggleSound,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(SmileSpacing.m, 2, SmileSpacing.xs, 2),
+                          child: Row(
+                            children: [
+                              Icon(sound ? SmileIcons.soundOn : SmileIcons.soundOff, size: 18),
+                              const SizedBox(width: 6),
+                              Expanded(child: Text(t.tileVideoSound, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                              Transform.scale(
+                                scale: 0.8,
+                                child: Switch(
+                                  value: sound,
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  onChanged: (_) => onToggleSound(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: SmileSpacing.s),
                   quick(SmileIcons.switchAlbum, t.switchAlbum, onSwitchAlbum),
                 ],

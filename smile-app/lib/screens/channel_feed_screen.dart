@@ -1788,10 +1788,12 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
                             // it -- the Scaffold doesn't reserve this space
                             // automatically, only when the FAB is actually
                             // showing (hidden during selection/hidden view).
+                            // On tablets the chat runs in a centred column
+                            // (2026-12-12), see SmileReadableWidth.
                             padding: EdgeInsets.fromLTRB(
-                              0,
+                              SmileReadableWidth.side(context),
                               8,
-                              0,
+                              SmileReadableWidth.side(context),
                               // + the system navigation bar: the feed runs
                               // underneath it (edge-to-edge), the FABs don't.
                               MediaQuery.paddingOf(context).bottom +
@@ -2005,11 +2007,15 @@ class _ChatRow extends StatelessWidget {
   /// camera come out in different widths. Landscape wide (4:3), portrait
   /// narrower (3:4), roughly square ones square -- the picture is cropped
   /// to fit (BoxFit.cover); tapping it shows the whole photo.
-  Size _photoBoxSize() {
+  ///
+  /// On tablets (2026-12-12) the same shapes, larger: the chat column there
+  /// is 760 wide, the phone sizes looked lost in it.
+  Size _photoBoxSize(BuildContext context) {
     final ratio = aspectRatio ?? 1.0;
-    if (ratio > 1.1) return const Size(264, 198); // 4:3
-    if (ratio < 0.9) return const Size(210, 280); // 3:4
-    return const Size(236, 236);
+    final scale = SmileReadableWidth.isWide(context) ? 1.7 : 1.0;
+    if (ratio > 1.1) return Size(264 * scale, 198 * scale); // 4:3
+    if (ratio < 0.9) return Size(210 * scale, 280 * scale); // 3:4
+    return Size(236 * scale, 236 * scale);
   }
 
   @override
@@ -2019,7 +2025,7 @@ class _ChatRow extends StatelessWidget {
     // "mine vs. theirs" split WhatsApp uses (there green vs. grey).
     // 2026-10-27, Ernst: the dark coral tint read as brown; variant B.
     final frameColor = isMine ? _mineFrame : theme.colorScheme.surfaceContainerHigh;
-    final photoSize = _photoBoxSize();
+    final photoSize = _photoBoxSize(context);
 
     // The tail-side *top* corner is left sharp only when a tail is
     // actually shown, so the painted triangle sits flush against it --

@@ -1613,7 +1613,7 @@ abstract class SmileTexts {
   /// No description provided for @videoSound.
   ///
   /// In de, this message translates to:
-  /// **'Videos mit Ton'**
+  /// **'Ton bei Videos'**
   String get videoSound;
 
   /// No description provided for @videoSoundHint.

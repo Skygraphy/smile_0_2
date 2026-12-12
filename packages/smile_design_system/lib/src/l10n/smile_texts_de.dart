@@ -953,7 +953,7 @@ class SmileTextsDe extends SmileTexts {
   String get settings => 'Einstellungen';
 
   @override
-  String get videoSound => 'Videos mit Ton';
+  String get videoSound => 'Ton bei Videos';
 
   @override
   String get videoSoundHint => 'Aus: Videos laufen auf diesem Frame stumm.';

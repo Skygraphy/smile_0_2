@@ -872,8 +872,26 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
         leading: IconButton(icon: const Icon(SmileIcons.back), onPressed: () => Navigator.of(context).maybePop()),
         actions: [if (roster != null) _menu(t, roster)],
       ),
+      // What is already known shows at once; the rest loads below
+      // (2026-12-12: it was a spinner on black).
       body: roster == null
-          ? Center(child: _errorMessage != null ? Text(_errorMessage!) : const CircularProgressIndicator())
+          ? ListView(
+              padding: SmileReadableWidth.padding(context),
+              children: [
+                SmileInfoHeader(
+                  icon: SmileIcons.album,
+                  leading: albumCover(widget.channelId, _shownName, _covers, size: 80),
+                  title: _shownName,
+                ),
+                if (_errorMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.all(SmileSpacing.l),
+                    child: Text(_errorMessage!, textAlign: TextAlign.center),
+                  )
+                else
+                  const SmileSkeletonSection(),
+              ],
+            )
           : RefreshIndicator(onRefresh: _load, child: _buildBody(context, t, roster, currentUserId)),
     );
   }
@@ -973,6 +991,7 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
     final owner = roster.administratorName ?? homeSpace ?? '';
 
     return ListView(
+      padding: SmileReadableWidth.padding(context),
       children: [
         SmileInfoHeader(
           icon: SmileIcons.album,

@@ -612,8 +612,24 @@ class _SpaceInfoScreenState extends State<SpaceInfoScreen> with SyncReload {
           ),
         ],
       ),
+      // Name and picture at once, the rest loads below (2026-12-12).
       body: albums == null
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView(
+              padding: SmileReadableWidth.padding(context),
+              children: [
+                SmileInfoHeader(
+                  icon: SmileIcons.space,
+                  leading: objectPicture(
+                    key: LocalChanges.spacePicture(widget.spaceId),
+                    name: _shownName,
+                    serverUrl: avatarPathToUrl(_avatarPath),
+                    size: 80,
+                  ),
+                  title: _shownName,
+                ),
+                const SmileSkeletonSection(),
+              ],
+            )
           : RefreshIndicator(onRefresh: _load, child: _buildBody(context, t, albums)),
     );
   }
@@ -625,6 +641,7 @@ class _SpaceInfoScreenState extends State<SpaceInfoScreen> with SyncReload {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return ListView(
+      padding: SmileReadableWidth.padding(context),
       children: [
         SmileInfoHeader(
           icon: SmileIcons.space,

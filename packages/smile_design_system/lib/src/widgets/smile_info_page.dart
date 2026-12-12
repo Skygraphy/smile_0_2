@@ -192,6 +192,70 @@ class SmileInfoSection extends StatelessWidget {
   }
 }
 
+/// While an info page loads (2026-12-12): grey placeholder rows instead of
+/// a spinner on black -- the header with what is already known stands above.
+class SmileSkeletonSection extends StatefulWidget {
+  const SmileSkeletonSection({super.key, this.rows = 3});
+
+  final int rows;
+
+  @override
+  State<SmileSkeletonSection> createState() => _SmileSkeletonSectionState();
+}
+
+class _SmileSkeletonSectionState extends State<SmileSkeletonSection> with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900), lowerBound: 0.45);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A gentle pulse; none when the phone asks for less motion.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulse.value = 1;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = Theme.of(context).colorScheme.surfaceContainerHighest;
+    const widths = [0.38, 0.26, 0.32, 0.22];
+    return ExcludeSemantics(
+      child: FadeTransition(
+        opacity: _pulse,
+        child: SmileInfoSection(
+          children: [
+            for (var i = 0; i < widget.rows; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: SmileSpacing.l, vertical: SmileSpacing.s),
+                child: Row(
+                  children: [
+                    Container(width: 40, height: 40, decoration: BoxDecoration(color: fill, shape: BoxShape.circle)),
+                    const SizedBox(width: SmileSpacing.m),
+                    Expanded(
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: widths[i % widths.length],
+                        child: Container(height: 12, decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(6))),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// One tappable action line inside a section ("Person einladen",
 /// "Album löschen"). [destructive] actions are coral, like in the preview.
 class SmileActionRow extends StatelessWidget {

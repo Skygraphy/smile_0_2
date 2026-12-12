@@ -482,7 +482,7 @@
   "battery": "Akku",
   "charging": "lädt",
   "settings": "Einstellungen",
-  "videoSound": "Videos mit Ton",
+  "videoSound": "Ton bei Videos",
   "videoSoundHint": "Aus: Videos laufen auf diesem Frame stumm.",
   "albumSwitch": "Album-Wechsel erlauben",
   "albumSwitchHint": "Wer vor dem Frame steht, kann selbst zwischen den Alben wechseln.",

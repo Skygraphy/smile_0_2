@@ -103,10 +103,24 @@ class InviteLinks {
     try {
       final links = AppLinks();
       final first = await links.getInitialLink();
-      if (first != null) _take(first.toString());
+      if (first != null && await _isNewInitialLink(first.toString())) _take(first.toString());
       links.uriLinkStream.listen((uri) => _take(uri.toString()), onError: (Object _) {});
     } catch (_) {}
     unawaited(_checkInstallReferrer());
+  }
+
+  /// Android hands the link the app was opened with to every later cold
+  /// start from the recent apps too (2026-12-12: an old, used invite came
+  /// up again after a restart). Each opening link counts once.
+  static const _lastInitialKey = 'last_initial_link';
+
+  static Future<bool> _isNewInitialLink(String raw) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getString(_lastInitialKey) == raw) return false;
+      await prefs.setString(_lastInitialKey, raw);
+    } catch (_) {}
+    return true;
   }
 
   static void _take(String raw) {

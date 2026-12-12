@@ -664,7 +664,8 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: EdgeInsets.fromLTRB(SmileSpacing.m, SmileSpacing.m, SmileSpacing.m, SmileSpacing.m + MediaQuery.paddingOf(context).bottom),
+                padding: SmileReadableWidth.padding(
+                    context, EdgeInsets.fromLTRB(SmileSpacing.m, SmileSpacing.m, SmileSpacing.m, SmileSpacing.m + MediaQuery.paddingOf(context).bottom)),
                 children: [
                   Center(
                     // Like an album's or a Space's picture (2026-11-24).
@@ -905,26 +906,17 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                   ),
                   const SizedBox(height: SmileSpacing.m),
 
-                  // --- Settings as tiles --------------------------------------
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Tile(
-                          icon: frame.videoSound ? SmileIcons.soundOn : SmileIcons.soundOff,
-                          label: t.tileVideoSound,
-                          value: frame.videoSound ? t.valueOn : t.valueOff,
-                          on: frame.videoSound,
-                          onTap: () => _setVideoSound(!frame.videoSound),
-                        ),
-                      ),
-                      // The "Bedienstufe" tile is gone (2026-11-26): it opened the
-                      // same page as "Bedienung am Frame" right below.
-                    ],
-                  ),
-                  const SizedBox(height: SmileSpacing.m),
+                  // Sound is a row with a switch like the others (2026-12-12:
+                  // it was a lone tile that looked different).
                   _Card(
                     padding: EdgeInsets.zero,
                     children: [
+                      SwitchListTile(
+                        secondary: Icon(frame.videoSound ? SmileIcons.soundOn : SmileIcons.soundOff),
+                        title: Text(t.tileVideoSound),
+                        value: frame.videoSound,
+                        onChanged: _setVideoSound,
+                      ),
                       ListTile(
                         leading: const Icon(SmileIcons.playback),
                         title: Text(t.playbackTitle),
@@ -1210,43 +1202,6 @@ class _RoundButton extends StatelessWidget {
         const SizedBox(height: 6),
         Text(label, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
       ],
-    );
-  }
-}
-
-/// One setting, big enough to hit without looking twice; coral when on.
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.label, required this.value, required this.on, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: on ? scheme.primaryContainer : scheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(SmileRadius.l),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(SmileRadius.l),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(SmileSpacing.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: on ? scheme.primary : scheme.onSurface),
-              const SizedBox(height: SmileSpacing.s),
-              Text(label),
-              const SizedBox(height: 2),
-              Text(value, style: TextStyle(fontSize: 12.5, color: on ? scheme.primary : scheme.onSurfaceVariant)),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

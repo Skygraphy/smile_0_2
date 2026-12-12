@@ -951,7 +951,7 @@ class SmileTextsEn extends SmileTexts {
   String get settings => 'Settings';
 
   @override
-  String get videoSound => 'Videos with sound';
+  String get videoSound => 'Video sound';
 
   @override
   String get videoSoundHint => 'Off: videos play muted on this Frame.';
