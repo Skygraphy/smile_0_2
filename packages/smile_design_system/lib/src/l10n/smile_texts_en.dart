@@ -1341,6 +1341,31 @@ class SmileTextsEn extends SmileTexts {
   String get yesterday => 'Yesterday';
 
   @override
+  String get historyDone => 'done';
+
+  @override
+  String historyMoreChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more changes',
+      one: 'and 1 more change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyMorePosts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more messages',
+      one: 'and 1 more message',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get removeAll => 'Remove all';
 
   @override

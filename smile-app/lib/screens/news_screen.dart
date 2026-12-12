@@ -443,30 +443,40 @@ class _NewsScreenState extends State<NewsScreen> with SyncReload {
             children: [
               // How it works, said once (2026-11-26).
               SmileSectionHint(icon: SmileIcons.help, text: t.historyHint),
-              for (final entry in _history)
+              for (final row in _historyRows())
                 Builder(
                   builder: (context) {
+                    final entry = row.entry;
                     final data = Map<String, dynamic>.from((entry['data'] as Map?) ?? const {});
                     final canOpen = _hasTarget(data);
-                    final id = entry['id'] as String;
+                    final more = row.more == 0
+                        ? null
+                        : data['type'] == 'new_photo'
+                            ? t.historyMorePosts(row.more)
+                            : t.historyMoreChanges(row.more);
                     // Dealt with = gone (decision 2026-10-06): swipe removes it
-                    // unopened, a tap opens its target and removes it.
+                    // unopened, a tap opens its target and removes it -- a
+                    // grouped row (2026-12-12) all of its entries.
                     return Dismissible(
-                      key: ValueKey(id),
+                      key: ValueKey(row.ids.first),
                       background: _dismissBackground(context, Alignment.centerLeft),
                       secondaryBackground: _dismissBackground(context, Alignment.centerRight),
-                      onDismissed: (_) => _dismiss([id]),
+                      onDismissed: (_) => _dismiss(row.ids),
                       child: SmileObjectTile(
                         leading: SmileTypeBadge(icon: _historyIcon(data['type'] as String?), child: _historyImage(data)),
                         title: entry['title'] as String,
-                        subtitle: entry['body'] as String,
-                        subtitleMaxLines: 5, // the whole message, never cut off (Fund 43)
+                        subtitle: [
+                          row.body,
+                          ?more,
+                          if (row.done) '✓ ${t.historyDone}',
+                        ].join('\n'),
+                        subtitleMaxLines: 6, // the whole message, never cut off (Fund 43)
                         trailing: Text(
                           _when(t, DateTime.parse(entry['created_at'] as String).toLocal()),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: muted),
                         ),
                         onTap: () {
-                          unawaited(_dismiss([id]));
+                          unawaited(_dismiss(row.ids));
                           if (canOpen) openNotificationTarget(data);
                         },
                       ),
@@ -509,6 +519,81 @@ class _NewsScreenState extends State<NewsScreen> with SyncReload {
       ],
     );
   }
+
+  /// The Verlauf only remembers (2026-12-12): it never asks -- a question
+  /// still open stands above under "Offen" with its buttons, so it's left
+  /// out here; an answered one says "erledigt". The push's "Antworten unter
+  /// Neuigkeiten" / "Soll es auf … laufen?" is dropped. Several Frame
+  /// changes per Frame, or new photos per album, on one day are one row.
+  List<_HistoryRow> _historyRows() {
+    final inbox = _inbox;
+    final requests = [...?inbox?.membershipRequests, ...?inbox?.managedMembershipRequests];
+    bool open(Map<String, dynamic> data) {
+      final channel = data['channel_id'] as String?;
+      final space = data['space_id'] as String?;
+      return switch (data['type']) {
+        'request_created' => requests.any((r) =>
+            r.direction == RequestDirection.request &&
+            r.channelId == channel &&
+            (data['person_name'] == null || r.counterpartDisplayName == data['person_name'])),
+        'channel_membership_invite' =>
+          requests.any((r) => r.direction == RequestDirection.invite && r.channelId == channel),
+        'channel_share_invite' => (inbox?.shareRequests ?? const <ChannelRequest>[])
+            .any((r) => r.direction == RequestDirection.invite && r.channelId == channel),
+        'space_co_owner_invite' => _coAdminInvites.any((i) => i.spaceId == space),
+        'album_creator_invite' => _albumCreatorInvites.any((i) => i.spaceId == space),
+        'frame_admin_invite' => _frameAdminInvites.any((i) => i.frameId == data['frame_id'] || i.frameName == data['frame_name']),
+        'invite_proposal' => _proposals.any((p) => p['channel_id'] == channel),
+        _ => false,
+      };
+    }
+
+    const questions = {
+      'request_created',
+      'channel_membership_invite',
+      'channel_share_invite',
+      'space_co_owner_invite',
+      'album_creator_invite',
+      'frame_admin_invite',
+      'invite_proposal',
+    };
+    final rows = <_HistoryRow>[];
+    final groups = <String, _HistoryRow>{};
+    for (final entry in _history) {
+      final data = Map<String, dynamic>.from((entry['data'] as Map?) ?? const {});
+      final type = data['type'] as String?;
+      if (questions.contains(type) && open(data)) continue;
+      final day = DateTime.parse(entry['created_at'] as String).toLocal();
+      final dayKey = '${day.year}-${day.month}-${day.day}';
+      final groupKey = switch (type) {
+        // Same heading only: "Küche läuft wieder" must not vanish among album switches.
+        'frame_changed' => 'f|${data['space_id']}|${data['frame_name']}|${entry['title']}|$dayKey',
+        'new_photo' => 'p|${data['channel_id']}|$dayKey',
+        _ => null,
+      };
+      final existing = groupKey == null ? null : groups[groupKey];
+      if (existing != null) {
+        existing.ids.add(entry['id'] as String);
+        existing.more++;
+        continue;
+      }
+      final row = _HistoryRow(
+        entry: entry,
+        ids: [entry['id'] as String],
+        body: _withoutQuestion(entry['body'] as String),
+        done: questions.contains(type),
+      );
+      rows.add(row);
+      if (groupKey != null) groups[groupKey] = row;
+    }
+    return rows;
+  }
+
+  static final _questionTail = RegExp(
+    r'\s*(Annehmen unter Neuigkeiten\.|Antworten unter Neuigkeiten\.|Soll es auf .+ laufen\?|Accept under Activity\.|Answer under Activity\.|Should it play on .+\?)\s*$',
+  );
+
+  String _withoutQuestion(String body) => body.replaceFirst(_questionTail, '');
 
   /// Removes history entries -- from the screen at once, then for good.
   Future<void> _dismiss(List<String> ids) async {
@@ -596,4 +681,16 @@ class _NewsScreenState extends State<NewsScreen> with SyncReload {
     if (time.year == yesterday.year && time.month == yesterday.month && time.day == yesterday.day) return t.yesterday;
     return '${two(time.day)}.${two(time.month)}.';
   }
+}
+
+/// One line in the Verlauf: the newest entry, plus the ids of all it
+/// stands for when grouped (2026-12-12).
+class _HistoryRow {
+  _HistoryRow({required this.entry, required this.ids, required this.body, required this.done});
+
+  final Map<String, dynamic> entry;
+  final List<String> ids;
+  final String body;
+  final bool done;
+  int more = 0;
 }

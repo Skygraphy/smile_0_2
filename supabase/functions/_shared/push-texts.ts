@@ -314,11 +314,17 @@ const de = {
   stillOngoing: (title: string): string => `${title} (weiterhin)`,
 
   // --- trash ---
-  trashed: (p: { actor: Who; kind: "channel" | "space"; name: string; purgeAt: string | null }): Notice => ({
+  // canRestore (2026-12-12): only Admins/Co-Admins can undo it -- only
+  // they read the deadline, with where; the others just what happened.
+  trashed: (p: { actor: Who; kind: "channel" | "space"; name: string; purgeAt: string | null; canRestore?: boolean }): Notice => ({
     title: p.kind === "channel" ? "Album gelöscht" : "Space gelöscht",
-    body: `${p.actor ?? de.someone} hat ${p.kind === "channel" ? `das Album ${p.name}` : `den Space ${p.name} mit allen Alben und Frames`} gelöscht. Bis ${
-      p.purgeAt ? germanDate(p.purgeAt) : "in 30 Tagen"
-    } kann das noch rückgängig gemacht werden.`,
+    body: p.canRestore === false
+      ? (p.kind === "channel"
+        ? `${p.actor ?? de.someone} hat das Album ${p.name} gelöscht.`
+        : `${p.actor ?? de.someone} hat den Space ${p.name} gelöscht. Die Alben darin siehst du nicht mehr.`)
+      : `${p.actor ?? de.someone} hat ${p.kind === "channel" ? `das Album ${p.name}` : `den Space ${p.name} mit allen Alben und Frames`} gelöscht. Bis ${
+        p.purgeAt ? germanDate(p.purgeAt) : "in 30 Tagen"
+      } kannst du das im Papierkorb unter Neuigkeiten rückgängig machen.`,
   }),
   restored: (p: { actor: Who; kind: "channel" | "space"; name: string }): Notice => ({
     title: p.kind === "channel" ? "Album wiederhergestellt" : "Space wiederhergestellt",

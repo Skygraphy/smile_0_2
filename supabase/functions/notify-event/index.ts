@@ -183,19 +183,23 @@ async function trashChanged(
   let name: string;
   let deletedAt: string | null;
   const recipients = new Set<string>();
+  // Who can undo it: the Space's Admin and Co-Admins (2026-12-12).
+  let managers: string[] = [];
 
   if (kind === "channel") {
-    const { data: channel } = await supabaseAdmin.from("channels").select("name, deleted_at").eq("id", id).maybeSingle();
+    const { data: channel } = await supabaseAdmin.from("channels").select("name, deleted_at, space_id").eq("id", id).maybeSingle();
     if (!channel) return;
     name = channel.name as string;
     deletedAt = channel.deleted_at as string | null;
+    managers = await spaceManagerIds(supabaseAdmin, channel.space_id as string);
     for (const u of await channelAudience(supabaseAdmin, id)) recipients.add(u);
   } else {
     const { data: space } = await supabaseAdmin.from("spaces").select("name, deleted_at").eq("id", id).maybeSingle();
     if (!space) return;
     name = space.name as string;
     deletedAt = space.deleted_at as string | null;
-    for (const u of await spaceManagerIds(supabaseAdmin, id)) recipients.add(u);
+    managers = await spaceManagerIds(supabaseAdmin, id);
+    for (const u of managers) recipients.add(u);
     const { data: channels } = await supabaseAdmin.from("channels").select("id").eq("space_id", id);
     for (const c of channels ?? []) {
       for (const u of await channelAudience(supabaseAdmin, c.id as string)) recipients.add(u);
@@ -203,11 +207,14 @@ async function trashChanged(
   }
   if (actorId) recipients.delete(actorId);
 
-  const notification = (t: PushTexts) =>
+  const notification = (canRestore: boolean) => (t: PushTexts) =>
     event === "trashed"
-      ? t.trashed({ actor, kind, name, purgeAt: deletedAt ? purgeAfter(deletedAt) : null })
+      ? t.trashed({ actor, kind, name, purgeAt: deletedAt ? purgeAfter(deletedAt) : null, canRestore })
       : t.restored({ actor, kind, name });
-  await pushNotificationToUsers(supabaseAdmin, [...recipients], notification, { type: `${kind}_${event}` });
+  const canUndo = [...recipients].filter((u) => managers.includes(u));
+  const others = [...recipients].filter((u) => !managers.includes(u));
+  if (canUndo.length > 0) await pushNotificationToUsers(supabaseAdmin, canUndo, notification(true), { type: `${kind}_${event}` });
+  if (others.length > 0) await pushNotificationToUsers(supabaseAdmin, others, notification(false), { type: `${kind}_${event}` });
 }
 
 async function requestDecided(supabaseAdmin: Admin, table: string, id: string, actorId: string | null) {

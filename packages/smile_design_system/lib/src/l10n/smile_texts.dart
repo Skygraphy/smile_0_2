@@ -2234,6 +2234,24 @@ abstract class SmileTexts {
   /// **'Gestern'**
   String get yesterday;
 
+  /// No description provided for @historyDone.
+  ///
+  /// In de, this message translates to:
+  /// **'erledigt'**
+  String get historyDone;
+
+  /// No description provided for @historyMoreChanges.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{und 1 weitere Änderung} other{und {count} weitere Änderungen}}'**
+  String historyMoreChanges(int count);
+
+  /// No description provided for @historyMorePosts.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{und 1 weitere Nachricht} other{und {count} weitere Nachrichten}}'**
+  String historyMorePosts(int count);
+
   /// No description provided for @removeAll.
   ///
   /// In de, this message translates to:

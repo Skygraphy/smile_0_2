@@ -242,9 +242,13 @@ export const en: PushTexts = {
   // --- trash ---
   trashed: (p) => ({
     title: p.kind === "channel" ? "Album deleted" : "Space deleted",
-    body: `${p.actor ?? en.someone} deleted ${p.kind === "channel" ? `the album ${p.name}` : `the Space ${p.name} with all its albums and Frames`}. It can be restored until ${
-      p.purgeAt ? englishDate(p.purgeAt) : "30 days from now"
-    }.`,
+    body: p.canRestore === false
+      ? (p.kind === "channel"
+        ? `${p.actor ?? en.someone} deleted the album ${p.name}.`
+        : `${p.actor ?? en.someone} deleted the Space ${p.name}. You no longer see its albums.`)
+      : `${p.actor ?? en.someone} deleted ${p.kind === "channel" ? `the album ${p.name}` : `the Space ${p.name} with all its albums and Frames`}. You can restore it from the Trash under Activity until ${
+        p.purgeAt ? englishDate(p.purgeAt) : "30 days from now"
+      }.`,
   }),
   restored: (p) => ({
     title: p.kind === "channel" ? "Album restored" : "Space restored",
