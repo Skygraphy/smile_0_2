@@ -1310,7 +1310,7 @@ class SmileTextsDe extends SmileTexts {
       count,
       locale: localeName,
       other: '$count Fotos',
-      one: 'Foto',
+      one: '1 Foto',
     );
     return '$_temp0';
   }
@@ -2832,7 +2832,10 @@ class SmileTextsDe extends SmileTexts {
 
   @override
   String get preferredFrameHint =>
-      'Im Album zeigt ⋮ → Auf Frame zeigen es dort sofort.';
+      'Wählst du hier einen Frame, zeigt „Auf Frame zeigen“ im Album gleich dort – ohne Nachfrage.';
+
+  @override
+  String get editAction => 'Bearbeiten';
 
   @override
   String get captionEdit => 'Titel bearbeiten';

@@ -201,7 +201,7 @@ class _NewsScreenState extends State<NewsScreen> with SyncReload {
     );
   }
 
-  String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+  String _date(DateTime d) => smileDeadline(context, d);
 
   @override
   Widget build(BuildContext context) {
@@ -670,17 +670,8 @@ class _NewsScreenState extends State<NewsScreen> with SyncReload {
     _ => SmileIcons.news,
   };
 
-  /// "14:05" today, "Gestern", else "03.10.".
-  String _when(SmileTexts t, DateTime time) {
-    final now = DateTime.now();
-    String two(int n) => n.toString().padLeft(2, '0');
-    if (time.year == now.year && time.month == now.month && time.day == now.day) {
-      return '${two(time.hour)}:${two(time.minute)}';
-    }
-    final yesterday = now.subtract(const Duration(days: 1));
-    if (time.year == yesterday.year && time.month == yesterday.month && time.day == yesterday.day) return t.yesterday;
-    return '${two(time.day)}.${two(time.month)}.';
-  }
+  /// One date style everywhere (2026-12-12): see smileWhen.
+  String _when(SmileTexts t, DateTime time) => smileWhen(context, time);
 }
 
 /// One line in the Verlauf: the newest entry, plus the ids of all it

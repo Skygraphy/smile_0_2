@@ -740,7 +740,7 @@
   "frameRevokedScreen": "Dieser Frame wurde abgeschaltet.\n\nEin Admin des Space kann ihn in der Smile-App wieder einschalten.",
   "frameNoPhotos": "Noch keine Fotos",
   "chooseAlbum": "Album wählen",
-  "postPhotos": "{count, plural, =1{Foto} other{{count} Fotos}}",
+  "postPhotos": "{count, plural, =1{1 Foto} other{{count} Fotos}}",
   "@postPhotos": {
     "placeholders": {
       "count": {
@@ -1350,7 +1350,8 @@
   "showOnFrameButton": "Zeigen",
   "preferredFrame": "Bevorzugter Frame",
   "preferredFrameAsk": "Jedes Mal fragen",
-  "preferredFrameHint": "Im Album zeigt ⋮ → Auf Frame zeigen es dort sofort.",
+  "preferredFrameHint": "Wählst du hier einen Frame, zeigt „Auf Frame zeigen“ im Album gleich dort – ohne Nachfrage.",
+  "editAction": "Bearbeiten",
   "captionEdit": "Titel bearbeiten",
   "captionShort": "Titel",
   "showCaptions": "Titel anzeigen",

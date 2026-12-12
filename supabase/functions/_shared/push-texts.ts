@@ -8,9 +8,11 @@ import { en } from "./push-texts-en.ts";
 export type Notice = { title: string; body: string };
 type Who = string | null;
 
+// "11. Jan. 2027" -- the same style as the app (2026-12-12).
 function germanDate(iso: string): string {
   const d = new Date(iso);
-  return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${d.getUTCFullYear()}`;
+  const months = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."];
+  return `${d.getUTCDate()}. ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 const de = {

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../services/perf.dart';
 import '../services/tips.dart';
 import '../services/tip_cards.dart';
@@ -361,23 +360,8 @@ class _ChannelsHomeScreenState extends State<ChannelsHomeScreen> with SyncReload
     ];
   }
 
-  String _relativeTime(DateTime time) {
-    final now = DateTime.now();
-    final local = time.toLocal();
-    final diff = now.difference(local);
-    final t = SmileTexts.of(context);
-    final language = Localizations.localeOf(context).toLanguageTag();
-    if (diff.inMinutes < 1) return t.timeJustNow;
-    if (diff.inMinutes < 60) return t.timeMinutesAgo(diff.inMinutes);
-    if (diff.inHours < 24 && now.day == local.day) return t.timeHoursAgo(diff.inHours);
-    final yesterday = now.subtract(const Duration(days: 1));
-    if (local.year == yesterday.year && local.month == yesterday.month && local.day == yesterday.day) {
-      return t.dateYesterday;
-    }
-    // "Di" -- the language's short weekday, without its dot.
-    if (diff.inDays < 7) return DateFormat.E(language).format(local).replaceAll('.', '');
-    return DateFormat(t.dateNumericShortPattern, language).format(local);
-  }
+  // One date style everywhere (2026-12-12): see smileWhen.
+  String _relativeTime(DateTime time) => smileWhen(context, time);
 
   @override
   Widget build(BuildContext context) {

@@ -1127,7 +1127,7 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
                   onPressed: () => _run(() => widget.membershipService.withdrawMembershipRequest(request.id)),
                 ),
               ),
-            if (isManager) SmileActionRow(icon: SmileIcons.invite, label: t.inviteToAlbum, onTap: _inviteMember),
+            // "Person einladen" is the button at the top (2026-12-12).
           ],
         ),
 
@@ -1178,7 +1178,6 @@ class _AlbumInfoScreenState extends State<AlbumInfoScreen> with SyncReload {
                     onPressed: () => _run(() => widget.membershipService.withdrawShareRequest(request.id)),
                   ),
                 ),
-              if (isManager && roster.callerManagesSpace) SmileActionRow(icon: SmileIcons.share, label: t.shareWithSpace, onTap: _inviteShare),
             ],
           ),
 

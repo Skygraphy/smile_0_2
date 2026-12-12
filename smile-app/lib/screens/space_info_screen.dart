@@ -697,7 +697,7 @@ class _SpaceInfoScreenState extends State<SpaceInfoScreen> with SyncReload {
                   await _load();
                 },
               ),
-            SmileActionRow(icon: SmileIcons.add, label: t.createAlbum, onTap: _createAlbum),
+            // "Album anlegen" is the button at the top (2026-12-12).
           ],
         ),
 
@@ -766,7 +766,7 @@ class _SpaceInfoScreenState extends State<SpaceInfoScreen> with SyncReload {
                   await _load();
                 },
               ),
-            SmileActionRow(icon: SmileIcons.add, label: t.connectFrame, onTap: _connectFrame),
+            // "Frame verbinden" is the button at the top (2026-12-12).
           ],
         ),
 

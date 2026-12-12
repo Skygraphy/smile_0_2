@@ -61,8 +61,7 @@ class _TrashScreenState extends State<TrashScreen> with SyncReload {
     }
   }
 
-  String _date(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+  String _date(DateTime d) => smileDeadline(context, d);
 
   @override
   Widget build(BuildContext context) {

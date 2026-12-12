@@ -194,7 +194,7 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
 
   /// The album strip always shows the running album (2026-10-14): it
   /// scrolls there when the page opens and whenever another one runs.
-  static const _albumTileWidth = 72.0;
+  static const _albumTileWidth = 84.0;
   final _albumStrip = ScrollController();
   String? _scrolledTo;
 
@@ -703,16 +703,30 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                     children: [
                       // A round or not one album: said here, and no album is
                       // marked "läuft gerade" (2026-10-14).
-                      _Label(
-                        framePlaysLabel(t, contentMode: frame.contentMode, playingRound: _playingRound(frame)) == null
-                            ? t.albums
-                            : [
-                                t.albums,
-                                [t.nowRunning, framePlaysLabel(t, contentMode: frame.contentMode, playingRound: _playingRound(frame))!].join(': '),
-                              ].join(' · '),
+                      // "Bearbeiten" here instead of a separate "Alben
+                      // verwalten" row further down (2026-12-12).
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _Label(
+                              framePlaysLabel(t, contentMode: frame.contentMode, playingRound: _playingRound(frame)) == null
+                                  ? t.albums
+                                  : [
+                                      t.albums,
+                                      [t.nowRunning, framePlaysLabel(t, contentMode: frame.contentMode, playingRound: _playingRound(frame))!].join(': '),
+                                    ].join(' · '),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: _openSettings,
+                            child: Text(t.editAction, style: TextStyle(color: scheme.primary, fontSize: 13.5)),
+                          ),
+                        ],
                       ),
                       SizedBox(
-                        height: 112,
+                        // Two lines for album names (2026-12-12).
+                        height: 128,
                         child: ListView.separated(
                           controller: _albumStrip,
                           scrollDirection: Axis.horizontal,
@@ -763,11 +777,9 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                                       child: albumCover(album.channelId, album.channelName, _covers, size: 52),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
+                                    _AlbumName(
                                       albumNameOf(album.channelId, album.channelName),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 11.5, color: current ? scheme.onSurface : scheme.onSurfaceVariant),
+                                      color: current ? scheme.onSurface : scheme.onSurfaceVariant,
                                     ),
                                     // Always in full -- only the album name is
                                     // shortened (2026-10-14).
@@ -852,6 +864,8 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                       Row(
                         children: [
                           Expanded(child: _Label(t.favoritesCount((_favorites ?? const []).length))),
+                          // Nothing to see with none yet (2026-12-12).
+                          if ((_favorites ?? const []).isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(bottom: SmileSpacing.s),
                             child: InkWell(
@@ -935,7 +949,6 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
                           (f, spaceId) => FrameControlsScreen(frame: f, spaceId: spaceId, frameService: _service),
                         ),
                       ),
-                      SmileActionRow(icon: SmileIcons.album, label: t.manageAlbums, onTap: _openSettings),
                       SmileActionRow(icon: SmileIcons.settings, label: t.settingsAndDevice, onTap: _openSettings),
                     ],
                   ),
@@ -1203,5 +1216,44 @@ class _RoundButton extends StatelessWidget {
         Text(label, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
       ],
     );
+  }
+}
+
+/// An album name under its cover on the Frame page (2026-12-12): up to two
+/// lines, broken only between words -- a word too long for the tile makes
+/// the text a little smaller instead of being cut in half.
+class _AlbumName extends StatelessWidget {
+  const _AlbumName(this.name, {required this.color});
+
+  final String name;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    return LayoutBuilder(builder: (context, box) {
+      var size = 11.5;
+      final words = name.split(RegExp(r'\s+'));
+      bool fits(double s) => words.every((word) {
+            final painter = TextPainter(
+              text: TextSpan(text: word, style: DefaultTextStyle.of(context).style.copyWith(fontSize: s)),
+              maxLines: 1,
+              textDirection: direction,
+              textScaler: scaler,
+            )..layout();
+            return painter.width <= box.maxWidth;
+          });
+      while (size > 9.5 && !fits(size)) {
+        size -= 0.5;
+      }
+      return Text(
+        name,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: size, color: color),
+      );
+    });
   }
 }

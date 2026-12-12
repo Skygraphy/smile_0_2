@@ -2195,7 +2195,7 @@ abstract class SmileTexts {
   /// No description provided for @postPhotos.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =1{Foto} other{{count} Fotos}}'**
+  /// **'{count, plural, =1{1 Foto} other{{count} Fotos}}'**
   String postPhotos(int count);
 
   /// No description provided for @postVideos.
@@ -4727,8 +4727,14 @@ abstract class SmileTexts {
   /// No description provided for @preferredFrameHint.
   ///
   /// In de, this message translates to:
-  /// **'Im Album zeigt ⋮ → Auf Frame zeigen es dort sofort.'**
+  /// **'Wählst du hier einen Frame, zeigt „Auf Frame zeigen“ im Album gleich dort – ohne Nachfrage.'**
   String get preferredFrameHint;
+
+  /// No description provided for @editAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get editAction;
 
   /// No description provided for @captionEdit.
   ///

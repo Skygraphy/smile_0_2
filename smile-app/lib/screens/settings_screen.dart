@@ -356,18 +356,30 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                     ),
                   ),
                 ),
-                if (profile.handle != null)
-                  Center(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(SmileRadius.s),
-                      onTap: _editHandle,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                        child: Text('@${profile.handle}',
-                            style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
+                // The Smile name only here (2026-12-12): tap to change it.
+                Center(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(SmileRadius.s),
+                    onTap: _editHandle,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(profile.handle != null ? '@${profile.handle}' : t.smileNameChoose,
+                                  style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
+                              const SizedBox(width: 6),
+                              Icon(SmileIcons.member, size: 15, color: scheme.primary),
+                            ],
+                          ),
+                          Text(t.smileNameSubtitle, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5)),
+                        ],
                       ),
                     ),
                   ),
+                ),
                 if (_errorMessage != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
@@ -377,14 +389,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                 // Smile name and the own card (2026-10-17): found and
                 // invited without an email address.
                 SmileInfoSection(
-                  title: t.smileName,
                   children: [
-                    SmileObjectTile(
-                      leading: Icon(SmileIcons.handle, color: scheme.onSurfaceVariant),
-                      title: profile.handle != null ? '@${profile.handle}' : t.smileNameChoose,
-                      subtitle: t.smileNameSubtitle,
-                      onTap: _editHandle,
-                    ),
                     SmileObjectTile(
                       leading: Icon(SmileIcons.card, color: scheme.onSurfaceVariant),
                       title: t.myCard,
@@ -540,8 +545,9 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                 ),
                 // "Hilfe & Feedback" (2026-11-20): only sending; the reports
                 // are worked on in the Verwaltung on smileapp.app.
+                // Help and About in one block (2026-12-12): the headings only
+                // repeated their single entry.
                 SmileInfoSection(
-                  title: t.helpSection,
                   children: [
                     SmileObjectTile(
                       leading: Icon(SmileIcons.help, color: scheme.onSurfaceVariant),
@@ -550,12 +556,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                       trailing: Icon(SmileIcons.chevron, size: 16, color: scheme.onSurfaceVariant),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FeedbackScreen())),
                     ),
-                  ],
-                ),
-                // "Über Smile" (2026-11-10): Impressum, Datenschutz, Lizenzen.
-                SmileInfoSection(
-                  title: t.aboutSmile,
-                  children: [
+                    // "Über Smile" (2026-11-10): Impressum, Datenschutz, Lizenzen.
                     FutureBuilder<PackageInfo>(
                       future: PackageInfo.fromPlatform(),
                       builder: (context, info) => SmileObjectTile(
