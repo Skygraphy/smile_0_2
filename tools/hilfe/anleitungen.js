@@ -372,7 +372,7 @@ module.exports = [
       { where: 'handy', h: 'Nachtruhe und Uhr', p: [`In der Wiedergabe schaltest du die <b>Nachtruhe</b> ein: Nachts bleibt der Bildschirm dunkel und spart Strom. Mit ${ui('Große Uhr mit Datum')} zeigt der Frame oben rechts Uhrzeit, Wochentag und Datum.`],
         img: [['ch08', 'Nachtruhe', 'Nachtruhe.'], ['ch08', 'Am Tablet: große Uhr', 'Die große Uhr.']] },
       { where: 'handy', h: 'Name und Bild', p: [`Über ⋮ → ${ui('Bild ändern')} bekommt der Frame ein Bild, an dem ihn alle in der Liste erkennen. Auf der Seite des Frames (⋮ → ${ui('Einstellungen & Gerät')}) siehst du Akku, App-Version und Gerät.`],
-        img: [['ch13', 'Bild für den Frame', 'Der Frame mit eigenem Bild.']] },
+        img: [['demo', 'Fernbedienung', 'Der Frame mit eigenem Bild.']] },
     ],
     fix: [
       `<b>Der Frame ist offline:</b> WLAN und Strom am Tablet prüfen. Hilft das nicht, gibt es in der Fernbedienung über ⋮ ${ui('Frame neu verbinden')} – für dasselbe oder ein neues Tablet. Alben und Einstellungen bleiben erhalten.`,

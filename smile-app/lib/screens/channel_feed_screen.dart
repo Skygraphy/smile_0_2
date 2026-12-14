@@ -547,12 +547,22 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
           color: _ownSpace ? Theme.of(context).colorScheme.primary : muted,
         ),
         const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            t.albumHeaderLine(spaceName, t.personCount(count)),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
+        // Only the Space name gives way (2026-12-14): the count is
+        // a person icon + number that always keeps its room.
+        Flexible(
+          child: Text(spaceName, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+        ),
+        Text(' · ', style: style),
+        Semantics(
+          label: t.personCount(count),
+          excludeSemantics: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(SmileIcons.person, size: 13, color: muted),
+              const SizedBox(width: 2),
+              Text('$count', style: style),
+            ],
           ),
         ),
       ],
@@ -1623,7 +1633,7 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  SmileFitText(_shownName),
+                                  SmileFitText(_shownName, minScale: 0.72),
                                   _headerLine(t),
                                 ],
                               ),
