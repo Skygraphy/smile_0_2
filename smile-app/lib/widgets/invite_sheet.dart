@@ -122,7 +122,13 @@ class _InviteSheetState extends State<_InviteSheet> {
   @override
   void initState() {
     super.initState();
-    if (widget.simple) unawaited(_loadContacts(ask: false));
+    // After the first frame: the texts (SmileTexts) are not readable in
+    // initState (2026-12-14, the testsuite found the row missing).
+    if (widget.simple) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_loadContacts(ask: false));
+      });
+    }
   }
 
   Future<void> _loadContacts({required bool ask}) async {

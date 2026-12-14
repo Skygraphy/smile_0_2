@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:smile_app/main.dart' as app;
@@ -226,7 +227,7 @@ void main() {
 
       c.clearMessages();
       c.step('Space ohne Frame', 'Zurück, unten Spaces, Familie Berger.',
-          'Bei Frames: 0 Frames, Noch kein Frame und Frame verbinden.', explain: 'Wohnzimmer ist auch hier verschwunden.');
+          'Bei Frames: 0 Frames und Noch kein Frame. Frame verbinden steht oben bei den Knöpfen.', explain: 'Wohnzimmer ist auch hier verschwunden.');
       await home();
       await openSpace('Familie Berger');
       await scrollTo(c.find_('Noch kein Frame'));
@@ -234,8 +235,9 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Frame verbinden', 'Auf Frame verbinden tippen.', 'Frame einrichten: ein Name für den neuen Frame.', kind: 'Abzweigung',
+      c.step('Frame verbinden', 'Ganz nach oben, dort auf Frame verbinden tippen.', 'Frame einrichten: ein Name für den neuen Frame.', kind: 'Abzweigung',
           explain: 'Von hier aus könnte Anna das Tablet neu verbinden (Kapitel 6). Sie geht zurück.');
+      await toTop();
       await until(CreateFrameScreen, () => c.tap('Frame verbinden', last: true));
       c.screen('Frame einrichten');
       await c.check('Frame einrichten', () => c.waitFor('Frame einrichten', seconds: 5));
@@ -324,9 +326,11 @@ void main() {
       c.screen('Papierkorb');
       await c.check('Geburtstage', () => c.waitFor('Geburtstage', seconds: 10));
       await c.check('Gelöscht von Anna', () => c.waitFor('~gelöscht von Anna Berger', seconds: 3));
-      await c.check('Ganz zu lesen', () => c.fullyShown(find.textContaining('endgültig weg am').evaluate().isEmpty
-          ? ''
-          : (tester.widget<Text>(find.textContaining('endgültig weg am').first).data ?? '')));
+      // The line is a Text.rich (no .data): its own paragraph is asked directly.
+      await c.check('Ganz zu lesen', () => eventually(() {
+            final hits = find.textContaining('endgültig weg am').evaluate();
+            return hits.isNotEmpty && hits.every((e) => e.renderObject is RenderParagraph && !(e.renderObject! as RenderParagraph).didExceedMaxLines);
+          }, seconds: 5));
       await c.snap();
 
       c.clearMessages();

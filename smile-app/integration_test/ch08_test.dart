@@ -186,12 +186,18 @@ void main() {
 
       // ================================================================ Lieblingsbilder
       c.clearMessages();
-      c.step('Lieblingsbilder: noch keine', 'Nach unten wischen, bei Lieblingsbilder auf Alle ansehen.',
-          'Lieblingsbilder: Noch keine Lieblingsbilder, darunter der Hinweis und Hinzufügen.',
-          explain: 'Lieblingsbilder gehören zu einem Frame. Er kann sie als eigene Runde abspielen.');
-      await scrollTo(find.text('Alle ansehen'));
+      c.step('Lieblingsbilder: noch keine', 'Nach unten wischen bis Lieblingsbilder, dann oben rechts die drei Punkte, Lieblingsbilder.',
+          'Auf der Frame-Seite steht bei LIEBLINGSBILDER · 0 nur der Hinweis, wie man eines merkt (kein Alle ansehen). '
+              'Über das Menü: Lieblingsbilder: Noch keine Lieblingsbilder, darunter der Hinweis und Hinzufügen.',
+          explain: 'Lieblingsbilder gehören zu einem Frame. Er kann sie als eigene Runde abspielen. Alle ansehen erscheint erst ab dem ersten.');
+      await scrollTo(c.find_('~Am Frame mit dem Herz merken'));
       await c.check('LIEBLINGSBILDER · 0', () => c.waitFor('LIEBLINGSBILDER · 0', seconds: 5));
-      await until(FrameFavoritesScreen, () => tapExact('Alle ansehen'));
+      await c.check('Hinweis statt Alle ansehen', () async =>
+          await c.waitFor('~Am Frame mit dem Herz merken', seconds: 3) && await c.gone('Alle ansehen', seconds: 1));
+      await until(FrameFavoritesScreen, () async {
+        await menu();
+        await tapExact('Lieblingsbilder');
+      });
       c.screen('Lieblingsbilder');
       await c.check('Noch keine', () => c.waitFor('Noch keine Lieblingsbilder', seconds: 8));
       await c.snap();
@@ -501,14 +507,14 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Schalter', 'Langsamer Zoom, Bild dreht sich mit dem Frame, Neue Fotos sofort zeigen, Titel anzeigen und Videos mit Ton je einmal aus- und wieder einschalten.',
+      c.step('Schalter', 'Langsamer Zoom, Bild dreht sich mit dem Frame, Neue Fotos sofort zeigen, Titel anzeigen und Ton bei Videos je einmal aus- und wieder einschalten.',
           'Am Ende stehen alle wie vorher.', explain: 'Jeder Schalter speichert sofort.');
       for (final (title, column) in const [
         ('Langsamer Zoom', 'slow_zoom'),
         ('Bild dreht sich mit dem Frame', 'rotate_with_device'),
         ('Neue Fotos sofort zeigen', 'show_new_immediately'),
         ('Titel anzeigen', 'show_captions'),
-        ('Videos mit Ton', 'video_sound'),
+        ('Ton bei Videos', 'video_sound'),
       ]) {
         final was = (await frameRow())[column] as bool;
         await flip(title);
@@ -768,12 +774,15 @@ void main() {
 
       // ================================================================ Frame-Seite
       c.clearMessages();
-      c.step('Alben verwalten', 'Ganz unten auf Alben verwalten.',
+      c.step('Alben bearbeiten', 'Oben bei Alben rechts auf Bearbeiten.',
           'Die Seite von Wohnzimmer: Bild und Name, Frame in Familie Berger · Aktiv; Status mit Gerät, Zuletzt gesehen, App-Version und Akku; '
               'Einstellungen; Zeigt mit Sommerurlaub 2026 und Geburtstage (Läuft gerade).',
           explain: 'Wie bei Album und Space: alles über den Frame auf einer Seite.');
-      await scrollTo(c.find_('Alben verwalten'));
-      await until(FrameSettingsScreen, () => c.tap('Alben verwalten'));
+      final page = find.byType(Scrollable).first;
+      if (page.evaluate().isNotEmpty) tester.state<ScrollableState>(page).position.jumpTo(0);
+      await c.settle();
+      await scrollTo(find.text('Bearbeiten'));
+      await until(FrameSettingsScreen, () => tapExact('Bearbeiten'));
       c.screen('Frame-Seite');
       await c.check('Status', () async =>
           await c.waitFor('Zuletzt gesehen', seconds: 8) && await c.waitFor('App-Version', seconds: 1) && await c.waitFor('Akku', seconds: 1));
@@ -781,11 +790,11 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Ton auf der Frame-Seite', 'Videos mit Ton aus- und wieder einschalten.', 'Am Ende an wie vorher.',
+      c.step('Ton auf der Frame-Seite', 'Ton bei Videos aus- und wieder einschalten.', 'Am Ende an wie vorher.',
           explain: 'Derselbe Schalter wie auf der Fernbedienung.');
-      await flip('Videos mit Ton');
+      await flip('Ton bei Videos');
       await c.check('Server: Ton aus', () => saved('video_sound', false));
-      await flip('Videos mit Ton');
+      await flip('Ton bei Videos');
       await c.check('Server: Ton an', () => saved('video_sound', true));
       await c.snap();
 
@@ -949,15 +958,18 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Keine weiteren Alben', 'Noch einmal Album hinzufügen.',
-          'Es gibt keine weiteren Alben, die dieser Space sehen kann. mit Schließen.', kind: 'Abzweigung',
-          explain: 'Alle Alben sind schon auf dem Frame.');
+      c.step('Nur noch fremde Alben', 'Noch einmal Album hinzufügen, dann daneben tippen.',
+          'Album hinzufügen zeigt nur noch Wanderungen, blass: Gehört zum Space Familie Huber – nur dessen Admin kann es auf einen Frame bringen. '
+              'Ein Tipp daneben schließt die Auswahl.', kind: 'Abzweigung',
+          explain: 'Alle Alben von Familie Berger sind schon auf dem Frame. Lenas Album steht da, damit man sieht, warum es fehlt.');
       await addAlbum();
-      await c.check('Hinweis', () => c.waitFor('Es gibt keine weiteren Alben', seconds: 5));
+      await c.check('Wanderungen mit Erklärung', () async =>
+          await c.waitFor('~Gehört zum Space Familie Huber', seconds: 5) && await c.waitFor('Wanderungen', seconds: 1));
       await c.snap();
-      await c.tap('Schließen', last: true);
+      await c.tapAt(const Offset(200, 100), 'Schließen');
       c.screen('Frame-Seite');
-      await c.check('Hinweis zu', () => c.gone('Es gibt keine weiteren Alben', seconds: 3));
+      await c.check('Auswahl zu', () => c.gone('~Gehört zum Space Familie Huber', seconds: 3));
+      await c.check('Server: weiter drei Alben', () async => (await assigned()).length == 3);
 
       c.clearMessages();
       c.step('Weihnachten wieder weg', 'Weihnachten, Vom Frame entfernen, Entfernen.', 'Bei Diese Alben laufen hier stehen Sommerurlaub 2026 und Geburtstage.',

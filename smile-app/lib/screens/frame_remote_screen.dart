@@ -402,7 +402,8 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
     if (!mounted) return;
     // The Frame is gone: no remote for it any more (Fund 47, 2026-10-27).
     if (deleted == true) {
-      Navigator.of(context).pop();
+      // Only if still on top (see FrameSettingsScreen._delete).
+      if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop();
       return;
     }
     await _load();

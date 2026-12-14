@@ -163,7 +163,11 @@ class _FrameSettingsScreenState extends State<FrameSettingsScreen> with SyncRelo
     try {
       await widget.frameService.deleteFrame(_frame.id);
       // true = deleted: whoever opened this page closes its own too (Fund 47).
-      if (mounted) Navigator.of(context).pop(true);
+      // Only while this page is still on top: the sync push about the deleted
+      // Frame may already have closed everything back to the start page
+      // (closeIfGone) -- a second pop then removed the start page itself
+      // and left a white screen (testsuite 2026-12-14).
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) setState(() => _errorMessage = t.actionFailed(errorReason(context, e)));
     }

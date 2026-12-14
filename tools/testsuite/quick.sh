@@ -27,6 +27,9 @@ for ch in "${CHAPTERS[@]}"; do
     # A chapter that crashed has no failed check: never count it as green.
     grep -q "TEST-RAHMEN MELDET FEHLER\|ABGEBROCHEN" "out/${ch}_run.log" && res="ROT abgebrochen ($res)"
     echo "$(date +%H:%M) $ch Versuch $try: $res  [$(tail -1 "out/${ch}_run.log")]"
+    # Zeiten-Protokoll (2026-12-14): eine Zeile pro Versuch.
+    t=$(tail -1 "out/${ch}_run.log" | sed -n "s/^Bauen: \([0-9]*\) s, Vorbereiten: \([0-9]*\) s, Kapitel: \([0-9]*\) s.*/\1;\2;\3/p")
+    echo "$(date +%F\ %T);$ch;$try;${t:-;;};${res%% *}" >> out/zeiten.csv
     case "$res" in grün*) summary+=("$ch $res"); break;; esac
     rm -rf "out/${ch}_fail_$try"; cp -r "out/$ch" "out/${ch}_fail_$try" 2>/dev/null
     [ "$try" = 3 ] && summary+=("$ch $res")

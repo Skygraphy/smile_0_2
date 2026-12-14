@@ -173,12 +173,12 @@ void main() {
             await c.check('Server: $label', () => saved('fill_mode', value));
           }
         });
-        await own('Am Tablet selbst: Schalter', 'Am Tablet Langsamer Zoom, Videos mit Ton, Große Uhr mit Datum, Absender einblenden, Titel anzeigen, '
+        await own('Am Tablet selbst: Schalter', 'Am Tablet Langsamer Zoom, Ton bei Videos, Große Uhr mit Datum, Absender einblenden, Titel anzeigen, '
             'Neue Fotos sofort zeigen und Bild dreht sich mit je zweimal antippen.',
             'Am Ende ist alles wie vorher.', 'Ein Tipp schaltet um; gewählt ist, was koralle umrandet ist.', () async {
           for (final (label, column) in const [
             ('Langsamer Zoom', 'slow_zoom'),
-            ('Videos mit Ton', 'video_sound'),
+            ('Ton bei Videos', 'video_sound'),
             ('Große Uhr mit Datum', 'show_clock'),
             ('Absender einblenden', 'show_sender'),
             ('Titel anzeigen', 'show_captions'),

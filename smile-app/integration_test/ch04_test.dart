@@ -446,11 +446,11 @@ void main() {
       }
 
       c.step('Diashow: Menü', 'Auf den Bildschirm tippen, dann oben rechts auf die drei Punkte.',
-          'Oben links Zurück, das Album und die Position; das Menü zeigt Anhalten, Videos mit Ton, Titel anzeigen und Einstellungen …',
+          'Oben links Zurück, das Album und die Position; das Menü zeigt Anhalten, Ton bei Videos, Titel anzeigen und Einstellungen …',
           explain: 'Seit 0.0.18 hat die Diashow am Handy eine Leiste wie andere Foto-Apps: Zurück links, drei Punkte rechts, direkt auf dem Foto.');
       await openMenu();
       await c.check('Menü mit Anhalten, Ton, Titel und Einstellungen', () async =>
-          await c.waitFor('Anhalten', seconds: 1) && await c.waitFor('Videos mit Ton', seconds: 1) &&
+          await c.waitFor('Anhalten', seconds: 1) && await c.waitFor('Ton bei Videos', seconds: 1) &&
           await c.waitFor('Titel anzeigen', seconds: 1));
       await c.snap();
 
@@ -479,18 +479,18 @@ void main() {
       await c.check('Menü bietet wieder Anhalten', () => c.waitFor('Anhalten', seconds: 2));
       await c.snap();
 
-      c.step('Diashow: Ton und Titel im Menü', 'Videos mit Ton wählen, dann im Menü Titel anzeigen; danach beides noch einmal.',
+      c.step('Diashow: Ton und Titel im Menü', 'Ton bei Videos wählen, dann im Menü Titel anzeigen; danach beides noch einmal.',
           'Jeder Haken springt um und wieder zurück.', kind: 'Abzweigung',
           explain: 'Ton und Titel lassen sich direkt im Menü umschalten, ohne die Einstellungen zu öffnen. Die Testsuite liest die Wahl jedes Mal am Handy nach.');
       final soundBefore = (await menuPrefs())['sound'] ?? true;
       final captionsBefore = (await menuPrefs())['captions'] ?? true;
-      await menuItem('Videos mit Ton');
+      await menuItem('Ton bei Videos');
       await c.check('Ton umgeschaltet', () async => ((await menuPrefs())['sound'] ?? true) != soundBefore);
       await openMenu();
       await menuItem('Titel anzeigen');
       await c.check('Titel umgeschaltet', () async => ((await menuPrefs())['captions'] ?? true) != captionsBefore);
       await openMenu();
-      await menuItem('Videos mit Ton');
+      await menuItem('Ton bei Videos');
       await openMenu();
       await menuItem('Titel anzeigen');
       await c.check('Beides wieder wie vorher', () async {
@@ -559,10 +559,10 @@ void main() {
       await option('Wenn passend', 'fill_mode', 'auto');
       await c.snap();
 
-      c.step('Diashow: Schalter', 'Langsamer Zoom, Videos mit Ton und Titel anzeigen je zweimal umschalten.',
+      c.step('Diashow: Schalter', 'Langsamer Zoom, Ton bei Videos und Titel anzeigen je zweimal umschalten.',
           'Jeder Schalter springt um und wieder zurück.', kind: 'Abzweigung',
           explain: 'Zoom lässt Fotos langsam größer werden; Ton spielt Videos mit Ton; Titel zeigt den Titel unten im Bild.');
-      for (final (label, key) in [('Langsamer Zoom', 'slow_zoom'), ('Videos mit Ton', 'sound'), ('Titel anzeigen', 'captions')]) {
+      for (final (label, key) in [('Langsamer Zoom', 'slow_zoom'), ('Ton bei Videos', 'sound'), ('Titel anzeigen', 'captions')]) {
         final before = (await slidePrefs())[key];
         for (var round = 0; round < 2; round++) {
           final f = find.text(label);

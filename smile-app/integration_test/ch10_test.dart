@@ -141,10 +141,16 @@ void main() {
         c.screen('Neuigkeiten');
       }
 
-      /// Taps a Verlauf entry by its text; counts as a tap on its kind ([title]).
+      /// A question once answered, as the Verlauf shows it (2026-12-12): without
+      /// "Annehmen/Antworten unter Neuigkeiten", with "✓ erledigt" below. While
+      /// still open it is not in the Verlauf at all, only above under its section.
+      String done(String body) =>
+          '${body.replaceFirst(RegExp(r'\s*(Annehmen|Antworten) unter Neuigkeiten\.$'), '')}\n✓ erledigt';
+
+      /// Taps a Verlauf entry by its text (from the start); counts as a tap on its kind ([title]).
       Future<void> entry(String body, String title) async {
         if (!await c.waitFor(body, seconds: 20)) throw TestFailure('Kein Eintrag: $body');
-        final f = find.text(body);
+        final f = c.find_(body);
         await tester.ensureVisible(f.first);
         await c.settle();
         await tester.tap(f.first, warnIfMissed: false);
@@ -167,7 +173,7 @@ void main() {
       // ================================================================ Der Verlauf
       c.step('Ausgangslage', 'Oben rechts auf Neuigkeiten (die Glocke) tippen.',
           'Unter Verlauf: zweimal Einladung beantwortet, von Lena und von Tom: sie haben die Einladung ins Album Geburtstage angenommen. '
-              'Dazu Lenas Einladung ins Album Wanderungen, die Anna in Kapitel 5 angenommen hat.',
+              'Dazu Lenas Einladung ins Album Wanderungen, die Anna in Kapitel 5 angenommen hat, mit ✓ erledigt.',
           explain: 'So endet Kapitel 5. Was andere tun, landet als Eintrag im Verlauf, auch wenn Smile gerade zu war. '
               'Einträge bleiben 30 Tage.');
       await c.check('Handy kann Pushes empfangen',
@@ -176,7 +182,7 @@ void main() {
       await c.check('Verlauf', () => c.waitFor('Verlauf', seconds: 10));
       await c.check('Lena', () => c.waitFor('Lena Huber hat die Einladung ins Album Geburtstage angenommen.', seconds: 5));
       await c.check('Tom', () => c.waitFor('Tom Berger hat die Einladung ins Album Geburtstage angenommen.', seconds: 5));
-      await c.check('Wanderungen', () => c.waitFor('Du wurdest ins Album Wanderungen eingeladen. Annehmen unter Neuigkeiten.', seconds: 5));
+      await c.check('Wanderungen', () => c.waitFor(done('Du wurdest ins Album Wanderungen eingeladen. Annehmen unter Neuigkeiten.'), seconds: 5));
       await c.snap();
 
       c.clearMessages();
@@ -411,26 +417,16 @@ void main() {
 
       c.clearMessages();
       c.step('Anfrage in Neuigkeiten', 'Auf die Glocke tippen.',
-          'Oben unter Anfragen: Geburtstage, Tom Berger möchte mitmachen, mit Häkchen und Kreuz. Unten im Verlauf: Neue Anfrage.',
-          explain: 'Die Anfrage bleibt oben stehen, bis Anna entschieden hat. Der Verlaufseintrag ist nur die Meldung dazu.');
+          'Oben unter Anfragen: Geburtstage, Tom Berger möchte mitmachen, mit Häkchen und Kreuz. Im Verlauf steht sie nicht.',
+          explain: 'Eine offene Frage steht nur oben, bis Anna entschieden hat. Der Verlauf erinnert nur und fragt nicht.');
       await openNews();
       await c.check('Anfragen', () => c.waitFor('Anfragen', seconds: 10));
-      await c.check('Verlauf', () => c.waitFor(asked, seconds: 5));
-      await c.snap();
-
-      c.clearMessages();
-      c.step('Anfrage-Eintrag antippen', 'Unten im Verlauf auf Neue Anfrage tippen.',
-          'Neuigkeiten bleibt offen, oben die Anfrage von Tom. Der Verlaufseintrag ist weg.',
-          explain: 'Antworten kann man nur hier; darum führt der Tipp zu Neuigkeiten.');
-      await entry(asked, 'Neue Anfrage');
-      c.screen('Neuigkeiten');
-      await c.check('Eintrag weg', () => c.gone(asked, seconds: 8));
-      await c.check('Anfrage bleibt', () => c.waitFor('Anfragen', seconds: 5));
+      await c.check('Nicht im Verlauf', () => c.gone('Tom Berger möchte im Album Geburtstage mitmachen.', seconds: 3));
       await c.snap();
 
       c.clearMessages();
       c.step('Anfrage annehmen', 'Bei Tom auf das Häkchen (Annehmen).',
-          'Die Anfrage ist weg. Tom bekommt die Mitteilung Anfrage beantwortet, Anna nicht.',
+          'Die Anfrage ist weg. Im Verlauf steht jetzt Tom Berger möchte im Album Geburtstage mitmachen, ✓ erledigt. Tom bekommt die Mitteilung Anfrage beantwortet, Anna nicht.',
           explain: 'Die Antwort geht an den, der gefragt hat.');
       final mark9 = pushes.length;
       await c.tap('Annehmen');
@@ -443,6 +439,7 @@ void main() {
         return pushes.skip(mark9).isEmpty;
       });
       await c.check('Anfragen weg', () => c.gone('Anfragen', seconds: 8));
+      await c.check('Im Verlauf erledigt', () => c.waitFor(done(asked), seconds: 8));
       await c.snap();
 
       await home();
@@ -488,11 +485,11 @@ void main() {
       c.clearMessages();
       c.step('Einladungs-Eintrag wegwischen', 'Im Verlauf den Eintrag Einladung ins Album nach rechts wegwischen.',
           'Der Eintrag ist weg.', kind: 'Abzweigung', explain: 'Wischen geht in beide Richtungen.');
-      await scrollTo(find.text(invited));
-      await tester.drag(find.text(invited), const Offset(600, 0));
+      await scrollTo(c.find_(done(invited)));
+      await tester.drag(c.find_(done(invited)).first, const Offset(600, 0));
       c.logTap('Einladung ins Album');
       await c.settle();
-      await c.check('Weg', () => c.gone(invited, seconds: 5));
+      await c.check('Weg', () => c.gone(done(invited), seconds: 5));
       await c.check('Server: weg', () => eventually(() async => !await hasEntry(annaId, invited)));
       await c.snap();
 
@@ -566,7 +563,7 @@ void main() {
       c.screen('Neuigkeiten');
       await c.check('Einladung', () => c.waitFor('Die Hubers', seconds: 10));
       await c.check('Space umbenannt im Verlauf', () => c.waitFor(spaceRenamed, seconds: 5));
-      await c.check('Einladung ganz zu lesen', () => c.fullyShown(coInvite));
+      await c.check('Offen nicht im Verlauf', () => c.gone('Du wurdest eingeladen, den Space Die Hubers', seconds: 2));
       await c.snap();
 
       c.clearMessages();
@@ -667,7 +664,7 @@ void main() {
           'Neuigkeiten geht noch einmal auf, der Eintrag ist weg. Unter Einladungen steht nichts mehr: Anna hat längst geantwortet.',
           explain: 'Einladungen beantwortet man hier; darum führt der Tipp zu Neuigkeiten.');
       final coInvites = (await history(annaId)).where((r) => r['body'] == coInvite).length;
-      await entry(coInvite, 'Einladung als Co-Admin');
+      await entry(done(coInvite), 'Einladung als Co-Admin');
       c.screen('Neuigkeiten');
       await c.check('Einer weniger', () => eventually(() async =>
           (await history(annaId)).where((r) => r['body'] == coInvite).length == coInvites - 1));

@@ -23,6 +23,7 @@ import 'package:smile_app/screens/spaces_screen.dart';
 import 'package:smile_app/services/frame_controls.dart';
 import 'package:smile_app/services/frame_service.dart';
 import 'package:smile_app/services/tip_cards.dart';
+import 'package:smile_app/services/tips.dart';
 import 'package:smile_design_system/smile_design_system.dart';
 
 import 'support/backend.dart';
@@ -507,7 +508,12 @@ void main() {
       await c.check('Kein Tipp', () => noTip());
       await c.check('Alle erledigt', () async {
         final done = {...seen(), ...?prefs.getStringList('tips_used')};
-        return done.length == 15;
+        // Which are missing, for the log (2026-12-14).
+        // frameButton is never offered since the Frame symbol moved into the
+        // album menu (1d04c9f); it only counts as used from there.
+        final missing = TipId.values.map((t) => t.name).where((n) => n != 'frameButton' && !done.contains(n)).toList();
+        if (missing.isNotEmpty) debugPrint('TIPPS OFFEN: $missing');
+        return missing.isEmpty;
       });
       await c.snap();
 

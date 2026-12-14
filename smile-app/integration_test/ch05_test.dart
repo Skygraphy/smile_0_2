@@ -25,6 +25,7 @@ import 'support/seed.dart';
 const paulMail = 'paul.berger@example.com';
 const lenaMail = 'lena.huber@example.com';
 const tomMail = 'tom.berger@example.com';
+const sophieMail = 'sophie.wagner@example.com';
 
 /// Android's share sheet is not Smile: in the test, what Smile hands to it is caught.
 class _CaughtShare extends SharePlatform {
@@ -110,7 +111,7 @@ void main() {
     final c = Chapter(tester, binding,
         id: 'ch05',
         title: 'Leute einladen',
-        intro: 'Anna holt Leute in ihr Album Geburtstage: per Smile-Name, mit dem QR-Code, mit einem Link, per E-Mail und aus '
+        intro: 'Anna holt Leute in ihr Album Geburtstage: per Smile-Name, mit dem QR-Code, mit einem Link für eine Gruppe oder eine Person und aus '
             'ihren Kontakten. Sie nimmt Anfragen an oder lehnt sie ab und entfernt jemanden wieder. Dann wird Anna selbst '
             'eingeladen, gibt einen Code ein und verlässt ein Album. Zum Schluss sieht man, wie Tom als Neuling eine Einladung annimmt.');
 
@@ -127,6 +128,8 @@ void main() {
       await picture(lenaMail, 'frau_jung.png');
       await TestBackend.person(tomMail, 'Tom Berger', handle: 'tom.berger');
       await picture(tomMail, 'mann_jung.png');
+      await TestBackend.person(sophieMail, 'Sophie Wagner', handle: 'sophie.wagner');
+      await picture(sophieMail, 'frau_mittel.png');
       await signIn(c, anna);
       if (!await c.waitFor('Willkommen bei Smile', seconds: 20)) throw TestFailure('Startseite erscheint nicht');
       final seed = await endOfChapter4(tester);
@@ -135,6 +138,7 @@ void main() {
       final paul = await TestUser.signIn(paulMail);
       final lena = await TestUser.signIn(lenaMail);
       final tom = await TestUser.signIn(tomMail);
+      final sophie = await TestUser.signIn(sophieMail);
 
       Future<bool> eventually(FutureOr<bool> Function() test, {double seconds = 10}) async {
         final end = DateTime.now().add(Duration(milliseconds: (seconds * 1000).round()));
@@ -156,6 +160,22 @@ void main() {
               'select=code&target_id=eq.$album&revoked_at=is.null&order=created_at.desc&limit=1'))
           .first['code'] as String;
       String pretty(String code) => '${code.substring(0, 3)}-${code.substring(3)}';
+      /// The newest sent link of the album ("Link schicken", 2026-12-11).
+      Future<String> linkCode(String album, {required bool group}) async => (await TestBackend.select('invite_codes',
+              'select=code&target_id=eq.$album&${group ? 'group_link' : 'single_use'}=eq.true&order=created_at.desc&limit=1'))
+          .first['code'] as String;
+      /// The album page back at its top (Person einladen, Mit anderem Space teilen).
+      Future<void> toTop() async {
+        final list = find.byType(Scrollable).first;
+        if (list.evaluate().isNotEmpty) tester.state<ScrollableState>(list).position.jumpTo(0);
+        await c.settle();
+      }
+
+      /// Down to Offene Links on the album page.
+      Future<void> toOpenLinks() async {
+        await tester.scrollUntilVisible(c.find_('Offene Links'), 300, scrollable: find.byType(Scrollable).first);
+        await c.settle();
+      }
       Future<void> tapExact(String text) async {
         await tester.tap(find.text(text).last, warnIfMissed: false);
         c.logTap(text);
@@ -229,19 +249,30 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Einladen öffnen', 'Oben auf Einladen tippen.',
+      c.step('Einladen öffnen', 'Oben auf Person einladen tippen.',
           'Von unten erscheint In Geburtstage einladen: ein Suchfeld, der Hinweis, dass Anna in Smile noch niemanden kennt, '
-              'und darunter Aus Kontakten, QR-Code zeigen, Einladungslink teilen und Per E-Mail einladen.',
-          explain: 'Wie bei WhatsApp: zuerst die Leute, die man schon kennt, dann die anderen Wege.');
+              'darunter Kontakte mit Smile finden, Link schicken und QR-Code zeigen.',
+          explain: 'Drei Wege: suchen, einen Link schicken oder den QR-Code zeigen. Kontakte erscheinen gleich in der Liste, '
+              'sobald Smile sie sehen darf.');
       await c.tap('Person einladen');
       c.screen('Einladen');
       await c.check('Titel', () => c.waitFor('In Geburtstage einladen', seconds: 5));
       await c.check('Noch niemand bekannt', () => c.waitFor('Noch niemand, den du in Smile kennst', seconds: 5));
-      await c.check('Vier Wege', () async =>
-          await c.waitFor('Aus Kontakten', seconds: 2) &&
-          await c.waitFor('QR-Code zeigen', seconds: 1) &&
-          await c.waitFor('Einladungslink teilen', seconds: 1) &&
-          await c.waitFor('Per E-Mail einladen', seconds: 1));
+      await c.check('Drei Wege', () async =>
+          await c.waitFor('Kontakte mit Smile finden', seconds: 3) &&
+          await c.waitFor('Link schicken', seconds: 1) &&
+          await c.waitFor('QR-Code zeigen', seconds: 1));
+      await c.check('Keine alten Wege', () async =>
+          await c.gone('Per E-Mail einladen', seconds: 1) && await c.gone('Aus Kontakten', seconds: 1));
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Kontakte: nicht zulassen', 'Auf Kontakte mit Smile finden tippen. Android fragt, ob Smile die Kontakte sehen darf: Nicht zulassen.',
+          'Die Auswahl bleibt offen, Kontakte mit Smile finden steht weiter da.',
+          kind: 'Abzweigung', explain: 'Ohne Erlaubnis sieht Smile nichts vom Telefonbuch. Einladen geht trotzdem, per Link oder QR-Code.');
+      await c.tap('Kontakte mit Smile finden');
+      await c.check('Noch offen', () => c.waitFor('In Geburtstage einladen', seconds: 3));
+      await c.check('Zeile bleibt', () => c.waitFor('Kontakte mit Smile finden', seconds: 3));
       await c.snap();
 
       c.clearMessages();
@@ -259,7 +290,7 @@ void main() {
           explain: 'Wen man noch nicht aus einem gemeinsamen Album kennt, findet man nicht über den Namen. So kann niemand einfach Fremde suchen.');
       await c.tap('Person einladen');
       c.screen('Einladen');
-      await c.typeInto('Name oder @Smile-Name', 'Paul');
+      await c.typeInto('Name, @Smile-Name oder Kontakt', 'Paul');
       await c.hideKeyboard();
       await c.check('Niemand gefunden', () => c.waitFor('Niemand gefunden', seconds: 5));
       await c.snap();
@@ -267,7 +298,7 @@ void main() {
       c.clearMessages();
       c.step('Suche: ganzer Smile-Name', 'Stattdessen @paul.berger eingeben.', 'Paul Berger erscheint mit Bild und @paul.berger.',
           explain: 'Mit dem ganzen Smile-Namen findet man genau diese eine Person.');
-      await c.typeInto('Name oder @Smile-Name', '@paul.berger');
+      await c.typeInto('Name, @Smile-Name oder Kontakt', '@paul.berger');
       await c.hideKeyboard();
       await c.check('Paul gefunden', () => c.waitFor('Paul Berger', seconds: 8));
       // His picture, not the initials shown while it loads (0.0.15 review).
@@ -302,7 +333,7 @@ void main() {
       await tester.scrollUntilVisible(c.find_('Person einladen').last, 300, scrollable: find.byType(Scrollable).first);
       await c.tap('Person einladen', last: true);
       c.screen('Einladen');
-      await c.typeInto('Name oder @Smile-Name', '@paul.berger');
+      await c.typeInto('Name, @Smile-Name oder Kontakt', '@paul.berger');
       await c.hideKeyboard();
       await c.tap('Paul Berger', last: true, seconds: 8);
       c.screen('Album-Infos');
@@ -430,27 +461,61 @@ void main() {
       await c.check('Paul in der Liste', () => c.waitFor('Paul Berger', seconds: 3));
       await c.snap();
 
-      // ================================================================ Link und Anfrage
+      // ================================================================ Link schicken
       c.clearMessages();
-      c.step('Einladungslink teilen', 'Einladen, dann Einladungslink teilen.',
-          'Android öffnet die Auswahl zum Teilen (WhatsApp, SMS und so weiter). Darin steht: Komm in mein Smile-Album Geburtstage! '
-              'mit einem Link und für den Notfall der Code.',
-          explain: 'Den Link kann Anna zum Beispiel per WhatsApp schicken. Wer ihn so bekommt, braucht noch ihr Ja.');
+      c.step('Link schicken', 'Person einladen, dann Link schicken.',
+          'Von unten: Link für wen? mit Für eine Person (gleich im Album, gilt 7 Tage und nur einmal) und Für eine Gruppe '
+              '(du bestätigst jede Person, gilt 7 Tage).',
+          explain: 'Ein Link geht auch an Leute, die Smile noch nicht haben.');
+      await toTop();
       await c.tap('Person einladen');
       c.screen('Einladen');
-      await c.tap('Einladungslink teilen');
-      c.screen('Album-Infos');
-      await c.check('Text übergeben', () => eventually(() => share.text != null));
-      await c.check('Mit Link', () => share.text!.contains('https://smileapp.app/i/$code') && !share.text!.contains('s=1'));
-      await c.check('Mit Code für den Notfall', () => share.text!.contains(pretty(code)));
+      await c.tap('Link schicken');
+      c.screen('Link für wen?');
+      await c.check('Frage', () => c.waitFor('Link für wen?', seconds: 5));
+      await c.check('Zwei Möglichkeiten', () async =>
+          await c.waitFor('Für eine Person', seconds: 2) && await c.waitFor('Für eine Gruppe', seconds: 1));
       await c.snap();
 
       c.clearMessages();
-      c.step('Lena fragt an', 'Nichts tun: Lena hat den Link bekommen und tippt ihn an.',
+      c.step('Link für wen: daneben tippen', 'Oben neben die Frage tippen.', 'Die Frage schließt sich, nichts wurde verschickt.',
+          kind: 'Abzweigung', explain: 'Nichts passiert, es entsteht auch kein Link.');
+      await c.tapAt(const Offset(200, 100), 'Schließen');
+      c.screen('Album-Infos');
+      await c.check('Zu', () => c.gone('Link für wen?', seconds: 5));
+      await c.check('Nichts geteilt', () => share.text == null);
+      await c.check('Kein Link entstanden', () async => (await TestBackend.select('invite_codes',
+              'select=id&target_id=eq.$birthdays&or=(single_use.eq.true,group_link.eq.true)'))
+          .isEmpty);
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Link für eine Gruppe', 'Person einladen, Link schicken, Für eine Gruppe.',
+          'Android öffnet die Auswahl zum Teilen (WhatsApp, SMS und so weiter). Darin steht: Komm in mein Smile-Album Geburtstage! '
+              'mit einem Link und für den Notfall der Code. Zurück auf der Seite steht unten Offene Links: Gruppenlink, noch niemand.',
+          explain: 'Den Gruppenlink kann Anna zum Beispiel in den Familien-Chat schicken. Wer damit kommt, braucht noch ihr Ja.');
+      await c.tap('Person einladen');
+      c.screen('Einladen');
+      await c.tap('Link schicken');
+      c.screen('Link für wen?');
+      await c.tap('Für eine Gruppe');
+      c.screen('Album-Infos');
+      await c.check('Text übergeben', () => eventually(() => share.text != null));
+      final groupCode = await linkCode(birthdays, group: true);
+      await c.check('Mit Link', () => share.text!.contains('https://smileapp.app/i/$groupCode'));
+      await c.check('Mit Code für den Notfall', () => share.text!.contains(pretty(groupCode)));
+      await toOpenLinks();
+      await c.check('Offene Links', () async =>
+          await c.waitFor('Gruppenlink', seconds: 5) && await c.waitFor('~noch niemand', seconds: 2));
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Lena fragt an', 'Nichts tun: Lena hat den Gruppenlink bekommen und tippt ihn an.',
           'Bei den Personen erscheint Lena Huber mit Möchte mitmachen, rechts ein Häkchen und ein Kreuz.',
-          explain: 'Über einen Link kommt man nicht sofort ins Album: Anna entscheidet.');
-      final lenaAsk = await lena.edge('redeem-invite-code', {'code': code, 'via': 'typed'});
+          explain: 'Über einen Gruppenlink kommt man nicht sofort ins Album: Anna entscheidet.');
+      final lenaAsk = await lena.edge('redeem-invite-code', {'code': groupCode, 'via': 'typed'});
       await c.check('Anfrage im Server', () => lenaAsk['status'] == 'requested');
+      await toTop();
       await c.check('Lena fragt', () => c.waitFor('Möchte mitmachen', seconds: 20));
       await c.check('Ganz zu lesen, nicht abgeschnitten', () => c.fullyShown('Möchte mitmachen'));
       await c.letLoad();
@@ -465,10 +530,10 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Anfrage annehmen', 'Lena fragt noch einmal. Diesmal rechts auf das Häkchen (Annehmen) tippen.',
+      c.step('Anfrage annehmen', 'Lena tippt den Link noch einmal an. Diesmal rechts auf das Häkchen (Annehmen) tippen.',
           'Lena steht jetzt als Mitglied in der Liste, oben 3 Personen.',
-          explain: 'Lena ist im Album und kann Fotos und Videos senden.');
-      final lenaAgain = await lena.edge('redeem-invite-code', {'code': code, 'via': 'typed'});
+          explain: 'Lena ist im Album und kann Fotos und Videos senden. Der Gruppenlink bleibt offen für weitere Leute.');
+      final lenaAgain = await lena.edge('redeem-invite-code', {'code': groupCode, 'via': 'typed'});
       await c.check('Zweite Anfrage', () => lenaAgain['status'] == 'requested');
       await c.waitFor('Möchte mitmachen', seconds: 20);
       await c.tap('Annehmen');
@@ -476,69 +541,81 @@ void main() {
       await c.check('3 Personen', () => c.waitFor('3 Personen', seconds: 8));
       await c.snap();
 
-      // ================================================================ Per E-Mail
       c.clearMessages();
-      c.step('Per E-Mail: Abbrechen', 'Einladen, Per E-Mail einladen, dann Abbrechen.',
-          'Zuerst fragt Smile nach der E-Mail-Adresse. Nach Abbrechen ist die Frage weg.', kind: 'Abzweigung',
-          explain: 'Ohne Adresse passiert nichts.');
+      c.step('Link für eine Person', 'Person einladen, Link schicken, Für eine Person.',
+          'Wieder die Auswahl zum Teilen mit Link und Code. Unter Offene Links steht jetzt auch Link für eine Person, noch nicht geöffnet.',
+          explain: 'Dieser Link ist für genau einen Menschen, zum Beispiel Sophie, die Smile noch nicht hat.');
+      share.text = null;
+      await toTop();
       await c.tap('Person einladen');
       c.screen('Einladen');
-      await c.tap('Per E-Mail einladen');
-      c.screen('E-Mail-Frage');
-      await c.check('Frage', () => c.waitFor('Die Person braucht bereits einen Smile-Account', seconds: 5));
-      await c.tap('Abbrechen');
+      await c.tap('Link schicken');
+      c.screen('Link für wen?');
+      await c.tap('Für eine Person');
       c.screen('Album-Infos');
-      await c.check('Frage weg', () => c.gone('Die Person braucht bereits', seconds: 5));
+      await c.check('Text übergeben', () => eventually(() => share.text != null));
+      final sophieCode = await linkCode(birthdays, group: false);
+      await c.check('Mit Link', () => share.text!.contains('https://smileapp.app/i/$sophieCode'));
+      await c.check('Ein anderer Link als für die Gruppe', () => sophieCode != groupCode);
+      await toOpenLinks();
+      await c.check('Offene Links', () async =>
+          await c.waitFor('Link für eine Person', seconds: 5) && await c.waitFor('~noch nicht geöffnet', seconds: 2));
       await c.snap();
 
       c.clearMessages();
-      c.step('Per E-Mail: ohne Smile', 'Einladen, Per E-Mail einladen, sophie.wagner@example.com eingeben, Einladen.',
-          'Auf der Seite steht: Diese Person hat noch keinen Smile-Account.', kind: 'Abzweigung',
-          explain: 'Per E-Mail geht es nur mit Leuten, die schon Smile haben. Für alle anderen gibt es den Link oder die Kontakte.');
+      c.step('Sophie kommt mit dem Link', 'Nichts tun: Sophie installiert Smile, meldet sich an und tippt den Link an.',
+          'Ohne dass Anna etwas bestätigt, steht Sophie Wagner als Mitglied in der Liste, oben 4 Personen.',
+          explain: 'Ein Link für eine Person bringt sie gleich ins Album. Danach gilt er nicht mehr.');
+      final sophieJoin = await sophie.edge('redeem-invite-code', {'code': sophieCode, 'via': 'typed'});
+      await c.check('Sophie ist drin', () => sophieJoin['status'] == 'joined');
+      await toTop();
+      await c.check('4 Personen', () => c.waitFor('4 Personen', seconds: 20));
+      await c.check('Sophie in der Liste', () => c.waitFor('Sophie Wagner', seconds: 5));
+      await c.check('Link schon verwendet', () async =>
+          (await tom.edge('redeem-invite-code', {'code': sophieCode, 'via': 'typed'}))['error'] == 'used_code');
+      await c.check('Tom nicht im Album', () async => !await isMember(birthdays, tom.id));
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Link zurückziehen', 'Noch einmal Person einladen, Link schicken, Für eine Person. Dann unter Offene Links bei Link für eine Person auf Zurückziehen.',
+          'Unten kurz: Link zurückgezogen. Der Link für eine Person verschwindet, der Gruppenlink bleibt.',
+          kind: 'Abzweigung',
+          explain: 'Zum Beispiel, wenn der Link an die falsche Person gegangen ist: Danach kommt niemand mehr damit ins Album.');
+      share.text = null;
+      await toTop();
       await c.tap('Person einladen');
       c.screen('Einladen');
-      await c.tap('Per E-Mail einladen');
-      c.screen('E-Mail-Frage');
-      await c.typeInto('E-Mail-Adresse', 'sophie.wagner@example.com');
-      await c.tap('Einladen', last: true);
+      await c.tap('Link schicken');
+      c.screen('Link für wen?');
+      await c.tap('Für eine Person');
       c.screen('Album-Infos');
-      await c.check('Freundlicher Hinweis', () => c.waitFor('Diese Person hat noch keinen Smile-Account', seconds: 8));
-      await c.hideKeyboard();
+      await eventually(() => share.text != null);
+      final spareCode = await linkCode(birthdays, group: false);
+      await toOpenLinks();
+      await c.waitFor('Link für eine Person', seconds: 5);
+      final withdraw = find.descendant(
+        of: find.ancestor(of: find.text('Link für eine Person'), matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == 'SmileObjectTile')),
+        matching: find.text('Zurückziehen'),
+      );
+      await tester.tap(withdraw.first, warnIfMissed: false);
+      c.logTap('Zurückziehen');
+      await c.settle();
+      await c.check('Meldung', () => c.waitFor('Link zurückgezogen', seconds: 8));
+      await c.check('Link weg', () => c.gone('Link für eine Person', seconds: 8));
+      await c.check('Gruppenlink bleibt', () => c.waitFor('Gruppenlink', seconds: 2));
+      await c.check('Gilt nicht mehr', () async =>
+          (await tom.edge('redeem-invite-code', {'code': spareCode, 'via': 'typed'}))['error'] == 'revoked_code');
       await c.snap();
 
+      // ================================================================ Aus Kontakten (Mit anderem Space teilen)
       c.clearMessages();
-      c.step('Per E-Mail einladen', 'Einladen, Per E-Mail einladen, tom.berger@example.com eingeben, Einladen.',
-          'Der Hinweis ist weg. Bei den Personen steht Tom Berger mit Eingeladen · Annahme ausstehend.',
-          explain: 'Tom hat Smile schon. Er findet die Einladung bei sich in den Neuigkeiten.');
-      await c.tap('Person einladen');
-      c.screen('Einladen');
-      await c.tap('Per E-Mail einladen');
-      c.screen('E-Mail-Frage');
-      await c.typeInto('E-Mail-Adresse', tomMail);
-      await c.tap('Einladen', last: true);
-      c.screen('Album-Infos');
-      await c.check('Einladung im Server', () => eventually(() async => (await requestOf(birthdays, tom.id))?['status'] == 'pending'));
-      await c.check('Tom wartet', () => c.waitFor('Eingeladen · Annahme ausstehend', seconds: 8));
-      await c.letLoad();
-      await c.check('Hinweis weg', () => c.gone('Diese Person hat noch keinen', seconds: 3));
-      await c.hideKeyboard();
-      await c.snap();
-
-      c.clearMessages();
-      c.step('Tom lehnt ab', 'Nichts tun: Tom lehnt die Einladung auf seinem Handy ab.', 'Tom verschwindet aus der Liste.',
-          kind: 'Abzweigung', explain: 'Eine Einladung kann man auch ablehnen. Anna sieht dann einfach niemanden mehr warten.');
-      final tomInvite = (await requestOf(birthdays, tom.id))!['id'];
-      await tom.patch('channel_membership_requests', 'id=eq.$tomInvite', {'status': 'declined'});
-      await c.check('Tom weg', () => c.gone('Tom Berger', seconds: 20));
-      await c.snap();
-
-      // ================================================================ Aus Kontakten
-      c.clearMessages();
-      c.step('Kontakte: die Erklärung', 'Einladen, dann Aus Kontakten.',
+      c.step('Kontakte: die Erklärung', 'Oben auf Mit anderem Space teilen, dann Aus Kontakten.',
           'Kontakte in Smile finden: was Smile mit dem Telefonbuch macht, unten Weiter und Nicht jetzt.',
-          explain: 'Bevor Android nach dem Telefonbuch fragt, erklärt Smile, wozu.');
-      await c.tap('Person einladen');
-      c.screen('Einladen');
+          explain: 'Die Seite mit allen Kontakten gibt es beim Teilen mit einem anderen Space. Bevor Android nach dem Telefonbuch fragt, '
+              'erklärt Smile, wozu.');
+      await toTop();
+      await c.tap('Mit anderem Space teilen');
+      c.screen('Teilen');
       await c.tap('Aus Kontakten');
       c.screen('Kontakte');
       await c.check('Erklärung', () => c.waitFor('Kontakte in Smile finden', seconds: 8));
@@ -553,11 +630,11 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Kontakte: nicht erlaubt', 'Einladen, Aus Kontakten, Weiter. Android fragt, ob Smile die Kontakte sehen darf: Nicht zulassen.',
+      c.step('Kontakte: nicht erlaubt', 'Mit anderem Space teilen, Aus Kontakten, Weiter. Android fragt, ob Smile die Kontakte sehen darf: Nicht zulassen.',
           'Smile darf deine Kontakte noch nicht sehen. Du kannst es in den Einstellungen erlauben. Darunter Einstellungen öffnen.',
           kind: 'Abzweigung', explain: 'Ohne Erlaubnis sieht Smile nichts vom Telefonbuch.');
-      await c.tap('Person einladen');
-      c.screen('Einladen');
+      await c.tap('Mit anderem Space teilen');
+      c.screen('Teilen');
       await c.tap('Aus Kontakten');
       c.screen('Kontakte');
       await c.tap('Weiter');
@@ -573,20 +650,20 @@ void main() {
       await c.snap();
 
       c.clearMessages();
-      c.step('Kontakte: erlauben', 'Einladen, Aus Kontakten, Weiter, wieder nicht zulassen. Dann Einstellungen öffnen, dort Kontakte erlauben und zurück zu Smile.',
-          'Die Kontakte: oben IN SMILE mit Paul, Lena (beide blass, Schon im Album) und Tom (Einladen), darunter NOCH NICHT IN SMILE '
+      c.step('Kontakte: erlauben', 'Mit anderem Space teilen, Aus Kontakten, Weiter, wieder nicht zulassen. Dann Einstellungen öffnen, dort Kontakte erlauben und zurück zu Smile.',
+          'Die Kontakte: oben IN SMILE mit Paul, Lena und Tom (alle blass, Verwaltet keinen Space), darunter NOCH NICHT IN SMILE '
               'von A bis Z, rechts eine Buchstabenleiste.',
-          explain: 'Smile prüft nur verschlüsselt, wer schon Smile hat. Die Adressen selbst verlassen das Handy nicht.');
-      await c.tap('Person einladen');
-      c.screen('Einladen');
+          explain: 'Smile prüft nur verschlüsselt, wer schon Smile hat. Die Adressen selbst verlassen das Handy nicht. '
+              'Teilen geht nur mit jemandem, der einen Space verwaltet.');
+      await c.tap('Mit anderem Space teilen');
+      c.screen('Teilen');
       await c.tap('Aus Kontakten');
       c.screen('Kontakte');
       await c.tap('Weiter');
       await c.waitFor('Smile darf deine Kontakte noch nicht sehen', seconds: 8);
       await c.tap('Einstellungen öffnen');
       await c.check('In Smile', () => c.waitFor('IN SMILE', seconds: 10));
-      await c.check('Tom einladbar', () => c.waitFor('in Smile: Tom Berger', seconds: 5));
-      await c.check('Paul und Lena schon im Album', () => find.text('Schon im Album').evaluate().length == 2);
+      await c.check('Paul, Lena und Tom ohne Space', () => eventually(() => find.text('Verwaltet keinen Space').evaluate().length == 3));
       await c.check('Noch nicht in Smile', () => c.waitFor('NOCH NICHT IN SMILE', seconds: 2));
       await c.letLoad();
       await c.snap();
@@ -659,12 +736,12 @@ void main() {
       c.clearMessages();
       c.step('Per SMS senden', 'Per SMS senden antippen.',
           'Die SMS-App öffnet sich mit Max Mosers Nummer und der Nachricht. Zurück in Smile ist wieder die Kontaktliste da.',
-          explain: 'Max bekommt die Einladung per SMS. Mit dem Link kann er Smile laden und ist danach gleich beim Album.');
+          explain: 'Max bekommt die Nachricht per SMS. Mit dem Link kann er Smile laden.');
       await c.tap('Per SMS senden');
       c.screen('Kontakte');
       await c.check('SMS-App aufgerufen', () => eventually(() => launch.url != null));
       await c.check('An Max', () => launch.url!.startsWith('sms:+436600000'));
-      await c.check('Mit Link', () => Uri.decodeComponent(launch.url!).contains('https://smileapp.app/i/$code'));
+      await c.check('Mit Link', () => Uri.decodeComponent(launch.url!).contains('https://smileapp.app/i/'));
       await c.check('Mit Annas Gruß', () => Uri.decodeComponent(launch.url!).contains('Liebe Grüße, Anna'));
       await c.check('Liste wieder da', () => c.waitFor('Max Moser', seconds: 5));
       await c.snap();
@@ -672,7 +749,7 @@ void main() {
       c.clearMessages();
       c.step('Per WhatsApp senden', 'Max Moser antippen, dann Per WhatsApp senden.',
           'WhatsApp öffnet sich mit dem Chat von Max Moser und der Nachricht. Zurück in Smile ist wieder die Kontaktliste da.',
-          kind: 'Abzweigung', explain: 'Statt per SMS geht die Einladung über WhatsApp.');
+          kind: 'Abzweigung', explain: 'Statt per SMS geht die Nachricht über WhatsApp.');
       launch.url = null;
       await c.tap('Max Moser');
       c.screen('Kontakt einladen');
@@ -680,17 +757,37 @@ void main() {
       c.screen('Kontakte');
       await c.check('WhatsApp aufgerufen', () => eventually(() => launch.url != null));
       await c.check('An Max', () => launch.url!.startsWith('https://wa.me/436600000'));
-      await c.check('Mit Link', () => Uri.decodeComponent(launch.url!).contains('https://smileapp.app/i/$code'));
+      await c.check('Mit Link', () => Uri.decodeComponent(launch.url!).contains('https://smileapp.app/i/'));
       await c.check('Liste wieder da', () => c.waitFor('Max Moser', seconds: 5));
       await c.snap();
 
       c.clearMessages();
-      c.step('Kontakt mit Smile', 'Das Suchfeld leeren und bei Tom Berger auf Einladen tippen.',
+      c.step('Kontakte schließen', 'Oben links zurück.', 'Wieder die Seite des Albums.', kind: 'Abzweigung',
+          explain: 'Die Kontakte schließen sich.');
+      await c.back();
+      c.screen('Album-Infos');
+      await c.check('Album-Seite', () => c.waitFor('Person einladen', seconds: 5));
+      await c.snap();
+
+      // ================================================================ Kontakt mit Smile
+      c.clearMessages();
+      c.step('Kontakt mit Smile', 'Person einladen.',
+          'Jetzt, wo Smile die Kontakte sehen darf, steht Tom Berger in der Liste: @tom.berger · aus deinen Kontakten. '
+              'Kontakte mit Smile finden ist weg.',
+          explain: 'Wer aus dem Telefonbuch schon Smile hat, erscheint beim Einladen gleich mit.');
+      await toTop();
+      await c.tap('Person einladen');
+      c.screen('Einladen');
+      await c.check('Tom aus den Kontakten', () async =>
+          await c.waitFor('Tom Berger', seconds: 10) && await c.waitFor('~aus deinen Kontakten', seconds: 3));
+      await c.check('Zeile weg', () => c.gone('Kontakte mit Smile finden', seconds: 3));
+      await c.snap();
+
+      c.clearMessages();
+      c.step('Tom einladen', 'Auf Tom Berger tippen.',
           'Zurück auf der Seite des Albums: Einladung an Tom Berger gesendet, Tom wartet auf die Annahme.',
           explain: 'Tom hat Smile schon. Er bekommt die Einladung direkt in Smile.');
-      await c.typeInto('Kontakt suchen', '', logAs: 'Suchfeld leeren');
-      await c.hideKeyboard();
-      await c.tap('Tom Berger');
+      await c.tap('Tom Berger', last: true);
       c.screen('Album-Infos');
       await c.check('Meldung', () => c.waitFor('Einladung an Tom Berger gesendet', seconds: 8));
       await c.check('Einladung im Server', () => eventually(() async => (await requestOf(birthdays, tom.id))?['status'] == 'pending'));
@@ -837,14 +934,14 @@ void main() {
       // ================================================================ Verlassen
       c.clearMessages();
       c.step('Paul verlässt das Album', 'Zurück zur Startseite. Paul verlässt Geburtstage auf seinem Handy. Anna öffnet die Seite des Albums.',
-          'Bei den Personen nur noch Anna und Lena, dazu Tom wartend.',
+          'Bei den Personen nur noch Anna, Lena und Sophie, dazu Tom wartend.',
           explain: 'Jeder kann ein Album selbst verlassen. Anna sieht es von selbst.');
       await c.back();
       c.screen('Startseite');
       await paul.delete('channel_members', 'channel_id=eq.$birthdays&user_id=eq.${paul.id}');
       await c.check('Paul draußen', () async => !await isMember(birthdays, paul.id));
       await openInfo('Geburtstage');
-      await c.check('2 Personen', () => c.waitFor('2 Personen', seconds: 10));
+      await c.check('3 Personen', () => c.waitFor('3 Personen', seconds: 10));
       await c.check('Paul nicht mehr da', () => c.gone('Paul Berger', seconds: 3));
       await c.snap();
 
@@ -937,8 +1034,8 @@ void main() {
       await signIn(c, anna);
       await c.check('Annas Alben', () async =>
           await c.waitFor('Sommerurlaub 2026', seconds: 20) && await c.waitFor('Wanderungen', seconds: 5));
-      await c.check('Geburtstage mit Anna, Lena und Tom', () async =>
-          (await TestBackend.select('channel_members', 'select=user_id&channel_id=eq.$birthdays')).length == 3);
+      await c.check('Geburtstage mit Anna, Lena, Sophie und Tom', () async =>
+          (await TestBackend.select('channel_members', 'select=user_id&channel_id=eq.$birthdays')).length == 4);
       await c.hideKeyboard();
       await c.snap();
 
