@@ -48,6 +48,11 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   `getInitialMessage()` in main() never returned (runApp not reached).
   Runner/AppDelegate.swift now hands that one event to the plugin. No Dart
   change.
+- Rule: during iOS work only iOS files are changed. Anything Android also
+  uses (lib/, pubspec, server) only after Ernst explicitly approves.
+- If a new iPhone is used, build once with `xcodebuild ... -destination
+  id=<udid> -allowProvisioningUpdates -allowProvisioningDeviceRegistration`
+  (or Run from Xcode) so the device is added to the profile.
 
 ## Stage 2 learnings (2026-12-21)
 
@@ -70,11 +75,19 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   the first start then registered no FCM token, the next start did. Fixed
   (approved by Ernst): main.dart listens to `onTokenRefresh` and saves the
   token at once (not on a Frame). Tested with a fresh install on the SE 3.
-- Rule: during iOS work only iOS files are changed. Anything Android also
-  uses (lib/, pubspec, server) only after Ernst explicitly approves.
-- If a new iPhone is used, build once with `xcodebuild ... -destination
-  id=<udid> -allowProvisioningUpdates -allowProvisioningDeviceRegistration`
-  (or Run from Xcode) so the device is added to the profile.
+## Stage 3 learnings (2026-12-21)
+
+- Native channels live in Runner/*.swift and are registered in
+  AppDelegate.didInitializeImplicitFlutterEngine (registrar "SmileNative").
+  Same channel names, methods and answers as the Kotlin side, so the Dart
+  code stays unchanged.
+- Video shrink: Runner/VideoCompressor.swift ("smile/video_compress",
+  compress + takenAt). AVAssetReader/Writer, H.264 + AAC stereo 44.1 kHz,
+  short side and bitrate from "Videos senden", HDR -> SDR (BT.709 video
+  composition), upright pixels. The CI composition handler already gets
+  upright frames (checked on the Mac with a rotated test video).
+  Tested on the SE 3: 11.7 s portrait video -> 480x854, 2.3 MB, taken_at
+  set, plays upright with sound on iPhone and S26.
 
 ## Plan (stages)
 

@@ -25,6 +25,10 @@ import UserNotifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     deliverLaunchToFirebaseMessaging(engineBridge.pluginRegistry)
+    // Smile's own native channels (the iOS side of what Kotlin does on Android).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SmileNative") {
+      VideoCompressor.register(with: registrar.messenger())
+    }
   }
 
   // 2026-12-19: with the scene-based start the plugins are registered only
