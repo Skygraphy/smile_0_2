@@ -48,10 +48,26 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   `getInitialMessage()` in main() never returned (runApp not reached).
   Runner/AppDelegate.swift now hands that one event to the plugin. No Dart
   change.
-- Open for stage 2 (needs Ernst's OK, shared Dart code in lib/):
-  `ForegroundNotifications.init` fails on iOS ("iOS settings must be set",
-  flutter_local_notifications needs DarwinInitializationSettings). Caught,
-  app runs, but no foreground notifications on iOS yet.
+
+## Stage 2 learnings (2026-12-21)
+
+- APNs auth key "Smile APNs" (.p8, Sandbox & Production) uploaded in
+  Firebase for "Smile iOS" (development and production slot).
+- Runner/Runner.entitlements: `aps-environment = development` (Xcode
+  switches to production when archiving for TestFlight/App Store).
+- AppDelegate.swift sets `UNUserNotificationCenter.current().delegate =
+  self`: otherwise firebase_messaging was the only delegate and answered
+  "present nothing" for Smile's own foreground banner.
+- Approved by Ernst: lib/services/foreground_notifications.dart got
+  DarwinInitializationSettings (no own permission request) and
+  DarwinNotificationDetails; Android settings unchanged.
+- Approved by Ernst, live: _shared/fcm.ts `sendDataMessage` adds an `apns`
+  block (background push, content-available). Deployed only sync-fanout
+  (testsuite, then live); the other users of fcm.ts send to Frames only and
+  were not redeployed. Live push tokens stayed (no INVALID_ARGUMENT pruning).
+- Tested on the SE 3: banners in background and with the app open.
+- iOS quirk: right after the permission the APNs token may not be there yet;
+  the first start then registered no FCM token, the next start did.
 - Rule: during iOS work only iOS files are changed. Anything Android also
   uses (lib/, pubspec, server) only after Ernst explicitly approves.
 - If a new iPhone is used, build once with `xcodebuild ... -destination
@@ -66,7 +82,7 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
    `--dart-define=SUPABASE_URL=https://wxuipqaozvgzthlgnbgz.supabase.co`
    `--dart-define=SUPABASE_PUBLISHABLE_KEY=<same as Android>`.
    Add the iOS app in the existing Firebase project (GoogleService-Info.plist).
-2. Push: APNs key -> Firebase; sync-fanout must also send iOS-compatible
+2. (done 2026-12-21, see learnings) Push: APNs key -> Firebase; sync-fanout must also send iOS-compatible
    silent pushes (content-available), additive only.
 3. Native replacements: video shrink (AVFoundation), background upload,
    sounds.

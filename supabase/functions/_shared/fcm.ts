@@ -106,6 +106,12 @@ export async function sendDataMessage(fcmToken: string, data: Record<string, str
         token: fcmToken,
         data,
         android: { priority: "high" },
+        // iOS (2026-12-21, additive): iOS only delivers a data-only push as
+        // a silent background push ("content-available"). Android ignores it.
+        apns: {
+          headers: { "apns-push-type": "background", "apns-priority": "5" },
+          payload: { aps: { "content-available": 1 } },
+        },
       },
     }),
   });

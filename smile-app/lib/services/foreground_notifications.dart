@@ -27,7 +27,17 @@ class ForegroundNotifications {
 
   static Future<void> init({required void Function(Map<String, dynamic> data) onTap}) async {
     await _plugin.initialize(
-      settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_smile')),
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_stat_smile'),
+        // iOS (2026-12-21): without these init failed there ("iOS settings
+        // must be set"). The permission is asked by FirebaseMessaging
+        // (PushService.requestPermission), so not a second time here.
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
       onDidReceiveNotificationResponse: (response) {
         final payload = response.payload;
         if (payload == null || payload.isEmpty) return;
@@ -83,6 +93,7 @@ class ForegroundNotifications {
           priority: Priority.high,
           icon: 'ic_stat_smile',
         ),
+        iOS: DarwinNotificationDetails(),
       ),
       payload: jsonEncode(data),
     );

@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -11,6 +12,11 @@ import UIKit
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     self.launchOptions = launchOptions
+    // 2026-12-21: the app itself receives "notification while open" and
+    // hands it to both plugins (firebase_messaging + flutter_local_notifications).
+    // Otherwise firebase_messaging took that role alone and answered "show
+    // nothing" for Smile's own banner -- no banner while the app was open.
+    UNUserNotificationCenter.current().delegate = self
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
     launchFinished = true
     return result
