@@ -67,7 +67,9 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   were not redeployed. Live push tokens stayed (no INVALID_ARGUMENT pruning).
 - Tested on the SE 3: banners in background and with the app open.
 - iOS quirk: right after the permission the APNs token may not be there yet;
-  the first start then registered no FCM token, the next start did.
+  the first start then registered no FCM token, the next start did. Fixed
+  (approved by Ernst): main.dart listens to `onTokenRefresh` and saves the
+  token at once (not on a Frame). Tested with a fresh install on the SE 3.
 - Rule: during iOS work only iOS files are changed. Anything Android also
   uses (lib/, pubspec, server) only after Ernst explicitly approves.
 - If a new iPhone is used, build once with `xcodebuild ... -destination

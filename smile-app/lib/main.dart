@@ -187,6 +187,14 @@ Future<void> _listenToPushes() async {
   });
   // Tapped while the app was backgrounded (not killed).
   FirebaseMessaging.onMessageOpenedApp.listen((message) => openNotificationTarget(message.data));
+  // A token that arrives later is saved right away (2026-12-21, approved by
+  // Ernst): on iOS the first start right after the permission often had no
+  // token yet (APNs not ready), so the phone only got pushes from its second
+  // start on. Also covers a rotated token. Not on a Frame -- it is no person.
+  FirebaseMessaging.instance.onTokenRefresh.listen((_) {
+    if (frame.FrameMode.active.value == true) return;
+    unawaited(PushService().registerCurrentToken());
+  });
   // Tapped while the app was fully killed -- the tap is what launched it,
   // so this has to be checked once explicitly rather than via a stream.
   final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
