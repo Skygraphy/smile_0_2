@@ -28,6 +28,7 @@ import UserNotifications
     // Smile's own native channels (the iOS side of what Kotlin does on Android).
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SmileNative") {
       VideoCompressor.register(with: registrar.messenger())
+      AlbumSounds.register(with: registrar.messenger())
     }
   }
 

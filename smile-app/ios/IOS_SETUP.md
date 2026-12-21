@@ -88,6 +88,11 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   upright frames (checked on the Mac with a rotated test video).
   Tested on the SE 3: 11.7 s portrait video -> 480x854, 2.3 MB, taken_at
   set, plays upright with sound on iPhone and S26.
+- Album sounds: Runner/AlbumSounds.swift ("smile/sounds", play
+  send/receive), same wav files copied to Runner/. System sounds: silent
+  with the ring/silent switch on, ringer volume, no effect on a playing
+  video's audio session; never on a Frame (frame_mode marker file).
+  Tested on the SE 3: plop after sending, receive tone, silent when muted.
 
 ## Plan (stages)
 

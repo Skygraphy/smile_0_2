@@ -15,9 +15,12 @@
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		8BC67FE19CCC30369F520CF9 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 69C3232B903D64633416E3A2 /* GoogleService-Info.plist */; };
+		8E9686ED63FC3EAA929A58D2 /* AlbumSounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9580A709A0BCB93D773D1C /* AlbumSounds.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A43A7D48F0C604B7056E7582 /* smile_send.wav in Resources */ = {isa = PBXBuildFile; fileRef = C54703F5C14CBFD08C806259 /* smile_send.wav */; };
+		FB4292910D70FE609870B7B0 /* smile_receive.wav in Resources */ = {isa = PBXBuildFile; fileRef = 08468971C78C419A67591A20 /* smile_receive.wav */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,6 +47,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		08468971C78C419A67591A20 /* smile_receive.wav */ = {isa = PBXFileReference; includeInIndex = 1; path = smile_receive.wav; sourceTree = "<group>"; };
 		1180A244CE28B3CCDF362D46 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
@@ -63,6 +67,8 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BF9580A709A0BCB93D773D1C /* AlbumSounds.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlbumSounds.swift; sourceTree = "<group>"; };
+		C54703F5C14CBFD08C806259 /* smile_send.wav */ = {isa = PBXFileReference; includeInIndex = 1; path = smile_send.wav; sourceTree = "<group>"; };
 		FB2CE69E448C9220016520FA /* VideoCompressor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VideoCompressor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -132,6 +138,9 @@
 				69C3232B903D64633416E3A2 /* GoogleService-Info.plist */,
 				1180A244CE28B3CCDF362D46 /* Runner.entitlements */,
 				FB2CE69E448C9220016520FA /* VideoCompressor.swift */,
+				BF9580A709A0BCB93D773D1C /* AlbumSounds.swift */,
+				C54703F5C14CBFD08C806259 /* smile_send.wav */,
+				08468971C78C419A67591A20 /* smile_receive.wav */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -238,6 +247,8 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				8BC67FE19CCC30369F520CF9 /* GoogleService-Info.plist in Resources */,
+				A43A7D48F0C604B7056E7582 /* smile_send.wav in Resources */,
+				FB4292910D70FE609870B7B0 /* smile_receive.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -294,6 +305,7 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				723737A182734802D7CEF4FF /* VideoCompressor.swift in Sources */,
+				8E9686ED63FC3EAA929A58D2 /* AlbumSounds.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
