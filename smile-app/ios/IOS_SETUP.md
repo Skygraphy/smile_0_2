@@ -17,7 +17,7 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
 ## Done
 
 - `flutter create --platforms=ios` (Flutter 3.47.1), bundle id
-  `com.smile.smileApp`, deployment target iOS 15.0.
+  `app.smileapp.smile`, deployment target iOS 15.0.
 - Info.plist: display name "Smile", usage texts (camera, microphone, photo
   library read/add, contacts), background modes fetch + remote-notification.
 - App icon: single 1024 px AppIcon-1024.png (coral #FF6F61, white S), drawn
@@ -26,9 +26,41 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   (play_install_referrer, in_app_update) already catch errors — on iOS those
   features silently do nothing instead of crashing.
 
+## Stage 1 learnings (2026-12-19)
+
+- Bundle id is `app.smileapp.smile` (reverse of smileapp.app):
+  `com.smile.smileApp` was already taken at Apple. Android keeps
+  `com.smile.smile_app`.
+- Signing: paid Apple Developer team "Ernst Schiener", `DEVELOPMENT_TEAM =
+  J3VJ7T9RXC` in the Runner configs. No 7-day limit. iPhone SE registered.
+- Firebase: iOS app "Smile iOS" in project smile-0-2,
+  Runner/GoogleService-Info.plist is in the Runner target (resources).
+- Xcode 26.3 works with the iPhone on iOS 27.3 (developer mode + DDI fine).
+- Mac setup: Flutter 3.47.1 in ~/development/flutter (PATH in
+  ~/.bash_profile), CocoaPods 1.17 via Homebrew, `LANG=en_US.UTF-8`.
+- A debug build only starts from Flutter tooling (`flutter run`); to use the
+  app by tapping it, build `flutter build ios --release` with the
+  dart-defines and install it with
+  `xcrun devicectl device install app --device <id> build/ios/iphoneos/Runner.app`.
+- White screen fixed natively: with the scene-based start (SceneDelegate,
+  `didInitializeImplicitFlutterEngine`) plugins register after launch, so
+  firebase_messaging never saw "did finish launching" and
+  `getInitialMessage()` in main() never returned (runApp not reached).
+  Runner/AppDelegate.swift now hands that one event to the plugin. No Dart
+  change.
+- Open for stage 2 (needs Ernst's OK, shared Dart code in lib/):
+  `ForegroundNotifications.init` fails on iOS ("iOS settings must be set",
+  flutter_local_notifications needs DarwinInitializationSettings). Caught,
+  app runs, but no foreground notifications on iOS yet.
+- Rule: during iOS work only iOS files are changed. Anything Android also
+  uses (lib/, pubspec, server) only after Ernst explicitly approves.
+- If a new iPhone is used, build once with `xcodebuild ... -destination
+  id=<udid> -allowProvisioningUpdates -allowProvisioningDeviceRegistration`
+  (or Run from Xcode) so the device is added to the profile.
+
 ## Plan (stages)
 
-1. App starts on the iPhone: install Flutter on the Mac, clone, `flutter run`
+1. (done 2026-12-19, see learnings) App starts on the iPhone: install Flutter on the Mac, clone, `flutter run`
    on the iPhone SE (free Apple account is enough at first, 7-day signing).
    Build with the live config:
    `--dart-define=SUPABASE_URL=https://wxuipqaozvgzthlgnbgz.supabase.co`
