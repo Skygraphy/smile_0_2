@@ -519,18 +519,22 @@ class MediaService {
     File original, {
     required String mimeType,
     void Function(int percent)? onPreparing,
-    // Its preview is known (before converting starts).
-    void Function(String? previewDataUrl)? onFramed,
+    // Its preview and sharp first frame are known (before converting
+    // starts): the frame goes up at once, so the others see it sharp while
+    // the phone still converts (2026-12-21).
+    void Function(String? previewDataUrl, Uint8List? poster)? onFramed,
   }) async {
     final frame = await videoPosterBytes(original);
     final previewDataUrl = frame == null ? null : await _buildPreviewDataUrl(frame);
-    onFramed?.call(previewDataUrl);
+    final earlyPoster = frame == null ? null : await MediaShrink.poster(frame);
+    onFramed?.call(previewDataUrl, earlyPoster);
     final shrunk = await MediaShrink.video(original, onProgress: onPreparing);
     // Its own poster frame goes up with it, so the server can take both as
     // they are (complete-upload, client_encoded). The frame already taken
     // from the original is the same picture.
-    final posterFrame = shrunk == null ? null : (frame ?? await videoPosterBytes(shrunk.file));
-    final poster = posterFrame == null ? null : await MediaShrink.poster(posterFrame);
+    final poster = shrunk == null
+        ? null
+        : earlyPoster ?? await _posterOf(await videoPosterBytes(shrunk.file));
     return PreparedVideo(
       file: shrunk?.file ?? original,
       mimeType: shrunk != null ? 'video/mp4' : mimeType,
@@ -539,6 +543,30 @@ class MediaService {
       frame: frame,
       previewDataUrl: previewDataUrl,
     );
+  }
+
+  static Future<Uint8List?> _posterOf(Uint8List? frame) async => frame == null ? null : MediaShrink.poster(frame);
+
+  /// The video's sharp first frame, up before the video itself
+  /// (2026-12-21): into its thumbnail slot, then poster-ready tells the
+  /// others. They show it instead of a blurry preview -- or nothing.
+  /// False if it couldn't go up (it then goes with the video, as before).
+  Future<bool> sendPosterFirst(Map<String, dynamic> createData, Uint8List poster) async {
+    final thumbPath = createData['thumb_path'] as String?;
+    final thumbToken = createData['thumb_token'] as String?;
+    if (thumbPath == null || thumbToken == null) return false;
+    try {
+      await _put('media-thumbnails', thumbPath, thumbToken, poster, 'image/jpeg', null);
+    } catch (e) {
+      // Up already (an answer that got lost on the way): fine.
+      if (!'$e'.contains('already exists') && !'$e'.contains('Duplicate')) return false;
+    }
+    try {
+      await invokeEdge('poster-ready', body: {'media_item_id': createData['media_item_id']});
+    } catch (_) {
+      // Only the early announcement is lost: it shows once the video is done.
+    }
+    return true;
   }
 
   /// Registers a video with the server (create-upload) -- its row, and the
@@ -576,6 +604,9 @@ class MediaService {
     String? caption,
     String? takenAt,
     Map<String, dynamic>? createData,
+    // Its first frame is already up (sendPosterFirst): not again -- the
+    // slot takes one upload only.
+    bool posterSent = false,
     void Function(String mediaItemId)? onMediaItemCreated,
     void Function(int attempt, int maxAttempts)? onRetrying,
     void Function(int sentBytes, int totalBytes)? onProgress,
@@ -598,6 +629,7 @@ class MediaService {
       shrunk: video.shrunk,
       poster: video.poster,
       mimeType: video.mimeType,
+      posterSent: posterSent,
       onMediaItemCreated: onMediaItemCreated,
       onRetrying: onRetrying,
       onProgress: onProgress,
@@ -625,6 +657,7 @@ class MediaService {
     ShrunkVideo? shrunk,
     Uint8List? poster,
     required String mimeType,
+    bool posterSent = false,
     void Function(String mediaItemId)? onMediaItemCreated,
     void Function(int attempt, int maxAttempts)? onRetrying,
     void Function(int sentBytes, int totalBytes)? onProgress,
@@ -671,10 +704,12 @@ class MediaService {
         onProgress?.call(size, size);
       }
 
-      await Future.wait([
-        sendVideo(),
-        if (direct) _put('media-thumbnails', thumbPath, thumbToken, poster, 'image/jpeg', onRetrying),
-      ]);
+      // The first frame before the video (2026-12-21): the others see it
+      // sharp at once instead of a blurry preview.
+      if (direct && !posterSent && !await sendPosterFirst(createData, poster)) {
+        await _put('media-thumbnails', thumbPath, thumbToken, poster, 'image/jpeg', onRetrying);
+      }
+      await sendVideo();
       debugPrint('SmileUpload: uploaded $size bytes, ${clock.elapsedMilliseconds} ms');
       await _withRetry(
         () => _completeUpload(mediaItemId, clientEncoded: direct ? shrunk : null, fileSizeBytes: size),

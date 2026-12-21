@@ -1485,7 +1485,20 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
             item.previewDataUrl != null ? base64Decode(item.previewDataUrl!.split(',').last) : null;
 
         final Widget tile;
-        if (!item.isReady) {
+        if (!item.isReady && item.thumbnailUrl != null) {
+          // Someone else's video still on its way (2026-12-21): its sharp
+          // first frame, up before the video. Same cache key as the ready
+          // tile below, so nothing changes when the video arrives.
+          tile = CachedNetworkImage(
+            cacheKey: '${item.id}_grid',
+            imageUrl: item.thumbnailUrl!,
+            fit: BoxFit.cover,
+            fadeInDuration: Duration.zero,
+            fadeOutDuration: Duration.zero,
+            placeholder: (context, url) => const ColoredBox(color: Colors.black12),
+            errorWidget: (context, url, error) => const ColoredBox(color: Colors.black12),
+          );
+        } else if (!item.isReady) {
           // Someone else's still-uploading/processing photo -- their
           // instant preview, no local full-quality bytes for this viewer.
           tile = _PhotoTile(bytes: previewBytes);
@@ -1504,10 +1517,9 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
                   fit: BoxFit.cover,
                   fadeInDuration: Duration.zero,
                   fadeOutDuration: Duration.zero,
-                  // Blur-up from the same tiny preview instead of a flat
-                  // grey flash while the real thumbnail loads.
-                  placeholder: (context, url) =>
-                      previewBytes != null ? Image.memory(previewBytes, fit: BoxFit.cover) : const ColoredBox(color: Colors.black12),
+                  // Never the blurry preview (2026-12-21, Ernst): a calm
+                  // empty area for the moment the real thumbnail loads.
+                  placeholder: (context, url) => const ColoredBox(color: Colors.black12),
                   errorWidget: (context, url, error) => const ColoredBox(color: Colors.black12),
                 )
               : previewBytes != null
@@ -1548,6 +1560,8 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
           senderAvatarUrl: isMine ? null : item.senderAvatarUrl,
           caption: item.caption,
           time: item.createdAt,
+          // Still on its way: the same clock the sender sees (2026-12-21).
+          waiting: !item.isReady,
           isSelected: _selectedIds.contains(item.id),
           // Delete works the same way in both views -- a hidden photo can
           // be deleted directly here instead of having to unhide it first.
@@ -1755,6 +1769,10 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
                         // Still not ready after an hour: a send that broke
                         // off -- it never becomes anything (2026-10-12).
                         .where((item) => item.isReady || DateTime.now().difference(item.createdAt) < const Duration(hours: 1))
+                        // Never blurry (2026-12-21): someone else's photo
+                        // or video shows once its sharp picture is there --
+                        // a video's first frame comes up before the video.
+                        .where((item) => item.isReady || item.thumbnailUrl != null)
                         .toList();
                     if (visibleItems.isEmpty && pendingCount == 0) {
                       return RefreshIndicator(

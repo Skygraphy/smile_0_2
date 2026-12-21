@@ -461,8 +461,10 @@ class UploadQueue extends ChangeNotifier {
       source,
       mimeType: item.meta['mime_type'] as String,
       onPreparing: (percent) => _progress(item, percent / 100),
-      onFramed: (preview) {
-        // Registered while the phone converts (2026-10-09).
+      onFramed: (preview, poster) {
+        // Registered while the phone converts (2026-10-09) -- and its sharp
+        // first frame goes up right away, so the others see it instead of
+        // a blurry preview while the video is still on its way (2026-12-21).
         if (online && item.meta['server_media_id'] == null) {
           _earlyCreate[item.id] = _mediaService
               .createVideoUpload(
@@ -470,6 +472,9 @@ class UploadQueue extends ChangeNotifier {
               .then<Map<String, dynamic>?>((data) async {
             item.meta['server_media_id'] = data['media_item_id'];
             await _writeMeta(item.dir, item.meta);
+            if (poster != null && await _mediaService.sendPosterFirst(data, poster)) {
+              return {...data, 'poster_sent': true};
+            }
             return data;
           }).catchError((Object _) => null);
         }
@@ -650,6 +655,7 @@ class UploadQueue extends ChangeNotifier {
           previewDataUrl: item.meta['preview'] as String?,
         ),
         createData: createData,
+        posterSent: createData?['poster_sent'] == true,
         onMediaItemCreated: (id) {
           item.meta['server_media_id'] = id;
           unawaited(_writeMeta(item.dir, item.meta));
