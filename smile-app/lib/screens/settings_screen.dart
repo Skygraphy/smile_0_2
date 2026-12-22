@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SignOutScope;
 
+import '../config/build_label.dart';
 import '../main.dart';
 import '../services/avatar_upload.dart';
 import '../services/local_changes.dart';
@@ -568,7 +569,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SyncReload {
                           child: const Text('S', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
                         ),
                         title: t.aboutSmile,
-                        subtitle: t.aboutSmileHint(info.data?.version ?? ''),
+                        subtitle: t.aboutSmileHint(displayVersion(info.data?.version ?? '')),
                         trailing: Icon(SmileIcons.chevron, size: 16, color: scheme.onSurfaceVariant),
                         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutScreen())),
                       ),

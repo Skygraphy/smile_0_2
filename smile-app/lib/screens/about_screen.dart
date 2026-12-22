@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:smile_design_system/smile_design_system.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config/build_label.dart';
 import 'licenses_screen.dart';
 
 /// "Über Smile" (2026-11-10): version, Impressum, Datenschutz, how to delete
@@ -44,7 +45,7 @@ class _AboutScreenState extends State<AboutScreen> {
   void initState() {
     super.initState();
     PackageInfo.fromPlatform().then((info) {
-      if (mounted) setState(() => _version = info.version);
+      if (mounted) setState(() => _version = displayVersion(info.version));
     }, onError: (Object _) {});
   }
 
