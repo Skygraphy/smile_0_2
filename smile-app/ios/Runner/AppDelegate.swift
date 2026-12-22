@@ -17,6 +17,9 @@ import UserNotifications
     // Otherwise firebase_messaging took that role alone and answered "show
     // nothing" for Smile's own banner -- no banner while the app was open.
     UNUserNotificationCenter.current().delegate = self
+    // Upload queue in the background (UploadQueueBackground.swift): iOS
+    // wants the task handler registered before launch ends.
+    UploadQueueBackground.registerTask()
     let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
     launchFinished = true
     return result
@@ -29,7 +32,19 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SmileNative") {
       VideoCompressor.register(with: registrar.messenger())
       AlbumSounds.register(with: registrar.messenger())
+      UploadQueueBackground.register(with: registrar.messenger())
+      SmileScreen.register(with: registrar.messenger())
+      FrameWindow.register(with: registrar.messenger())
     }
+  }
+
+  // The slideshow's own turning (SmileScreen.swift): iOS takes what both
+  // the app and Flutter's screen allow.
+  override func application(
+    _ application: UIApplication,
+    supportedInterfaceOrientationsFor window: UIWindow?
+  ) -> UIInterfaceOrientationMask {
+    SmileScreen.mask
   }
 
   // 2026-12-19: with the scene-based start the plugins are registered only

@@ -93,6 +93,44 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   with the ring/silent switch on, ringer volume, no effect on a playing
   video's audio session; never on a Frame (frame_mode marker file).
   Tested on the SE 3: plop after sending, receive tone, silent when muted.
+- Background upload: Runner/UploadQueueBackground.swift ("smile/upload_queue",
+  schedule/cancel). Two layers: (a) leaving the app with a full queue asks
+  iOS for extra time (beginBackgroundTask) and the running app keeps
+  sending; (b) a BGProcessingTask (id app.smileapp.smile.upload_queue,
+  network required, Info.plist: UIBackgroundModes "processing" +
+  BGTaskSchedulerPermittedIdentifiers) -- if the app is still alive it is
+  asked to "process", otherwise a headless engine runs the Dart entry point
+  uploadQueueWorker, which answers "finished" with what is left.
+  iOS decides when (b) runs (often only while charging/idle).
+  Tested on the SE 3: (a) a 55 s video arrived on the S26 after the app went
+  to the background; (b) the headless engine started, ran the worker and
+  reported back (via a temporary launch flag, since removed).
+- Screen: Runner/SmileScreen.swift. "smile/screen" keepOn ->
+  isIdleTimerDisabled (never on a Frame); orientation sensor/portrait/
+  landscape/system -> AppDelegate's supportedInterfaceOrientationsFor plus
+  requestGeometryUpdate. iOS's own rotation lock always wins (unlike
+  Android's "turns even when auto-rotate is off").
+  "smile/screen_capture": userDidTakeScreenshotNotification -> "captured"
+  (only while active, never on a Frame).
+
+## Stage 5 (Frame) so far (2026-12-22)
+
+- Runner/FrameWindow.swift, same contract as MainActivity.kt / FrameChime.kt:
+  "smile/frame_window" setFrameMode -> isIdleTimerDisabled; setDim ->
+  UIScreen brightness 0.01 and back (value from before kept in
+  UserDefaults); setOrientation -> SmileScreen; uptimeMs (kern.boottime);
+  toJpeg; videoFrame (AVAssetImageGenerator). "smile/frame_chime" play ->
+  frame_new.wav (copied from Android) via AVAudioPlayer, category playback
+  + mixWithOthers (also with the silent switch on, like a Frame's videos).
+- Approved by Ernst, live: notify-frame, frame-live, health-check redeployed
+  (testsuite, then live) so pushes to a Frame carry the apns block. Live
+  sources matched the repo except fcm.ts. delete-account and delete-frame
+  NOT redeployed: they would also take along changed push texts
+  (_shared/push-texts*.ts) that were never deployed there -- not ours to ship.
+  So an iOS Frame learns of its deletion by its next sync, not by push.
+- On the device: Auto-Lock "Never", Guided Access on (Accessibility). iOS
+  cannot show an app over the lock screen or start it after a reboot.
+- Not yet tested as a Frame on the SE 3.
 
 ## Plan (stages)
 
@@ -104,8 +142,8 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
    Add the iOS app in the existing Firebase project (GoogleService-Info.plist).
 2. (done 2026-12-21, see learnings) Push: APNs key -> Firebase; sync-fanout must also send iOS-compatible
    silent pushes (content-available), additive only.
-3. Native replacements: video shrink (AVFoundation), background upload,
-   sounds.
+3. (done 2026-12-22, see learnings) Native replacements: video shrink (AVFoundation), background upload,
+   sounds, screen.
 4. Share extension, Universal Links (apple-app-site-association on
    smileapp.app), contacts, QR.
 5. Frame mode on iOS (Guided Access, keep screen on; no autostart possible).

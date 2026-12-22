@@ -38,6 +38,11 @@
 	<array>
 		<string>fetch</string>
 		<string>remote-notification</string>
+		<string>processing</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>app.smileapp.smile.upload_queue</string>
 	</array>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<true/>
