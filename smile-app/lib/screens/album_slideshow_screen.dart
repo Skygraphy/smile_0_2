@@ -331,9 +331,19 @@ class _AlbumSlideshowScreenState extends State<AlbumSlideshowScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // "Fertig" (2026-12-22, Ernst): the iPhone has no back
+                  // button, and dragging the sheet down only scrolls it.
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: SmileSpacing.l),
-                    child: Text(t.slideshowSettings, style: Theme.of(context).textTheme.titleMedium),
+                    padding: const EdgeInsets.only(left: SmileSpacing.l, right: SmileSpacing.s),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(t.slideshowSettings, style: Theme.of(context).textTheme.titleMedium)),
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(t.done, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(SmileSpacing.l, 4, SmileSpacing.l, 0),

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Diashow-Einstellungen: Fertig</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#eee;margin:0;padding:24px;color:#222}
+h1{font-size:20px;margin:0 0 4px}p.sub{margin:0 0 20px;color:#555}
+.row{display:flex;gap:40px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cap{font-weight:600}
+.phone{width:300px;height:533px;border-radius:28px;border:10px solid #111;position:relative;overflow:hidden;background:url('https://picsum.photos/seed/smile/600/1000') center/cover #444}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:85%;background:#fbf8f6;border-radius:22px 22px 0 0;padding:8px 18px}
+.handle{width:36px;height:4px;border-radius:2px;background:#bbb;margin:6px auto 12px}
+.head{display:flex;align-items:center;justify-content:space-between}
+.title{font-size:17px;font-weight:600}
+.done{color:#c2185b;font-weight:700;font-size:15px;padding:6px 4px}
+.hint{font-size:12px;color:#777;margin-top:4px}
+.lab{font-size:11px;letter-spacing:.8px;color:#777;margin:16px 0 8px}
+.chips span{display:inline-block;border:1px solid #ccc;border-radius:8px;padding:6px 10px;margin:0 6px 6px 0;font-size:13px}
+.chips span.on{background:#f8d7e3;border-color:#f8d7e3}
+.new{outline:2px dashed #c2185b;outline-offset:2px;border-radius:6px}
+ul{max-width:640px;color:#444}
+</style></head><body>
+<h1>Diashow-Einstellungen schließen</h1>
+<p class="sub">Links wie bisher, rechts mit „Fertig“ oben rechts. Ein Tippen darauf schließt die Einstellungen, alles ist schon gespeichert.</p>
+<div class="row">
+ <div class="col"><div class="cap">Bisher</div>
+  <div class="phone"><div class="dim"></div><div class="sheet">
+   <div class="handle"></div>
+   <div class="head"><div class="title">Diashow-Einstellungen</div></div>
+   <div class="hint">Gelten für alle Diashows auf diesem Gerät.</div>
+   <div class="lab">ANZEIGEDAUER</div><div class="chips"><span>5 Sek.</span><span class="on">10 Sek.</span><span>20 Sek.</span><span>1 Minute</span></div>
+   <div class="lab">REIHENFOLGE</div><div class="chips"><span class="on">Neueste zuerst</span><span>Älteste zuerst</span><span>Zufällig</span></div>
+   <div class="lab">AUSRICHTUNG</div><div class="chips"><span class="on">Automatisch</span><span>Hochformat</span><span>Querformat</span></div>
+  </div></div></div>
+ <div class="col"><div class="cap">Neu: „Fertig“</div>
+  <div class="phone"><div class="dim"></div><div class="sheet">
+   <div class="handle"></div>
+   <div class="head"><div class="title">Diashow-Einstellungen</div><div class="done new">Fertig</div></div>
+   <div class="hint">Gelten für alle Diashows auf diesem Gerät.</div>
+   <div class="lab">ANZEIGEDAUER</div><div class="chips"><span>5 Sek.</span><span class="on">10 Sek.</span><span>20 Sek.</span><span>1 Minute</span></div>
+   <div class="lab">REIHENFOLGE</div><div class="chips"><span class="on">Neueste zuerst</span><span>Älteste zuerst</span><span>Zufällig</span></div>
+   <div class="lab">AUSRICHTUNG</div><div class="chips"><span class="on">Automatisch</span><span>Hochformat</span><span>Querformat</span></div>
+  </div></div></div>
+</div>
+<ul>
+<li>Die gestrichelte Linie zeigt nur, was neu ist, in der App gibt es sie nicht.</li>
+<li>Die bisherigen Wege funktionieren weiter: oben daneben tippen, nach unten ziehen, bei Android die Zurück-Taste.</li>
+<li>Gilt für iPhone und Android gleich, damit beide Apps gleich aussehen.</li>
+<li>Texte auf den Chips sind Beispiele, in der App bleiben sie wie sie sind.</li>
+</ul>
+</body></html>
