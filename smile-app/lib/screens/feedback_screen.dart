@@ -172,7 +172,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     final email = supabase.auth.currentUser?.email;
     final label = TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(SmileSpacing.l, SmileSpacing.s, SmileSpacing.l, SmileSpacing.xl),
+      padding: EdgeInsets.fromLTRB(SmileSpacing.l, SmileSpacing.s, SmileSpacing.l, SmileSpacing.xl + MediaQuery.paddingOf(context).bottom),
       children: [
         Wrap(
           spacing: SmileSpacing.s,

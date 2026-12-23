@@ -217,7 +217,7 @@ class _FrameLiveScreenState extends State<FrameLiveScreen> {
     return Scaffold(
       appBar: AppBar(title: SmileFitText(t.liveTitle(widget.frameName))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
         children: [
           AspectRatio(
             aspectRatio: 16 / 10,

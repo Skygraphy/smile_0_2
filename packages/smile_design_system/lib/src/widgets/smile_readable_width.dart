@@ -22,9 +22,15 @@ class SmileReadableWidth {
     return width >= breakpoint ? (width - maxWidth) / 2 : 0;
   }
 
-  /// [base] plus the space left and right of the column.
+  /// [base] plus the space left and right of the column, and below it the
+  /// room for the Android navigation bar (2026-12-23: the last rows of long
+  /// lists sat under it).
   static EdgeInsets padding(BuildContext context, [EdgeInsets base = EdgeInsets.zero]) {
     final extra = side(context);
-    return base.copyWith(left: base.left + extra, right: base.right + extra);
+    return base.copyWith(
+      left: base.left + extra,
+      right: base.right + extra,
+      bottom: base.bottom + MediaQuery.paddingOf(context).bottom,
+    );
   }
 }

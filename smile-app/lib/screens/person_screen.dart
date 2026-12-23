@@ -132,7 +132,7 @@ class _PersonScreenState extends State<PersonScreen> {
       appBar: AppBar(),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(SmileSpacing.l),
+          padding: EdgeInsets.fromLTRB(SmileSpacing.l, SmileSpacing.l, SmileSpacing.l, SmileSpacing.l + MediaQuery.paddingOf(context).bottom),
           child: _loading
               ? const CircularProgressIndicator()
               : Column(

@@ -155,7 +155,7 @@ class _LicenseScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: SmileFitText(package.name)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           for (final text in package.texts) ...[
             Align(alignment: Alignment.centerLeft, child: _Chip(_kindOf(SmileTexts.of(context), text))),

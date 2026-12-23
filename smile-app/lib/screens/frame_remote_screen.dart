@@ -666,7 +666,7 @@ class _FrameRemoteScreenState extends State<FrameRemoteScreen> with SyncReload {
               onRefresh: _load,
               child: ListView(
                 padding: SmileReadableWidth.padding(
-                    context, EdgeInsets.fromLTRB(SmileSpacing.m, SmileSpacing.m, SmileSpacing.m, SmileSpacing.m + MediaQuery.paddingOf(context).bottom)),
+                    context, EdgeInsets.fromLTRB(SmileSpacing.m, SmileSpacing.m, SmileSpacing.m, SmileSpacing.m)),
                 children: [
                   Center(
                     // Like an album's or a Space's picture (2026-11-24).

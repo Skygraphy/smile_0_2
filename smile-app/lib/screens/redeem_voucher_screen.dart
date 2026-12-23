@@ -165,7 +165,7 @@ class _RedeemVoucherScreenState extends State<RedeemVoucherScreen> {
     }
     final pickFirst = _spaceName == null && (spaces?.length ?? 0) > 1;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
       children: [
         Material(
           color: scheme.surfaceContainerHighest,

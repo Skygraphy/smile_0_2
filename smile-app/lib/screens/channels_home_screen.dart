@@ -483,7 +483,7 @@ class _FirstSteps extends StatelessWidget {
     final t = SmileTexts.of(context);
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: SmileSpacing.l),
+      padding: EdgeInsets.fromLTRB(SmileSpacing.l, 0, SmileSpacing.l, MediaQuery.paddingOf(context).bottom),
       children: [
         if (errorMessage != null)
           Padding(
