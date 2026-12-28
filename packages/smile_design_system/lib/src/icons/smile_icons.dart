@@ -89,6 +89,9 @@ class SmileIcons {
   static const IconData shareOut = IconData(0xe408, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   /// Phosphor `magnifying-glass`: search by name.
   static const IconData search = IconData(0xe30c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+
+  /// Zooming with two fingers on the Frame (magnifying-glass-plus).
+  static const IconData zoom = IconData(0xe310, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   /// Phosphor `clock`: a photo/video waiting for a connection to be sent.
   static const IconData waiting = IconData(0xe19a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   /// Phosphor `paper-plane-right`: send a photo just taken.

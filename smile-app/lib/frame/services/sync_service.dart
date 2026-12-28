@@ -24,6 +24,7 @@ class FrameControls {
     this.playback = false,
     this.captions = false,
     this.soundAll = false,
+    this.zoom = true,
   });
 
   final bool next;
@@ -45,6 +46,11 @@ class FrameControls {
   /// Ton for all videos from the Frame's sound button (2026-11-19, level 3).
   final bool soundAll;
 
+  /// Zooming a photo with two fingers (2026-12-28, migrations/0125, level 3).
+  /// Not part of [any]: it is a gesture, not a button. A Frame whose
+  /// switches predate it keeps zooming, as before.
+  final bool zoom;
+
   /// Everything -- the Frame unlocked with its code (Kindersperre, 0089).
   static const all = FrameControls(
     next: true,
@@ -59,6 +65,7 @@ class FrameControls {
     playback: true,
     captions: true,
     soundAll: true,
+    zoom: true,
   );
 
   /// Level 1 "Nur zuschauen": touches are ignored.
@@ -80,6 +87,7 @@ class FrameControls {
       playback: on('playback'),
       captions: on('captions'),
       soundAll: on('sound_all'),
+      zoom: json?['zoom'] != false,
     );
   }
 }

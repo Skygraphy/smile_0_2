@@ -90,6 +90,7 @@ class _FrameControlsScreenState extends State<FrameControlsScreen> with SyncRelo
       ('back', t.allowBack, SmileIcons.previous),
       ('pause', t.allowPause, SmileIcons.pause),
       ('newest', t.allowNewest, SmileIcons.newest),
+      ('zoom', t.allowZoom, SmileIcons.zoom),
       ('favorite', t.allowFavorite, SmileIcons.heartFilled),
       ('favorites', t.allowFavorites, SmileIcons.heart),
       ('sound_all', t.allowSoundAll, SmileIcons.soundOn),

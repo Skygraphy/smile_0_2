@@ -2152,14 +2152,14 @@ class SmileTextsEn extends SmileTexts {
   String get level2 => 'Browse';
 
   @override
-  String get level2Hint => 'Pause and a big Next button.';
+  String get level2Hint => 'Back, Pause and a big Next button.';
 
   @override
   String get level3 => 'Simple';
 
   @override
   String get level3Hint =>
-      'Back, Pause, Next, Newest photos and sound for all videos.';
+      'Plus Newest photos, sound for all videos and zooming with two fingers.';
 
   @override
   String get level4 => 'Comfort';
@@ -2194,6 +2194,9 @@ class SmileTextsEn extends SmileTexts {
 
   @override
   String get allowNewest => 'Newest photos';
+
+  @override
+  String get allowZoom => 'Zoom with two fingers';
 
   @override
   String get allowOverview => 'Overview';

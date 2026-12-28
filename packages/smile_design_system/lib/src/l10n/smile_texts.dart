@@ -3569,7 +3569,7 @@ abstract class SmileTexts {
   /// No description provided for @level2Hint.
   ///
   /// In de, this message translates to:
-  /// **'Pause und ein großer Weiter-Knopf.'**
+  /// **'Zurück, Pause und ein großer Weiter-Knopf.'**
   String get level2Hint;
 
   /// No description provided for @level3.
@@ -3581,7 +3581,7 @@ abstract class SmileTexts {
   /// No description provided for @level3Hint.
   ///
   /// In de, this message translates to:
-  /// **'Zurück, Pause, Weiter, Neueste Fotos und Ton für alle Videos.'**
+  /// **'Dazu Neueste Fotos, Ton für alle Videos und Zoomen mit zwei Fingern.'**
   String get level3Hint;
 
   /// No description provided for @level4.
@@ -3649,6 +3649,12 @@ abstract class SmileTexts {
   /// In de, this message translates to:
   /// **'Neueste Fotos'**
   String get allowNewest;
+
+  /// No description provided for @allowZoom.
+  ///
+  /// In de, this message translates to:
+  /// **'Zoomen mit zwei Fingern'**
+  String get allowZoom;
 
   /// No description provided for @allowOverview.
   ///

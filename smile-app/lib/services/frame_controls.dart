@@ -6,7 +6,7 @@ class FrameControlLevels {
 
   /// In the order the app lists them.
   static const keys = [
-    'easy_stop', 'next', 'back', 'pause', 'newest', 'favorite', 'favorites', 'overview', 'album', 'duration', 'sound_all', 'captions', 'playback', //
+    'easy_stop', 'next', 'back', 'pause', 'newest', 'zoom', 'favorite', 'favorites', 'overview', 'album', 'duration', 'sound_all', 'captions', 'playback', //
   ];
 
   static const _onFrom = {
@@ -14,8 +14,11 @@ class FrameControlLevels {
     'easy_stop': 1,
     'next': 2,
     'pause': 2,
-    'back': 3,
+    // Back on level 2 too (Ernst 2026-12-28).
+    'back': 2,
     'newest': 3,
+    // Zooming with two fingers on the Frame (2026-12-28, migrations/0125).
+    'zoom': 3,
     // Lieblingsbilder (migrations/0076).
     'favorite': 3,
     'favorites': 3,

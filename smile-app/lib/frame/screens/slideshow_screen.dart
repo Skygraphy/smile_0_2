@@ -92,7 +92,8 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
   int _zoomSlide = -1;
   Timer? _zoomIdle;
 
-  bool get _zoomHeld => _zoomHolding && _zoomSlide == _slideNumber;
+  // Zoom switched off mid-hold must not leave the slideshow waiting.
+  bool get _zoomHeld => _controls.zoom && _zoomHolding && _zoomSlide == _slideNumber;
 
   void _onZoomHold(bool holding, int slide) {
     if (!mounted) return;
@@ -2371,19 +2372,22 @@ class _SlideshowScreenState extends State<SlideshowScreen> with WidgetsBindingOb
         if (bytes == null) return const SizedBox.expand();
         final settings = _settings;
         final slide = _slideNumber;
+        final stage = SmilePhotoStage(
+          image: MemoryImage(bytes),
+          fillMode: SmileFillMode.parse(settings?.fillMode),
+          // Stopped, the slow zoom carries on at the same speed -- or holds,
+          // as set (migrations/0096). Zoomed by hand it holds.
+          slowZoom: settings?.slowZoom ?? true,
+          held: (_paused && !(settings?.pauseZoom ?? true)) || _zoomHeld,
+          duration: Duration(seconds: settings?.slideshowIntervalSeconds ?? 10),
+        );
+        // Two-finger zoom only where the controls allow it (2026-12-28).
+        if (!_controls.zoom) return stage;
         return SmileZoomView(
           doubleTap: false,
           zoomOutWhen: _zoomOut,
           onHold: (holding) => _onZoomHold(holding, slide),
-          child: SmilePhotoStage(
-            image: MemoryImage(bytes),
-            fillMode: SmileFillMode.parse(settings?.fillMode),
-            // Stopped, the slow zoom carries on at the same speed -- or holds,
-            // as set (migrations/0096). Zoomed by hand it holds.
-            slowZoom: settings?.slowZoom ?? true,
-            held: (_paused && !(settings?.pauseZoom ?? true)) || _zoomHeld,
-            duration: Duration(seconds: settings?.slideshowIntervalSeconds ?? 10),
-          ),
+          child: stage,
         );
       },
     );
