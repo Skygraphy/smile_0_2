@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["J3VJ7T9RXC.app.smileapp.smile"],
+        "components": [
+          { "/": "/i/*", "comment": "Einladung" },
+          { "/": "/@*", "comment": "Person" },
+          { "/": "/g/*", "comment": "Gutschein" }
+        ]
+      }
+    ]
+  }
+}
