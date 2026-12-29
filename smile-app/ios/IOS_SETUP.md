@@ -130,7 +130,16 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   So an iOS Frame learns of its deletion by its next sync, not by push.
 - On the device: Auto-Lock "Never", Guided Access on (Accessibility). iOS
   cannot show an app over the lock screen or start it after a reboot.
-- Not yet tested as a Frame on the SE 3.
+- Tested 2026-12-22 on the SE 3 as Frame "iPhone Frame" (Testspace, owner
+  iphone.se3@skygraphy.com): photos and video arrive fast with chime and
+  sound, live look, rotate with the Frame, Nachtruhe dark and back, screen
+  stays on, battery/charging reported. Also tested: the SE 3 as the app
+  setting up and managing an Android Frame (P610 "Test Frame", live look).
+- Open: device_model stays empty for an iOS Frame (the P610 reports
+  "samsung SM-P610") -- cosmetic, would need a change in lib/frame.
+- Test setup hint: a Frame made with "Dieses Gerät" belongs to the account
+  that was signed in there; to manage it from another phone, sign in with
+  that account or invite the other account into the Space first.
 
 ## Plan (stages)
 
@@ -146,7 +155,7 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
    sounds, screen.
 4. Share extension, Universal Links (apple-app-site-association on
    smileapp.app), contacts, QR.
-5. Frame mode on iOS (Guided Access, keep screen on; no autostart possible).
+5. (done 2026-12-22, see Stage 5) Frame mode on iOS (Guided Access, keep screen on; no autostart possible).
 6. App Store Connect, RevenueCat iOS app, subscriptions, TestFlight, review.
    `UpdateGate.update()` still opens the Play Store — needs the App Store link.
 
