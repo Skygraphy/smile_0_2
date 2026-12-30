@@ -155,8 +155,10 @@ Future<void> main() async {
   startShareIn();
   frame.FrameMode.active.addListener(startShareIn);
   // "Screenshot melden" (2026-11-21): a screenshot in Smile offers to
-  // report it; never on a Frame.
-  if (frame.FrameMode.active.value != true) {
+  // report it; never on a Frame. Like share-in: also once a Frame becomes
+  // the app again (2026-12-30).
+  void startScreenReport() {
+    if (frame.FrameMode.active.value == true) return;
     ScreenReport.start(
       navigator: navigatorKey,
       open: (picture, screen) => navigatorKey.currentState?.push(
@@ -164,6 +166,8 @@ Future<void> main() async {
       ),
     );
   }
+  startScreenReport();
+  frame.FrameMode.active.addListener(startScreenReport);
   // Tips on or off (2026-10-18).
   unawaited(Tips.load());
   // "Töne im Album" on or off (2026-10-27).
