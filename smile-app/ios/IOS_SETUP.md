@@ -113,6 +113,38 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
   "smile/screen_capture": userDidTakeScreenshotNotification -> "captured"
   (only while active, never on a Frame).
 
+## Stage 4 learnings (2026-12-30)
+
+- Universal Links: Runner.entitlements `applinks:smileapp.app`, Info.plist
+  `FlutterDeepLinkingEnabled false` (app_links handles them, as on Android).
+  docs/.well-known/apple-app-site-association (live on the website) lists
+  /i/*, /@*, /g/* for J3VJ7T9RXC.app.smileapp.smile. Tested: an invite link
+  opens Smile directly.
+- Share extension (ShareExtension/, target "ShareExtension", bundle
+  app.smileapp.smile.ShareExtension, embedded via "Embed Foundation
+  Extensions" before "Thin Binary"): no UI of its own. It copies the shared
+  photos (HEIC/PNG -> JPEG, metadata kept) and videos into the App Group
+  group.app.smileapp.smile/shared_in (hidden name first, then renamed) and
+  opens Smile via the URL scheme smileapp-share://open. An extension must be
+  built with APPLICATION_EXTENSION_API_ONLY, so UIApplication.open is not
+  available: the URL is opened through the responder chain
+  (openURL:options:completionHandler: via selector).
+- Runner/ShareInbox.swift: "smile/share_in" with the contract of ShareIn.kt
+  ("take" moves the files into Caches/shared_in and returns their paths;
+  "available" on didBecomeActive). On a Frame the files are dropped.
+- New capabilities (App Group, Associated Domains, the extension's App ID)
+  were registered with one
+  `xcodebuild ... -allowProvisioningUpdates -allowProvisioningDeviceRegistration build`
+  in ios/ before the flutter build.
+- Tested on the SE 3: photo and video shared from Photos arrive ("Senden
+  an ..."), invite link, QR code, contacts.
+- Known gap (shared Dart, same on Android): main.dart starts ShareIn only
+  when the app does not start as a Frame. A device that stops being a Frame
+  without restarting Smile ignores shares until Smile restarts.
+- Seen while testing, not an iOS issue: a Space with more active Frames than
+  its plan covers gets nothing newer than the pairing on the newest Frame
+  (frame_photos_until) -- Bergoma: plan for 1 Frame, "Küche" + "X200".
+
 ## Stage 5 (Frame) so far (2026-12-22)
 
 - Runner/FrameWindow.swift, same contract as MainActivity.kt / FrameChime.kt:
@@ -153,7 +185,7 @@ macOS Sequoia 15.8.3, Xcode 26.3 Universal). Android work stays on Windows.
    silent pushes (content-available), additive only.
 3. (done 2026-12-22, see learnings) Native replacements: video shrink (AVFoundation), background upload,
    sounds, screen.
-4. Share extension, Universal Links (apple-app-site-association on
+4. (done 2026-12-30, see learnings) Share extension, Universal Links (apple-app-site-association on
    smileapp.app), contacts, QR.
 5. (done 2026-12-22, see Stage 5) Frame mode on iOS (Guided Access, keep screen on; no autostart possible).
 6. App Store Connect, RevenueCat iOS app, subscriptions, TestFlight, review.

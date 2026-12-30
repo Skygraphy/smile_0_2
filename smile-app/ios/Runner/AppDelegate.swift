@@ -35,6 +35,7 @@ import UserNotifications
       UploadQueueBackground.register(with: registrar.messenger())
       SmileScreen.register(with: registrar.messenger())
       FrameWindow.register(with: registrar.messenger())
+      ShareInbox.register(with: registrar.messenger())
     }
   }
 

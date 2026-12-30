@@ -8,5 +8,9 @@
 	<array>
 		<string>applinks:smileapp.app</string>
 	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.app.smileapp.smile</string>
+	</array>
 </dict>
 </plist>
