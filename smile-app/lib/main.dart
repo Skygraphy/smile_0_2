@@ -147,7 +147,13 @@ Future<void> main() async {
   unawaited(InviteLinks.start());
   // Photos and videos shared from other apps (2026-11-09) -- taken by
   // HomeShell once someone is signed in; never on a Frame.
-  if (frame.FrameMode.active.value != true) unawaited(ShareIn.start());
+  // A Frame that becomes the app again (deleted, 2026-12-30) takes them
+  // from then on, without a restart of Smile.
+  void startShareIn() {
+    if (frame.FrameMode.active.value != true) unawaited(ShareIn.start());
+  }
+  startShareIn();
+  frame.FrameMode.active.addListener(startShareIn);
   // "Screenshot melden" (2026-11-21): a screenshot in Smile offers to
   // report it; never on a Frame.
   if (frame.FrameMode.active.value != true) {
