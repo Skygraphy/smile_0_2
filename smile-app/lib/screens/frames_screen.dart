@@ -427,7 +427,8 @@ class _FrameCard extends StatelessWidget {
                             children: [
                               Icon(sound ? SmileIcons.soundOn : SmileIcons.soundOff, size: 18),
                               const SizedBox(width: 6),
-                              Expanded(child: Text(t.tileVideoSound, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                              // Two lines when narrow (2026-12-30: "Ton b…" was cut off).
+                              Expanded(child: Text(t.tileVideoSound, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.2))),
                               Transform.scale(
                                 scale: 0.8,
                                 child: Switch(

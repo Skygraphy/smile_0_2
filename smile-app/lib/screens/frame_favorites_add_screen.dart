@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import '../services/media_image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:smile_design_system/smile_design_system.dart';
@@ -156,6 +157,7 @@ class _FrameFavoritesAddScreenState extends State<FrameFavoritesAddScreen> {
                                                 ? ColoredBox(color: scheme.surfaceContainerHighest)
                                                 : CachedNetworkImage(
                                                     imageUrl: url,
+                                                    cacheManager: mediaImageCache,
                                                     cacheKey: '${item.id}_grid',
                                                     fit: BoxFit.cover,
                                                     fadeInDuration: Duration.zero,

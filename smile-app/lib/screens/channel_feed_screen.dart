@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import '../services/media_image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../services/perf.dart';
@@ -766,6 +767,16 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
     super.dispose();
   }
 
+  /// Pictures that failed to load (2026-12-30, Ernst: an album not opened for
+  /// a long time showed empty bubbles until scrolling). The cached feed
+  /// carries signed URLs that expire after an hour; a picture not on the
+  /// phone any more fails with the old URL. The image is keyed on the media
+  /// id, so the fresh URL from _load() alone would not make the tile try
+  /// again -- once failed, the tile is keyed on its URL, so a new URL builds
+  /// it anew and it loads.
+  final Set<String> _failedImages = {};
+  Key? _retryKey(String cacheKey, String url) => _failedImages.contains(cacheKey) ? ValueKey(url) : null;
+
   /// Paints the last-known feed instantly from local cache (if any) so the
   /// screen isn't a blank spinner on every open, then kicks off the real
   /// network fetch in the background. Signed URLs are short-lived, so the
@@ -845,7 +856,7 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
                 : readyItem.thumbnailUrl ?? readyItem.displayUrl;
         if (url == null) continue;
         if (!mounted) return;
-        await precacheImage(CachedNetworkImageProvider(url, cacheKey: '${readyItem!.id}_grid'), context);
+        await precacheImage(CachedNetworkImageProvider(url, cacheKey: '${readyItem!.id}_grid', cacheManager: mediaImageCache), context);
       }
       if (!mounted) return;
     }
@@ -1490,6 +1501,9 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
           // first frame, up before the video. Same cache key as the ready
           // tile below, so nothing changes when the video arrives.
           tile = CachedNetworkImage(
+            key: _retryKey('${item.id}_grid', item.thumbnailUrl!),
+            cacheManager: mediaImageCache,
+            errorListener: (_) => _failedImages.add('${item.id}_grid'),
             cacheKey: '${item.id}_grid',
             imageUrl: item.thumbnailUrl!,
             fit: BoxFit.cover,
@@ -1508,6 +1522,9 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
           final imageUrl = item.isVideo ? item.thumbnailUrl : item.thumbnailUrl ?? item.displayUrl;
           final Widget small = imageUrl != null
               ? CachedNetworkImage(
+                  key: _retryKey('${item.id}_grid', imageUrl),
+                  cacheManager: mediaImageCache,
+                  errorListener: (_) => _failedImages.add('${item.id}_grid'),
                   // The URL itself carries a short-lived signed token that
                   // changes on every fetch -- key the disk cache on the
                   // stable media_item_id instead so a re-signed URL for
@@ -1531,6 +1548,9 @@ class _ChannelFeedScreenState extends State<ChannelFeedScreen> with SyncReload {
           // offline, if it never was); the full view then opens from cache.
           tile = !item.isVideo && item.displayUrl != null
               ? CachedNetworkImage(
+                  key: _retryKey('${item.id}_display', item.displayUrl!),
+                  cacheManager: mediaImageCache,
+                  errorListener: (_) => _failedImages.add('${item.id}_display'),
                   cacheKey: '${item.id}_display',
                   imageUrl: item.displayUrl!,
                   fit: BoxFit.cover,

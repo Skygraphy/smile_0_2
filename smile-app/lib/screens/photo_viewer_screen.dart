@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../services/media_image_cache.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:smile_design_system/smile_design_system.dart';
@@ -99,6 +100,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
         ? null
         : CachedNetworkImage(
             imageUrl: item.thumbnailUrl!,
+            cacheManager: mediaImageCache,
             cacheKey: '${item.id}_grid',
             fit: BoxFit.contain,
             fadeInDuration: Duration.zero,
@@ -112,6 +114,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
           : CachedNetworkImage(
               imageUrl: full,
               // Stable per photo -- the signed URL changes every time.
+              cacheManager: mediaImageCache,
               cacheKey: '${item.id}_display',
               fit: BoxFit.contain,
               fadeInDuration: Duration.zero,

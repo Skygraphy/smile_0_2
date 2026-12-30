@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:gal/gal.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -8,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'media_service.dart';
 import 'video_cache.dart';
+import 'media_image_cache.dart';
 
 /// Photos and videos out of Smile (Ernst 2026-11-05): into the phone's
 /// gallery (album "Smile") or on through the phone's share menu (WhatsApp,
@@ -68,7 +68,7 @@ class MediaExport {
     }
     final url = item.displayUrl ?? item.thumbnailUrl!;
     try {
-      final cached = await DefaultCacheManager().getSingleFile(
+      final cached = await mediaImageCache.getSingleFile(
         url,
         key: item.displayUrl != null ? '${item.id}_display' : '${item.id}_grid',
       );

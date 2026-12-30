@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import '../services/media_image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -449,7 +450,7 @@ class _AlbumSlideshowScreenState extends State<AlbumSlideshowScreen> {
       key: ValueKey('${item.id}#$i'),
       onHold: (holding) => _onZoomHold(holding, i),
       child: SmilePhotoStage(
-        image: CachedNetworkImageProvider(url, cacheKey: item.displayUrl != null ? '${item.id}_display' : '${item.id}_grid'),
+        image: CachedNetworkImageProvider(url, cacheManager: mediaImageCache, cacheKey: item.displayUrl != null ? '${item.id}_display' : '${item.id}_grid'),
         fillMode: SmileFillMode.parse(_prefs.fillMode),
         slowZoom: _prefs.slowZoom && i == _index,
         held: i == _index && _zoomHeld,
@@ -767,7 +768,7 @@ class _VideoSlideState extends State<_VideoSlide> {
       final poster = widget.item.thumbnailUrl;
       return poster == null
           ? const Center(child: CircularProgressIndicator())
-          : CachedNetworkImage(cacheKey: '${widget.item.id}_grid', imageUrl: poster, fit: BoxFit.contain);
+          : CachedNetworkImage(cacheManager: mediaImageCache, cacheKey: '${widget.item.id}_grid', imageUrl: poster, fit: BoxFit.contain);
     }
     return Center(
       child: AspectRatio(aspectRatio: controller.value.aspectRatio, child: VideoPlayer(controller)),
