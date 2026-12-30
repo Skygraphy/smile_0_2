@@ -4,6 +4,8 @@
 //   users   everyone with a Smile account: name, e-mail, Smile name, since
 //           when, last sign-in, and how much they use (Spaces they manage,
 //           albums they are in, photos/videos sent, Frames in their Spaces).
+//   frames  every Frame (2026-12-30): Space, Space-Admin, device, version,
+//           battery, last seen, state, control level, number of albums.
 //   plans   every Space with its Frames and its plan rows (trial, Google
 //           Play, voucher, staff): what covers it now and until when.
 //
@@ -133,6 +135,39 @@ Deno.serve(async (req) => {
       });
       list.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
       return jsonResponse({ users: list, versions });
+    }
+
+    if (body.action === "frames") {
+      const [frames, spaces, links, profiles, config] = await Promise.all([
+        all(admin, "frames", "id, name, space_id, lifecycle_state, device_model, current_app_version, battery_level, is_charging, last_seen_at, created_at, paired_at, control_level"),
+        all(admin, "spaces", "id, name, owner_id, deleted_at"),
+        all(admin, "frame_channels", "frame_id"),
+        all(admin, "profiles", "user_id, display_name"),
+        admin.from("app_config").select("min_app_version").maybeSingle().then((r) => r.data),
+      ]);
+      const space = new Map(spaces.map((x) => [x.id, x]));
+      const name = new Map(profiles.map((x) => [x.user_id, x.display_name]));
+      const albums = count(links, "frame_id");
+      const list = frames.map((f) => {
+        const s = space.get(f.space_id);
+        return {
+          id: f.id,
+          name: f.name,
+          space: s?.name ?? null,
+          space_deleted: !!s?.deleted_at,
+          admin: s ? name.get(s.owner_id) ?? null : null,
+          state: f.lifecycle_state,
+          device: f.device_model ?? null,
+          version: f.current_app_version ?? null,
+          battery: f.battery_level ?? null,
+          charging: f.is_charging ?? null,
+          last_seen_at: f.last_seen_at ?? null,
+          since: f.paired_at ?? f.created_at,
+          level: f.control_level ?? null,
+          albums: albums.get(f.id) ?? 0,
+        };
+      });
+      return jsonResponse({ frames: list, min: (config?.min_app_version as string | null) ?? null });
     }
 
     if (body.action === "plans") {
